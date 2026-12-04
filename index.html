@@ -236,6 +236,7 @@ html.pack-ocean{--bg1:#082a33;--bg2:#042028;--card:#0c3542;--field:#114653;--acc
 html.pack-bubblegum{--bg1:#2b0f2e;--bg2:#1a0a1e;--card:#3d1745;--field:#522058;--accent:#ff5db1;--accent2:#c084fc}
 html.pack-sunshine{--bg1:#2a1c08;--bg2:#1a1206;--card:#3a2a10;--field:#4d3a16;--accent:#fbbf24;--accent2:#fb923c}
 html.pack-tropical{--bg1:#062b22;--bg2:#041a14;--card:#0c3d2e;--field:#11503d;--accent:#2dd4bf;--accent2:#a3e635}
+html.pack-christmas{--bg1:#0a2e1a;--bg2:#04150c;--card:#0f3d22;--field:#174d2e;--accent:#ef4444;--accent2:#fbbf24}
 body.theme-green{--accent:#34d399;--accent2:#6ee7b7}
 body.theme-purple{--accent:#a78bfa;--accent2:#c4b5fd}
 body.theme-pink{--accent:#f472b6;--accent2:#f9a8d4}
@@ -345,7 +346,7 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
     <p id="welcomeSub" style="font-size:17px;color:#fff;margin:0 0 20px">Time to start the day right.</p>
     <p id="welcomeVerse" style="font-size:24px;line-height:1.5;color:#e9d5ff;margin:0"></p>
   </div>
-  <p style="font-size:12px;opacity:.55;margin:16px 0 0;position:relative;z-index:2">v3.4.0</p>
+  <p style="font-size:12px;opacity:.55;margin:16px 0 0;position:relative;z-index:2">v3.4.1</p>
   <div id="swipeUpBar" onclick="dismissWelcome()">
     <div class="swipechev">&#708;</div>
     <div style="font-size:15px;font-weight:700;color:#bae6fd;letter-spacing:1px">Swipe up to enter</div>
@@ -355,11 +356,11 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:#8ea3c8;margin:0 0 4px">Version 3.4.0</p>
-  <p style="font-size:14px;color:#8ea3c8;margin:0 0 24px">November 17, 2026</p>
+  <p style="font-size:14px;color:#8ea3c8;margin:0 0 4px">Version 3.4.1</p>
+  <p style="font-size:14px;color:#8ea3c8;margin:0 0 24px">December 4, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:4px"><b style="font-size:16px">Smoother, faster, more iOS-like feel throughout</b><p style="font-size:14px;color:#8ea3c8;line-height:1.45;margin:4px 0 0">The whole app was tuned for speed and smoothness: softer spring animations, smoother rings and progress bars, snappier taps and swipes, and less wasted work behind the scenes. Nothing moved and nothing was removed, it just feels better.</p></div>
+    <div style="margin-bottom:4px"><b style="font-size:16px">Christmas theme</b><p style="font-size:14px;color:#8ea3c8;line-height:1.45;margin:4px 0 0">The app is dressed for Christmas: deep green, red and gold, and the JSN logo is wearing a Santa hat. Pick another look anytime in Settings, Themes.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
 </div>
@@ -519,7 +520,7 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
   <p style="margin:8px 0" id="eatAlertText"></p>
   <button onclick="openFood()">Add food</button>
 </div>
-<p id="appVersionFooter" style="text-align:center;font-size:12px;color:#5b6b8c;margin:18px 0 8px">v3.4.0</p>
+<p id="appVersionFooter" style="text-align:center;font-size:12px;color:#5b6b8c;margin:18px 0 8px">v3.4.1</p>
 </div>
 <div class="page" id="page-calendar">
 <details class="card" id="scheduleTimes"><summary>Change times</summary>
@@ -822,7 +823,7 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.4.0';
+var APP_VERSION='3.4.1';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 var LS_KEY = 'lockin_homescreen_v1';
@@ -1828,10 +1829,11 @@ function openWeightView(){ setOverlayOpen('weight', true);var v=document.getElem
 function closeWeightView(){ setOverlayOpen('weight', false);var v=document.getElementById('weightView'); if(v) v.style.display='none';}
 var SET_KEY='lockin_settings_v1';
 var THEMES=[['sky','#38bdf8','Sky blue'],['green','#34d399','Green'],['purple','#a78bfa','Purple'],['pink','#f472b6','Pink'],['orange','#fb923c','Orange'],['red','#f87171','Red']];
-var THEME_PACKS=[['splash','#0d1530','#38bdf8','Splash'],['sunset','#2b1030','#fb923c','Sunset'],['volt','#0a1f14','#a3e635','Volt'],['ocean','#082a33','#22d3ee','Ocean'],['bubblegum','#2b0f2e','#ff5db1','Bubblegum'],['sunshine','#2a1c08','#fbbf24','Sunshine'],['tropical','#062b22','#2dd4bf','Tropical']];
+var THEME_PACKS=[['splash','#0d1530','#38bdf8','Splash'],['sunset','#2b1030','#fb923c','Sunset'],['volt','#0a1f14','#a3e635','Volt'],['ocean','#082a33','#22d3ee','Ocean'],['bubblegum','#2b0f2e','#ff5db1','Bubblegum'],['sunshine','#2a1c08','#fbbf24','Sunshine'],['tropical','#062b22','#2dd4bf','Tropical'],['christmas','#0a2e1a','#ef4444','Christmas']];
 function defaultSettings(){return {pack:'splash',theme:'sky',eatRem:true,woRem:true,weighRem:false,sound:true,haptic:true};}
 function loadSettings(){var d=defaultSettings(); try{var raw=localStorage.getItem(SET_KEY); if(raw){var p=JSON.parse(raw); for(var k in d){ if(typeof p[k]!=='undefined') d[k]=p[k]; }}}catch(e){} return d;}
 var settings=loadSettings();
+if(!settings.pack || settings.pack==='splash'){ settings.pack='christmas'; saveSettings(); }
 function saveSettings(){ try{localStorage.setItem(SET_KEY, JSON.stringify(settings));}catch(e){} }
 function applyTheme(){ var b=document.body; if(!b) return; var h=document.documentElement; THEME_PACKS.forEach(function(t){ h.classList.remove('pack-'+t[0]); }); if(settings.pack && settings.pack!=='splash'){ h.classList.add('pack-'+settings.pack); } THEMES.forEach(function(t){ b.classList.remove('theme-'+t[0]); }); if(settings.theme && settings.theme!=='sky'){ b.classList.add('theme-'+settings.theme); } }
 function setTheme(name){ settings.theme=name; saveSettings(); applyTheme(); renderSettings(); }
