@@ -19,6 +19,11 @@
 <link rel="icon" type="image/jpeg" href="/lock-in/icon.jpg">
 <link rel="apple-touch-icon" href="/lock-in/apple-touch-icon.png">
 <title>Lock In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={corePlugins:{preflight:false},theme:{extend:{fontFamily:{display:['"Barlow Condensed"','Barlow','sans-serif'],body:['Barlow','system-ui','sans-serif']}}}}</script>
 <style>
   *{box-sizing:border-box}
   html{background:var(--bg2)}
@@ -236,6 +241,7 @@ html.pack-ocean{--bg1:#082a33;--bg2:#042028;--card:#0c3542;--field:#114653;--acc
 html.pack-bubblegum{--bg1:#2b0f2e;--bg2:#1a0a1e;--card:#3d1745;--field:#522058;--accent:#ff5db1;--accent2:#c084fc}
 html.pack-sunshine{--bg1:#2a1c08;--bg2:#1a1206;--card:#3a2a10;--field:#4d3a16;--accent:#fbbf24;--accent2:#fb923c}
 html.pack-tropical{--bg1:#062b22;--bg2:#041a14;--card:#0c3d2e;--field:#11503d;--accent:#2dd4bf;--accent2:#a3e635}
+html.pack-christmas{--bg1:#0a2e1a;--bg2:#04150c;--card:#0f3d22;--field:#174d2e;--accent:#ef4444;--accent2:#fbbf24}
 body.theme-green{--accent:#34d399;--accent2:#6ee7b7}
 body.theme-purple{--accent:#a78bfa;--accent2:#c4b5fd}
 body.theme-pink{--accent:#f472b6;--accent2:#f9a8d4}
@@ -327,6 +333,40 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
 }
+
+/* ===== 3.5.0 — Road to 130 + polish (fonts: Barlow Condensed display / Barlow body, per ui-ux-pro-max Sports/Fitness pairing) ===== */
+body{font-family:'Barlow','SF Pro Text','SF Pro Display',-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+h1,h2,.gbig,.pcard-big,.pcard-title,.road-title{font-family:'Barlow Condensed','Barlow',sans-serif}
+#roadOverlay{will-change:transform,opacity}
+.road-kicker{font-family:'Barlow Condensed','Barlow',sans-serif;font-size:15px;letter-spacing:4px;color:#7dd3fc;font-weight:700}
+.road-today{font-size:13px;color:#9db8d6}
+.road-stats{display:flex;gap:10px;margin-top:14px}
+.road-stat{flex:1;background:rgba(13,33,66,.85);border:1px solid #1c3a66;border-radius:16px;padding:12px 8px;text-align:center}
+.road-stat-num{display:block;font-size:22px;font-weight:800;letter-spacing:-.5px}
+.road-stat-lbl{display:block;font-size:12px;color:#9db8d6;margin-top:2px}
+.road-title{font-size:42px;margin:18px 0 2px;letter-spacing:.5px;text-transform:uppercase;line-height:1}
+.road-sub{color:#9db8d6;font-size:15px;margin:0 0 8px}
+.road-map{margin-top:6px}
+.road-map svg{width:100%;height:auto;display:block}
+.dash-flow{stroke-dasharray:3 14;animation:dashflow 1.1s linear infinite}
+@keyframes dashflow{to{stroke-dashoffset:-17}}
+.pulse-ring{transform-origin:center;transform-box:fill-box;animation:pulsering 1.8s ease-out infinite}
+@keyframes pulsering{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+.road-eta{margin-top:16px}
+.road-eta-row{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
+.road-eta-row:first-child{border-top:0}
+.road-mile-tag{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fbbf24;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.4);border-radius:99px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.road-eta-date{color:#7dd3fc;font-weight:700;font-size:14px;white-space:nowrap}
+.road-trophy{margin-top:14px;background:linear-gradient(135deg,rgba(251,191,36,.18),rgba(47,123,255,.16));border:1px solid rgba(251,191,36,.45);border-radius:18px;padding:16px;text-align:center}
+.road-trophy b{font-size:20px}
+.road-trophy span{display:block;color:#9db8d6;font-size:14px;margin-top:4px}
+#roadPlayBtn{width:100%;margin-top:14px;background:#a3e635;color:#132a04}
+#roadSwipeBar{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));z-index:2;text-align:center;cursor:pointer}
+#roadSwipeBar .swipechev{font-size:26px;line-height:1;color:#7dd3fc;animation:chevup 1.6s ease-in-out infinite}
+#roadSwipeBar div:last-child{font-size:15px;font-weight:700;color:#bae6fd;letter-spacing:1px}
+.road-confetti{position:fixed;top:-12px;width:8px;height:12px;z-index:1005;pointer-events:none;animation:confettiFall 2.2s ease-in forwards}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.mealphoto{width:52px;height:52px;object-fit:cover;border-radius:10px;margin-right:10px;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -345,21 +385,96 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
     <p id="welcomeSub" style="font-size:17px;color:#fff;margin:0 0 20px">Time to start the day right.</p>
     <p id="welcomeVerse" style="font-size:24px;line-height:1.5;color:#e9d5ff;margin:0"></p>
   </div>
-  <p style="font-size:12px;opacity:.55;margin:16px 0 0;position:relative;z-index:2">v3.4.0</p>
+  <p style="font-size:12px;opacity:.55;margin:16px 0 0;position:relative;z-index:2">v3.5.0</p>
   <div id="swipeUpBar" onclick="dismissWelcome()">
     <div class="swipechev">&#708;</div>
     <div style="font-size:15px;font-weight:700;color:#bae6fd;letter-spacing:1px">Swipe up to enter</div>
   </div>
 </div>
 
+<div id="roadOverlay" style="display:none;position:fixed;inset:0;z-index:998;background:linear-gradient(180deg,#050d1a 0%,#0a1830 55%,#071426 100%);overflow-y:auto;-webkit-overflow-scrolling:touch">
+  <div style="max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(140px + env(safe-area-inset-bottom))">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div class="road-kicker">LOCK IN</div>
+      <div class="road-today" id="roadToday">Today</div>
+    </div>
+    <div class="road-stats">
+      <div class="road-stat"><span class="road-stat-num" style="color:#22d3ee" id="roadStatCal">2,900</span><span class="road-stat-lbl">Calories</span></div>
+      <div class="road-stat"><span class="road-stat-num" style="color:#a3e635" id="roadStatPro">116g</span><span class="road-stat-lbl">Protein</span></div>
+      <div class="road-stat"><span class="road-stat-num" style="color:#fbbf24" id="roadStatWater">10</span><span class="road-stat-lbl">Waters</span></div>
+    </div>
+    <h1 class="road-title">The Road to 130</h1>
+    <p class="road-sub" id="roadSub">You're at 116 lb · 14 lb to go</p>
+    <div class="road-map">
+      <svg id="roadSvg" viewBox="0 0 320 560" role="img" aria-label="Road map from 114 to 130 pounds">
+        <circle class="twinkle" cx="30" cy="60" r="1.5" fill="#9db8d6"/>
+        <circle class="twinkle" cx="90" cy="40" r="1" fill="#9db8d6"/>
+        <circle class="twinkle" cx="280" cy="90" r="1.5" fill="#9db8d6"/>
+        <circle class="twinkle" cx="250" cy="180" r="1" fill="#9db8d6"/>
+        <circle class="twinkle" cx="60" cy="300" r="1.5" fill="#9db8d6"/>
+        <circle class="twinkle" cx="290" cy="320" r="1" fill="#9db8d6"/>
+        <circle class="twinkle" cx="40" cy="470" r="1.5" fill="#9db8d6"/>
+        <circle class="twinkle" cx="270" cy="500" r="1" fill="#9db8d6"/>
+        <polygon points="40,150 26,182 54,182" fill="#14532d"/>
+        <polygon points="262,240 248,272 276,272" fill="#14532d"/>
+        <polygon points="44,390 30,422 58,422" fill="#14532d"/>
+        <polygon points="258,440 244,472 272,472" fill="#14532d"/>
+        <path d="M160 34 C 262 88, 58 138, 92 208 C 126 278, 262 292, 232 366 C 202 440, 84 452, 160 522" fill="none" stroke="#0d2447" stroke-width="42" stroke-linecap="round"/>
+        <path d="M160 34 C 262 88, 58 138, 92 208 C 126 278, 262 292, 232 366 C 202 440, 84 452, 160 522" fill="none" stroke="#16345e" stroke-width="36" stroke-linecap="round"/>
+        <path id="roadTravelled" d="M160 34 C 262 88, 58 138, 92 208 C 126 278, 262 292, 232 366 C 202 440, 84 452, 160 522" fill="none" stroke="#22d3ee" stroke-width="36" stroke-linecap="round" opacity="0.28" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+        <path d="M160 34 C 262 88, 58 138, 92 208 C 126 278, 262 292, 232 366 C 202 440, 84 452, 160 522" fill="none" stroke="#eaf4ff" stroke-width="3.5" stroke-linecap="round" class="dash-flow"/>
+        <path id="roadProgress" d="M160 34 C 262 88, 58 138, 92 208 C 126 278, 262 292, 232 366 C 202 440, 84 452, 160 522" fill="none" stroke="#a3e635" stroke-width="5" stroke-linecap="round" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+        <g id="roadSigns"></g>
+        <g id="roadCar">
+          <circle class="pulse-ring" r="17" fill="none" stroke="#a3e635" stroke-width="2"/>
+          <rect x="-17" y="-10" width="34" height="20" rx="7" fill="#a3e635"/>
+          <rect x="-7" y="-8" width="15" height="15" rx="4" fill="#0b1e3d"/>
+          <rect x="-14" y="-13" width="6" height="5" rx="2" fill="#1c3a66"/>
+          <rect x="8" y="-13" width="6" height="5" rx="2" fill="#1c3a66"/>
+          <rect x="-14" y="8" width="6" height="5" rx="2" fill="#1c3a66"/>
+          <rect x="8" y="8" width="6" height="5" rx="2" fill="#1c3a66"/>
+          <rect x="15" y="-7" width="4" height="4" rx="1" fill="#fef9c3"/>
+          <rect x="15" y="3" width="4" height="4" rx="1" fill="#fef9c3"/>
+          <g transform="translate(0,-34)">
+            <rect x="-24" y="-11" width="48" height="22" rx="11" fill="#a3e635"/>
+            <text x="0" y="4" fill="#132a04" font-size="11" font-weight="800" text-anchor="middle" font-family="Barlow, sans-serif">YOU</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="card road-eta">
+      <b style="font-size:17px">When you'll get there</b>
+      <div id="roadEtaList" style="margin-top:6px"></div>
+      <p class="small" style="margin:10px 0 0;color:#8ea3c8">Estimates at 2,800 cal a day. They move with your real weigh-ins.</p>
+    </div>
+    <div class="road-trophy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px;margin:0 auto 6px;display:block"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <b>130 lb finish line</b>
+      <span id="roadTrophySub">14 lb left on the road</span>
+    </div>
+    <button id="roadPlayBtn" onclick="roadPlay()">&#9654; Play the journey</button>
+    <p class="small" id="roadPaceNote" style="text-align:center;color:#7dd3fc;margin:12px 0 0;line-height:1.5">Plan pace is 0.8 lb/week at 2,800 cal a day.</p>
+    <div id="roadLottie" style="display:none;width:140px;height:140px;margin:10px auto 0"></div>
+    <button class="secondary big" style="width:100%;margin-top:14px" onclick="dismissRoad()">Enter the app</button>
+  </div>
+  <div id="roadSwipeBar" onclick="dismissRoad()">
+    <div class="swipechev">&#708;</div>
+    <div>Swipe up to enter</div>
+  </div>
+</div>
+
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:#8ea3c8;margin:0 0 4px">Version 3.4.0</p>
-  <p style="font-size:14px;color:#8ea3c8;margin:0 0 24px">November 17, 2026</p>
+  <p style="font-size:14px;color:#8ea3c8;margin:0 0 4px">Version 3.5.0</p>
+  <p style="font-size:14px;color:#8ea3c8;margin:0 0 24px">December 8, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:4px"><b style="font-size:16px">Smoother, faster, more iOS-like feel throughout</b><p style="font-size:14px;color:#8ea3c8;line-height:1.45;margin:4px 0 0">The whole app was tuned for speed and smoothness: softer spring animations, smoother rings and progress bars, snappier taps and swipes, and less wasted work behind the scenes. Nothing moved and nothing was removed, it just feels better.</p></div>
+    <div style="margin-bottom:12px"><b style="font-size:16px">The Road to 130</b><p style="font-size:14px;color:#8ea3c8;line-height:1.45;margin:4px 0 0">A new front page: a winding night road that shows where your weight is headed, with dates for 120, 125 and 130. Swipe up to enter.</p></div>
+    <div style="margin-bottom:12px"><b style="font-size:16px">Better barcode lookup</b><p style="font-size:14px;color:#8ea3c8;line-height:1.45;margin:4px 0 0">Open Food Facts plus USDA now, and you can read a nutrition label from a photo.</p></div>
+    <div style="margin-bottom:12px"><b style="font-size:16px">Nicer charts</b><p style="font-size:14px;color:#8ea3c8;line-height:1.45;margin:4px 0 0">Your weight trend now shows the road ahead, and the week view has a calorie chart.</p></div>
+    <div style="margin-bottom:12px"><b style="font-size:16px">Meal photos + backup</b><p style="font-size:14px;color:#8ea3c8;line-height:1.45;margin:4px 0 0">Snap a photo of what you ate, and back up everything from Settings so a re-add never wipes you out.</p></div>
+    <div style="margin-bottom:4px"><b style="font-size:16px">Smoother everywhere</b><p style="font-size:14px;color:#8ea3c8;line-height:1.45;margin:4px 0 0">New fonts, cleaner icons, tap sounds, and the app stops showing you old cached copies.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
 </div>
@@ -440,6 +555,11 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
   <div class="gblue" id="weightSubF">—</div>
 </div>
 </div>
+<div class="card pressable" id="roadEntryCard" onclick="openRoad()" style="display:flex;align-items:center;gap:12px">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px;flex:0 0 auto"><path d="M7 3c4 3-4 6 0 9s-4 6 0 9"/><path d="M17 3c-4 3 4 6 0 9s4 6 0 9"/></svg>
+  <div style="flex:1;min-width:0"><b style="font-size:17px">Road to 130</b><div class="gsub" id="roadEntrySub">You're at 116 lb · 14 lb to go</div></div>
+  <div class="chev">&#8250;</div>
+</div>
 <p id="trackerFoot" style="text-align:center;font-size:13px;color:#64748b;margin:2px 0 4px">—</p>
 <div id="foodBackdrop" onclick="closeFood()"></div>
 <div id="calEditBackdrop" onclick="closeCalEdit()"></div>
@@ -499,6 +619,23 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
       <input id="mealPro" type="number" inputmode="numeric" placeholder="Protein g">
     </div>
     <button class="big" onclick="addMeal()">Add food</button>
+    <div class="row" style="margin-top:10px">
+      <button class="secondary" style="flex:1" onclick="document.getElementById('mealPhotoInput').click()">Add a photo</button>
+      <button class="secondary" style="flex:1" onclick="document.getElementById('labelPhotoInput').click()">Read a label</button>
+    </div>
+    <div id="mealPhotoPrev" style="display:none;margin-top:10px;position:relative">
+      <img id="mealPhotoImg" src="" alt="" style="width:100%;border-radius:12px;display:block">
+      <button onclick="clearMealPhoto()" style="position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;padding:0;font-size:16px">×</button>
+    </div>
+    <p class="small" id="labelStatus" style="margin:8px 0 0"></p>
+    <input type="file" id="mealPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="mealPhotoPicked(this.files[0]); this.value='';">
+    <input type="file" id="labelPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="labelPhotoPicked(this.files[0]); this.value='';">
+  </div>
+  <div class="inner">
+    <h2>Search USDA foods</h2>
+    <div class="row"><input id="usdaQuery" placeholder="e.g. rotisserie chicken" autocomplete="off"><button style="flex:0 0 auto" onclick="searchUsda()">Search</button></div>
+    <p class="small" id="usdaStatus" style="margin:6px 0 0">USDA FoodData Central — more accurate for US foods.</p>
+    <ul id="usdaResults"></ul>
   </div>
   <div class="inner">
     <h2>Today's foods</h2>
@@ -519,7 +656,7 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
   <p style="margin:8px 0" id="eatAlertText"></p>
   <button onclick="openFood()">Add food</button>
 </div>
-<p id="appVersionFooter" style="text-align:center;font-size:12px;color:#5b6b8c;margin:18px 0 8px">v3.4.0</p>
+<p id="appVersionFooter" style="text-align:center;font-size:12px;color:#5b6b8c;margin:18px 0 8px">v3.5.0</p>
 </div>
 <div class="page" id="page-calendar">
 <details class="card" id="scheduleTimes"><summary>Change times</summary>
@@ -606,6 +743,7 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
 <div class="card" id="weekSummaryCard">
   <h2>This week</h2>
   <div class="dashsub" id="weekSummaryLine">—</div>
+  <div style="position:relative;height:150px;margin-top:12px"><canvas id="weekCalCanvas" style="width:100%;height:150px"></canvas></div>
 </div>
 </div>
 
@@ -653,6 +791,7 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
   <div style="display:flex;align-items:center;gap:10px">
     <button class="secondary" onclick="closeWeightView()">‹ Back</button>
     <h1 style="font-size:22px;margin:0">Weight</h1>
+    <button class="secondary" style="margin-left:auto" onclick="closeWeightView();openRoad();">Road to 130</button>
   </div>
   <h1 style="font-size:84px;line-height:1;text-align:center;margin:28px 0 6px"><span id="wvBig">—</span> <span style="font-size:30px;color:var(--accent)">lb</span></h1>
   <p class="sub" id="wvSub" style="text-align:center">—</p>
@@ -671,6 +810,7 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
   </div>
   <div class="card" style="margin-top:14px">
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><b style="font-size:18px">Trend</b><span class="small" id="wvTrendRange">—</span></div>
+    <div style="position:relative;height:220px"><canvas id="wvChartCanvas" style="width:100%;height:220px;display:none"></canvas></div>
     <svg id="wvChart" viewBox="0 0 320 190" style="width:100%;height:auto;display:block"></svg>
   </div>
   <div class="card" style="margin-top:14px">
@@ -794,6 +934,8 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
     <div class="setrow"><span>Workout reminders</span><button class="toggle" id="tgWoRem" onclick="toggleSetting('woRem')"></button></div>
     <div class="setrow"><span>Weigh-in reminders</span><button class="toggle" id="tgWeighRem" onclick="toggleSetting('weighRem')"></button></div>
     <p class="sub" style="margin:10px 0 0">Reminders show up as alerts in the app.</p>
+    <button class="big" style="margin-top:12px;width:100%" onclick="enableReminders()">Turn on meal reminders</button>
+    <p class="sub" id="notifStatus" style="margin:10px 0 0">Reminders pop up while the app is open.</p>
   </div>
   <div class="card" style="margin-top:14px">
     <b style="font-size:17px">Feel</b>
@@ -804,7 +946,25 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
     <b style="font-size:17px">Goals</b>
     <div class="setrow"><span>Daily calories</span><span><input id="setCal" type="number" style="width:90px;text-align:right" inputmode="numeric"> cal</span></div>
     <div class="setrow"><span>Water goal</span><span><input id="setWater" type="number" style="width:60px;text-align:right" inputmode="numeric"> glasses</span></div>
+    <div class="setrow"><span>USDA key (optional)</span><span><input id="setUsdaKey" placeholder="DEMO_KEY" style="width:110px;text-align:right" autocomplete="off"></span></div>
     <button class="big" style="margin-top:12px;width:100%" onclick="saveSettingsGoals()">Save goals</button>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <b style="font-size:17px">Back up &amp; restore</b>
+    <p class="sub" style="margin:8px 0 12px">Saves everything on this phone — food, workouts, weight, sleep, streaks, meal photos — as one file. Keep it somewhere safe, then restore it here if you ever re-add the app.</p>
+    <div class="row">
+      <button class="big" style="flex:1" onclick="exportBackup()">Back up my data</button>
+      <button class="secondary" style="flex:1" onclick="document.getElementById('restoreInput').click()">Restore a backup</button>
+    </div>
+    <input type="file" id="restoreInput" accept="application/json,.json" style="display:none" onchange="importBackupFile(this.files[0]); this.value='';">
+  </div>
+  <div class="card" style="margin-top:14px">
+    <b style="font-size:17px">iPhone Shortcut: add food fast</b>
+    <p class="sub" style="margin:8px 0 0;line-height:1.55">1. Open the Shortcuts app, tap +.<br>2. Add Action, search "Open URLs", paste this link:<br><b style="color:#fff">https://damadrop.github.io/lock-in/?addfood=1</b><br>3. Tap Share, then Add to Home Screen.<br>One tap on that icon opens Lock In straight to Add food.</p>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <b style="font-size:17px">New sync (Supabase) — later</b>
+    <p class="sub" id="supabaseStatus" style="margin:8px 0 0;line-height:1.55">Status: not connected — still using the current sync. The new sync is prepared in the code but stays off until you say so. Nothing moves without your yes.</p>
   </div>
 </div>
 
@@ -821,10 +981,14 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
+<script defer src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
 <script>
-var APP_VERSION='3.4.0';
+var APP_VERSION='3.5.0';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
-if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
+if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('lockin')!==0){caches.delete(k);}});});}}catch(e){}}
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}
 var LS_KEY = 'lockin_homescreen_v1';
 var GOAL_WT = 130, START_WT = 114, HEIGHT_CM = 152.4, AGE = 18;
 var SCHEDULE = ['Legs','Upper Body','Rest','Legs','Upper Body','Rest','Rest'];
@@ -1038,7 +1202,9 @@ function render(){
   var fp=document.getElementById('foodPct'); if(fp) fp.textContent=Math.min(100,Math.round(cal/plan.cal*100))+'%';
   renderWeekSummary();
   document.getElementById('mealList').innerHTML=meals.map(function(m){
-    return '<li><div><b>'+esc(m.name)+'</b><small>'+(m.protein?m.protein+'g protein':'')+'</small></div><b style="font-size:16px;white-space:nowrap">'+m.kcal+' cal</b><button class="danger" onclick="delMeal(\''+m.id+'\')">Delete</button></li>';
+    var ph=__mealPhotos[m.id]||'';
+    var macros=(m.protein?m.protein+'g protein':'')+((m.carbs||m.fat)?' • '+((m.carbs?m.carbs+'g carbs':'')+(m.carbs&&m.fat?' • ':'')+(m.fat?m.fat+'g fat':'')):'');
+    return '<li>'+(ph?'<img src="'+ph+'" class="mealphoto" alt="">':'')+'<div><b>'+esc(m.name)+'</b><small>'+macros+'</small></div><b style="font-size:16px;white-space:nowrap">'+m.kcal+' cal</b><button class="danger" onclick="delMeal(\''+m.id+'\')">Delete</button></li>';
   }).join('') || '<li class="small">Nothing yet today.</li>';
   document.getElementById('workoutList').innerHTML=wos.map(function(w){
     return '<li><div><b>'+esc(w.part)+(w.title?' — '+esc(w.title):'')+'</b></div><button class="danger" onclick="delWorkout(\''+w.id+'\')">Delete</button></li>';
@@ -1057,6 +1223,7 @@ function render(){
   renderSleep();
   renderDragCalendar();
   checkEatAlert(cal, plan);
+  renderRoad();
   updateHeader(plan);
 }
 function checkEatAlert(cal, plan){
@@ -1072,10 +1239,11 @@ function checkEatAlert(cal, plan){
   } else { alertBox.style.display='none'; }
 }
 function enableReminders(){
-  if(!('Notification' in window)){alert('This browser does not support reminders. Open the app at meal times and the Time to Eat banner will show.'); return;}
+  if(!('Notification' in window)){alert('This browser does not support reminders. Open the app at meal times and the Time to Eat banner will show.'); updateNotifStatus(); return;}
   Notification.requestPermission().then(function(p){
-    if(p==='granted'){alert('Reminders on while the app is open.'); setInterval(function(){render();}, 15*60*1000);}
+    if(p==='granted'){showToast('Meal reminders on while the app is open.'); setInterval(function(){render();}, 15*60*1000);}
     else {alert('Reminders need permission. The banner in the app will still show when you open it.');}
+    updateNotifStatus();
   });
 }
 
@@ -1529,10 +1697,11 @@ function addMeal(){
   var kcal=num('mealKcal');
   if(!name || !kcal){alert('Type a food name and calories.'); return;}
   state.meals.push({id:uid(),date:todayKey(),name:name,kcal:kcal,protein:num('mealPro')||0});
+  attachMealPhoto(state.meals[state.meals.length-1].id); playTap();
   document.getElementById('mealName').value=''; document.getElementById('mealKcal').value=''; document.getElementById('mealPro').value='';
   save(); render(); closeFood();
 }
-function delMeal(id){state.meals=state.meals.filter(function(m){return m.id!==id;}); save(); render();}
+function delMeal(id){deleteMealPhoto(id); state.meals=state.meals.filter(function(m){return m.id!==id;}); save(); render();}
 var __scanner=null, __scanned=false, __scanOn=false, __scanGen=0, __stopPromise=null;
 function setScanStatus(t){var el=document.getElementById('scanStatus'); if(el){el.textContent=t;}}
 function startScan(){
@@ -1697,7 +1866,14 @@ function lookupBarcode(code){
     .then(function(r){return r.json();})
     .then(function(j){
       var pr=(j&&j.status===1)?j.product:null;
-      if(!pr){document.getElementById('scanNote').textContent='Not found. Type the numbers in.'; return;}
+      if(!pr){
+        document.getElementById('scanNote').textContent='Not in Open Food Facts — checking USDA…';
+        lookupUsdaBarcode(code, function(hit){
+          if(!hit){ document.getElementById('scanNote').textContent='Not found. Type the numbers in.'; return; }
+          fillScanFromUsda(hit, code);
+        });
+        return;
+      }
       var nut=pr.nutriments||{};
       document.getElementById('scanFoodName').value=pr.product_name||'Scanned food';
       var im=document.getElementById('scanImg');
@@ -1740,20 +1916,40 @@ function lookupBarcode(code){
       else{basis='Serving size unknown — check these numbers match the bag.';}
       document.getElementById('scanCal').value=(cal==null?'':Math.round(cal));
       document.getElementById('scanPro').value=(pro==null?'':Math.round(pro*10)/10);
+      var carbs=nut.carbohydrates_serving, fat=nut.fat_serving;
+      if(grams&&grams!==100){
+        if(carbs!=null&&nut.carbohydrates_100g!=null&&Math.abs(carbs-nut.carbohydrates_100g)<0.05){carbs=Math.round(nut.carbohydrates_100g*grams/100*10)/10;}
+        if(fat!=null&&nut.fat_100g!=null&&Math.abs(fat-nut.fat_100g)<0.05){fat=Math.round(nut.fat_100g*grams/100*10)/10;}
+      }
+      if(carbs==null&&nut.carbohydrates_100g!=null&&grams){carbs=Math.round(nut.carbohydrates_100g*grams/100*10)/10;}
+      if(fat==null&&nut.fat_100g!=null&&grams){fat=Math.round(nut.fat_100g*grams/100*10)/10;}
+      if(servingIsCopy){carbs=null; fat=null;}
+      window.__scanMacros={carbs:carbs,fat:fat};
       var noteBits=[];
       if(brand) noteBits.push(brand);
       if(basis) noteBits.push(basis);
+      if(carbs!=null) noteBits.push(carbs+'g carbs');
+      if(fat!=null) noteBits.push(fat+'g fat');
       noteBits.push('Barcode '+code);
       document.getElementById('scanNote').textContent=noteBits.join(' • ')+'. Check it matches the bag, then set servings and add.';
     })
-    .catch(function(){document.getElementById('scanNote').textContent='Lookup failed. Type the numbers in.';});
+    .catch(function(){
+      lookupUsdaBarcode(code, function(hit){
+        if(hit){ fillScanFromUsda(hit, code); }
+        else { document.getElementById('scanNote').textContent='Lookup failed. Type the numbers in.'; }
+      });
+    });
 }
 function addScanned(){
   var name=document.getElementById('scanFoodName').value.trim()||'Scanned food';
   var perCal=num('scanCal'), perPro=num('scanPro')||0;
   var serv=parseFloat(document.getElementById('scanServ').value)||1;
   if(!perCal){alert('Type calories per serving.'); return;}
-  state.meals.push({id:uid(),date:todayKey(),name:name,kcal:Math.round(perCal*serv),protein:Math.round(perPro*serv*10)/10});
+  var __m={id:uid(),date:todayKey(),name:name,kcal:Math.round(perCal*serv),protein:Math.round(perPro*serv*10)/10};
+  if(window.__scanMacros&&window.__scanMacros.carbs!=null) __m.carbs=Math.round(window.__scanMacros.carbs*serv*10)/10;
+  if(window.__scanMacros&&window.__scanMacros.fat!=null) __m.fat=Math.round(window.__scanMacros.fat*serv*10)/10;
+  state.meals.push(__m);
+  attachMealPhoto(__m.id); playTap(); window.__scanMacros={carbs:null,fat:null};
   document.getElementById('scanForm').style.display='none';
   save(); render(); closeFood();
 }
@@ -1818,6 +2014,7 @@ function renderWeekSummary(){
   }
   var avg=logged?Math.round(cals/logged):0;
   el.textContent='Workouts '+wo+' of 4 this week • '+(logged?('Avg '+avg.toLocaleString()+' cal on '+logged+' logged day'+(logged>1?'s':'')):'No food logged yet this week')+' • '+currentWeight()+' lb now';
+  renderWeekChart();
 }
 function fmtMonDay(ds){
   var parts=String(ds||'').split('-'); if(parts.length<3) return ds;
@@ -1828,10 +2025,11 @@ function openWeightView(){ setOverlayOpen('weight', true);var v=document.getElem
 function closeWeightView(){ setOverlayOpen('weight', false);var v=document.getElementById('weightView'); if(v) v.style.display='none';}
 var SET_KEY='lockin_settings_v1';
 var THEMES=[['sky','#38bdf8','Sky blue'],['green','#34d399','Green'],['purple','#a78bfa','Purple'],['pink','#f472b6','Pink'],['orange','#fb923c','Orange'],['red','#f87171','Red']];
-var THEME_PACKS=[['splash','#0d1530','#38bdf8','Splash'],['sunset','#2b1030','#fb923c','Sunset'],['volt','#0a1f14','#a3e635','Volt'],['ocean','#082a33','#22d3ee','Ocean'],['bubblegum','#2b0f2e','#ff5db1','Bubblegum'],['sunshine','#2a1c08','#fbbf24','Sunshine'],['tropical','#062b22','#2dd4bf','Tropical']];
-function defaultSettings(){return {pack:'splash',theme:'sky',eatRem:true,woRem:true,weighRem:false,sound:true,haptic:true};}
+var THEME_PACKS=[['splash','#0d1530','#38bdf8','Splash'],['sunset','#2b1030','#fb923c','Sunset'],['volt','#0a1f14','#a3e635','Volt'],['ocean','#082a33','#22d3ee','Ocean'],['bubblegum','#2b0f2e','#ff5db1','Bubblegum'],['sunshine','#2a1c08','#fbbf24','Sunshine'],['tropical','#062b22','#2dd4bf','Tropical'],['christmas','#0a2e1a','#ef4444','Christmas']];
+function defaultSettings(){return {pack:'splash',theme:'sky',eatRem:true,woRem:true,weighRem:false,sound:true,haptic:true,usdaKey:'DEMO_KEY'};}
 function loadSettings(){var d=defaultSettings(); try{var raw=localStorage.getItem(SET_KEY); if(raw){var p=JSON.parse(raw); for(var k in d){ if(typeof p[k]!=='undefined') d[k]=p[k]; }}}catch(e){} return d;}
 var settings=loadSettings();
+if(!settings.pack || settings.pack==='splash'){ settings.pack='christmas'; saveSettings(); }
 function saveSettings(){ try{localStorage.setItem(SET_KEY, JSON.stringify(settings));}catch(e){} }
 function applyTheme(){ var b=document.body; if(!b) return; var h=document.documentElement; THEME_PACKS.forEach(function(t){ h.classList.remove('pack-'+t[0]); }); if(settings.pack && settings.pack!=='splash'){ h.classList.add('pack-'+settings.pack); } THEMES.forEach(function(t){ b.classList.remove('theme-'+t[0]); }); if(settings.theme && settings.theme!=='sky'){ b.classList.add('theme-'+settings.theme); } }
 function setTheme(name){ settings.theme=name; saveSettings(); applyTheme(); renderSettings(); }
@@ -1886,14 +2084,27 @@ function renderSettings(){
   if(sw){ sw.innerHTML=THEMES.map(function(t){ return '<button class="swatch'+(settings.theme===t[0]?' on':'')+'" style="background:'+t[1]+'" title="'+t[2]+'" onclick="setTheme(\''+t[0]+'\')"></button>'; }).join(''); }
   var map={eatRem:'tgEatRem',woRem:'tgWoRem',weighRem:'tgWeighRem',sound:'tgSound',haptic:'tgHaptic'};
   for(var k in map){ var el=document.getElementById(map[k]); if(el){ el.classList.toggle('on', !!settings[k]); } }
+  var uk=document.getElementById('setUsdaKey'); if(uk) uk.value=settings.usdaKey||'';
+  updateNotifStatus();
   var c=document.getElementById('setCal'); if(c) c.value=state.targets.cal;
   var w=document.getElementById('setWater'); if(w) w.value=(state.targets.water||10);
 }
 function saveSettingsGoals(){
   var c=document.getElementById('setCal'); if(c){ var v=parseInt(c.value,10); if(v>0) state.targets.cal=v; }
   var w=document.getElementById('setWater'); if(w){ var v2=parseInt(w.value,10); if(v2>0) state.targets.water=v2; }
+  var uk=document.getElementById('setUsdaKey'); if(uk){ settings.usdaKey=uk.value.trim()||'DEMO_KEY'; saveSettings(); }
   save(); render(); renderSettings();
 }
+function safeChart(cv,cfg){
+  try{
+    if(typeof Chart==='undefined'||!cv) return null;
+    return new Chart(cv,cfg);
+  }catch(e){
+    if(cv) cv.style.display='none';
+    return null;
+  }
+}
+
 function renderWeightChart(){
   var pts=state.weights.slice().sort(function(a,b){return a.date<b.date?-1:1;});
   var avgEl=document.getElementById('wvAvg'), chEl=document.getElementById('wvChange'), stEl=document.getElementById('wvStart'), bigEl=document.getElementById('wvBig'), subEl=document.getElementById('wvSub');
@@ -1910,30 +2121,71 @@ function renderWeightChart(){
   var rangeEl=document.getElementById('wvTrendRange');
   if(rangeEl) rangeEl.textContent=pts.length?(fmtMonDay(pts[0].date)+' – '+fmtMonDay(pts[pts.length-1].date)):'';
   var svg=document.getElementById('wvChart');
-  if(!svg) return;
-  if(pts.length<2){
-    svg.innerHTML='<text x="160" y="95" fill="#8ea3c8" font-size="14" text-anchor="middle">Log more weigh-ins to see a trend.</text>';
-    if(avgEl) avgEl.textContent='—'; if(chEl) chEl.textContent='—';
-  } else {
-    var ws=pts.map(function(p){return p.lbs;});
-    var avg=ws.reduce(function(a,b){return a+b;},0)/ws.length;
-    var ch=cur-START_WT;
-    if(avgEl) avgEl.textContent=avg.toFixed(1)+' lb';
-    if(chEl) chEl.textContent=(ch>=0?'+':'')+ch.toFixed(1)+' lb';
+  var cv=document.getElementById('wvChartCanvas');
+  var useChart=(typeof Chart!=='undefined');
+  var chartDone=false;
+  if(useChart && pts.length>=2){
+    if(svg) svg.style.display='none';
+    if(cv) cv.style.display='block';
+    var labels=pts.map(function(p){return fmtMonDay(p.date);});
+    var data=pts.map(function(p){return p.lbs;});
+    var p=roadPace();
+    var fLabels=labels.slice(), fData=data.map(function(){return null;});
+    fData[fData.length-1]=cur;
+    var w=cur, wk=0;
+    while(w<GOAL_WT && wk<52){
+      w+=p.pace; wk++;
+      var d=new Date(); d.setDate(d.getDate()+wk*7);
+      fLabels.push(fmtMonDay(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')));
+      fData.push(Math.min(GOAL_WT,Math.round(w*10)/10));
+    }
+    var goalLine=fLabels.map(function(){return GOAL_WT;});
+    var ws=data.concat([GOAL_WT]);
     var mn=Math.min.apply(null,ws), mx=Math.max.apply(null,ws);
-    if(mx-mn<1){mn-=0.5; mx+=0.5;}
-    var W=320,H=190,P=18,topPad=26,botPad=30;
-    var xy=pts.map(function(p,i){var x=P+(W-2*P)*(pts.length===1?0.5:i/(pts.length-1)); var y=topPad+((mx-p.lbs)/(mx-mn))*(H-topPad-botPad); return [x,y];});
-    var line=xy.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
-    var dots=xy.map(function(q){return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4" fill="#38bdf8"/>';}).join('');
-    var vlabels=xy.map(function(q,i){return '<text x="'+q[0].toFixed(1)+'" y="'+(q[1]-10).toFixed(1)+'" fill="#e2e8f0" font-size="10" text-anchor="middle">'+pts[i].lbs+' lb</text>';}).join('');
-    var dlabels=xy.map(function(q,i){return '<text x="'+q[0].toFixed(1)+'" y="'+(H-8)+'" fill="#8ea3c8" font-size="9" text-anchor="middle">'+fmtMonDay(pts[i].date)+'</text>';}).join('');
-    svg.innerHTML='<polyline points="'+line+'" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+dots+vlabels+dlabels;
+    if(avgEl) avgEl.textContent=(data.reduce(function(a,b){return a+b;},0)/data.length).toFixed(1)+' lb';
+    if(chEl) chEl.textContent=((cur-START_WT)>=0?'+':'')+(cur-START_WT).toFixed(1)+' lb';
+    if(window.__wvChart) window.__wvChart.destroy();
+    var __c=safeChart(cv,{type:'line',data:{labels:fLabels,datasets:[
+      {label:'Weight',data:data,borderColor:'#38bdf8',backgroundColor:'rgba(56,189,248,.18)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#38bdf8'},
+      {label:'Road ahead',data:fData,borderColor:'#a3e635',borderDash:[6,5],fill:false,tension:.35,pointRadius:0},
+      {label:'Goal 130',data:goalLine,borderColor:'#fbbf24',borderDash:[2,4],borderWidth:1.5,fill:false,pointRadius:0}
+    ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#e2e8f0',font:{family:'Barlow',size:11},boxWidth:12}}},scales:{x:{ticks:{color:'#8ea3c8',font:{family:'Barlow',size:10},maxTicksLimit:6},grid:{color:'rgba(255,255,255,.06)'}},y:{ticks:{color:'#8ea3c8',font:{family:'Barlow',size:10}},grid:{color:'rgba(255,255,255,.06)'},suggestedMin:Math.floor(mn-2),suggestedMax:Math.ceil(mx+2)}}}});
+    if(__c){ window.__wvChart=__c; chartDone=true; }
+  }
+  if(!chartDone){
+    if(cv) cv.style.display='none';
+    if(svg) svg.style.display='block';
+    if(!svg){
+      renderTrack();
+      var ent0=document.getElementById('wvEntries');
+      if(ent0) ent0.innerHTML=state.weights.slice().reverse().map(function(w){return '<li><div><b>'+w.lbs+' lb</b><small>'+w.date+(w.time?' at '+w.time:'')+'</small></div></li>';}).join('')||'<li class="small">No weigh-ins yet.</li>';
+      return;
+    }
+    if(pts.length<2){
+      svg.innerHTML='<text x="160" y="95" fill="#8ea3c8" font-size="14" text-anchor="middle">Log more weigh-ins to see a trend.</text>';
+      if(avgEl) avgEl.textContent='—'; if(chEl) chEl.textContent='—';
+    } else {
+      var ws2=pts.map(function(p){return p.lbs;});
+      var avg=ws2.reduce(function(a,b){return a+b;},0)/ws2.length;
+      var ch=cur-START_WT;
+      if(avgEl) avgEl.textContent=avg.toFixed(1)+' lb';
+      if(chEl) chEl.textContent=(ch>=0?'+':'')+ch.toFixed(1)+' lb';
+      var mn2=Math.min.apply(null,ws2), mx2=Math.max.apply(null,ws2);
+      if(mx2-mn2<1){mn2-=0.5; mx2+=0.5;}
+      var W=320,H=190,P=18,topPad=26,botPad=30;
+      var xy=pts.map(function(p,i){var x=P+(W-2*P)*(pts.length===1?0.5:i/(pts.length-1)); var y=topPad+((mx2-p.lbs)/(mx2-mn2))*(H-topPad-botPad); return [x,y];});
+      var line=xy.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+      var dots=xy.map(function(q){return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4" fill="#38bdf8"/>';}).join('');
+      var vlabels=xy.map(function(q,i){return '<text x="'+q[0].toFixed(1)+'" y="'+(q[1]-10).toFixed(1)+'" fill="#e2e8f0" font-size="10" text-anchor="middle">'+pts[i].lbs+' lb</text>';}).join('');
+      var dlabels=xy.map(function(q,i){return '<text x="'+q[0].toFixed(1)+'" y="'+(H-8)+'" fill="#8ea3c8" font-size="9" text-anchor="middle">'+fmtMonDay(pts[i].date)+'</text>';}).join('');
+      svg.innerHTML='<polyline points="'+line+'" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+dots+vlabels+dlabels;
+    }
   }
   renderTrack();
   var ent=document.getElementById('wvEntries');
   if(ent) ent.innerHTML=state.weights.slice().reverse().map(function(w){return '<li><div><b>'+w.lbs+' lb</b><small>'+w.date+(w.time?' at '+w.time:'')+'</small></div></li>';}).join('')||'<li class="small">No weigh-ins yet.</li>';
 }
+
 function renderTrack(){
   var cur=state.weights.length?state.weights[state.weights.length-1].lbs:currentWeight();
   var box=document.getElementById('wvTrack'); if(!box) return;
@@ -1995,16 +2247,18 @@ function renderTrack(){
 function addWorkout(){
   state.workouts.push({id:uid(),date:todayKey(),title:document.getElementById('workoutName').value.trim(),part:document.getElementById('workoutPart').value,minutes:0,detail:'',exercises:[]});
   document.getElementById('workoutName').value='';
+  playTap();
   __calDirty=true; save(); render();
 }
 function markWorkoutDone(){
   var part=SCHEDULE[new Date().getDay()];
   if(part==='Rest') return;
   state.workouts.push({id:uid(),date:todayKey(),title:'',part:part,minutes:0,detail:'',exercises:[]});
+  playTap();
   __calDirty=true; save(); render();
 }
 function delWorkout(id){state.workouts=state.workouts.filter(function(w){return w.id!==id;}); __calDirty=true; save(); render();}
-function addWater(n){var t=todayKey(); state.water[t]=Math.max(0,(state.water[t]||0)+n); save(); render();}
+function addWater(n){var t=todayKey(); state.water[t]=Math.max(0,(state.water[t]||0)+n); playTap(); save(); render();}
 function saveOther(){
   var w=num('weightVal'); if(w) state.weights.push({id:uid(),date:todayKey(),time:new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}),lbs:w});
   var s=num('stepsVal'); if(s) state.steps[todayKey()]=s;
@@ -2215,6 +2469,9 @@ function dismissWelcome(instant){
   }, 560);
 }
 function afterWelcomeDismiss(){
+  if(!__deepLinkUsed && !__roadShownThisOpen && !state.sleepStart){
+    __roadShownThisOpen=true; openRoad(true); return;
+  }
   var seen=null; try{seen=localStorage.getItem('lockin_seen_version');}catch(e){}
   if(seen!==APP_VERSION){document.getElementById('updatesOverlay').style.display='flex'; setOverlayOpen('updates', true);}
   else if(__tourPending){ __tourPending=false; setTimeout(startTour, 400); }
@@ -2475,6 +2732,428 @@ function addSheetSwipeDown(el, closeFn){
 }
 addSheetSwipeDown(document.getElementById('foodCard'), closeFood);
 addSheetSwipeDown(document.getElementById('calEditSheet'), closeCalEdit);
+
+/* ================= 3.5.0: Road to 130, tools, polish ================= */
+/* Road map: the road itself runs 114 -> 130 (16 lb, same as Track to 130).
+   The car starts at Jacob's real weight — 116 lb on 2026-12-08 — and moves
+   with his logged weigh-ins. ETA scenario: 0.8 lb/week at 2,800 cal/day. */
+var ROAD_START=114, ROAD_GOAL=130, ROAD_NOW=116, ROAD_PACE_PLAN=0.8, ROAD_PLAN_START='2026-11-01';
+var __roadShownThisOpen=false, __roadFromWelcome=false, __deepLinkUsed=false;
+var __roadBuilt=false, __roadPlayTimer=null;
+function roadCurrentWeight(){var l=(state.weights&&state.weights.length)?state.weights[state.weights.length-1]:null; return l?l.lbs:ROAD_NOW;}
+function roadPace(){
+  function d(s){var p=String(s).split('-'); return new Date(+p[0],+p[1]-1,+p[2]);}
+  var last=(state.weights&&state.weights.length)?state.weights[state.weights.length-1]:null, pace=null;
+  if(last){var wks=(d(last.date)-d(ROAD_PLAN_START))/86400000/7; if(wks>=1) pace=(last.lbs-ROAD_START)/wks;}
+  if(pace!==null&&pace>0) return {pace:pace,kind:'real'};
+  if(pace!==null&&pace<=0) return {pace:ROAD_PACE_PLAN,kind:'nogain'};
+  return {pace:ROAD_PACE_PLAN,kind:'plan'};
+}
+function roadEtaDate(target){
+  var cur=roadCurrentWeight(); if(cur>=target) return 'reached';
+  var p=roadPace(); var d=new Date(); d.setDate(d.getDate()+Math.round((target-cur)/p.pace*7));
+  var M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return 'around '+M[d.getMonth()]+' '+d.getFullYear();
+}
+function roadMonthsToGo(){
+  var cur=roadCurrentWeight(); var p=roadPace(); var wks=(ROAD_GOAL-cur)/p.pace;
+  return Math.max(1,Math.round(wks/4.33));
+}
+function roadPathEls(){
+  var svg=document.getElementById('roadSvg'); if(!svg) return null;
+  var path=document.getElementById('roadTravelled'); if(!path) return null;
+  return {svg:svg,path:path,len:path.getTotalLength()};
+}
+function buildRoad(){
+  var r=roadPathEls(); if(!r) return;
+  var cur=roadCurrentWeight();
+  var prog=Math.max(0,Math.min(1,(cur-ROAD_START)/(ROAD_GOAL-ROAD_START)));
+  var trav=document.getElementById('roadTravelled'), pl=document.getElementById('roadProgress');
+  if(trav) trav.style.strokeDashoffset=(1000*(1-prog)).toFixed(1);
+  if(pl) pl.style.strokeDashoffset=(1000*(1-prog)).toFixed(1);
+  var pt=r.path.getPointAtLength(prog*r.len);
+  var pt2=r.path.getPointAtLength(Math.min(r.len,prog*r.len+2));
+  var ang=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI;
+  var car=document.getElementById('roadCar');
+  if(car) car.setAttribute('transform','translate('+pt.x.toFixed(1)+' '+pt.y.toFixed(1)+') rotate('+ang.toFixed(1)+')');
+  var signs=document.getElementById('roadSigns'); if(!signs) return;
+  var miles=[114,117,120,123,126,130];
+  var html='';
+  miles.forEach(function(lb,i){
+    var f=(lb-ROAD_START)/(ROAD_GOAL-ROAD_START);
+    var p=r.path.getPointAtLength(f*r.len);
+    var left=(i%2===0);
+    var sx=Math.max(42,Math.min(278,p.x+(left?-64:64))), sy=p.y;
+    var reached=cur>=lb, isGoal=(lb===ROAD_GOAL);
+    var stroke=isGoal?'#fbbf24':(reached?'#a3e635':'#2a4d85');
+    var fill=isGoal?'#3a2a05':'#0d2142';
+    var label=isGoal?'130 GOAL':(lb===114?'114 start':lb+' lb');
+    html+='<line x1="'+p.x.toFixed(1)+'" y1="'+p.y.toFixed(1)+'" x2="'+sx.toFixed(1)+'" y2="'+sy.toFixed(1)+'" stroke="#2a4d85" stroke-width="1.5" stroke-dasharray="3 3"/>';
+    html+='<rect x="'+(sx-38).toFixed(1)+'" y="'+(sy-13).toFixed(1)+'" width="76" height="26" rx="13" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.5"/>';
+    html+='<text x="'+sx.toFixed(1)+'" y="'+(sy+4).toFixed(1)+'" fill="'+(isGoal?'#fbbf24':'#eaf4ff')+'" font-size="11" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">'+label+'</text>';
+    html+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="6.5" fill="'+(reached?'#a3e635':'#0d2142')+'" stroke="'+(isGoal?'#fbbf24':(reached?'#d9f99d':'#2a4d85'))+'" stroke-width="2"/>';
+  });
+  signs.innerHTML=html;
+  __roadBuilt=true;
+}
+function renderRoad(){
+  var cur=roadCurrentWeight();
+  var left=Math.round((ROAD_GOAL-cur)*10)/10;
+  var sub=document.getElementById('roadSub'); if(sub) sub.textContent="You're at "+cur+" lb · "+left+" lb to go";
+  var tr=document.getElementById('roadTrophySub'); if(tr) tr.textContent=left+" lb left on the road";
+  var plan=calcPlan();
+  var sc=document.getElementById('roadStatCal'); if(sc) sc.textContent=plan.cal.toLocaleString();
+  var sp=document.getElementById('roadStatPro'); if(sp) sp.textContent=plan.pro+'g';
+  var sw=document.getElementById('roadStatWater'); if(sw) sw.textContent=plan.water;
+  var es=document.getElementById('roadEntrySub'); if(es) es.textContent="You're at "+cur+" lb · "+left+" lb to go";
+  var rt=document.getElementById('roadToday');
+  if(rt){ var now=new Date(); var dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][now.getDay()], mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()]; rt.textContent=dn+', '+mn+' '+now.getDate(); }
+  var p=roadPace();
+  var note=document.getElementById('roadPaceNote');
+  if(note){
+    if(p.kind==='real') note.textContent='You are gaining '+(Math.round(p.pace*10)/10)+' lb/week from your weigh-ins. These dates move as you do.';
+    else if(p.kind==='nogain') note.textContent='You are not gaining right now, so these dates use the 2,800 cal plan pace (0.8 lb/week). Hit your calories and they will pull closer.';
+    else note.textContent='Plan pace is 0.8 lb/week at 2,800 cal a day — about '+roadMonthsToGo()+' months to 130. Weigh in and these dates will follow your real pace.';
+  }
+  var eta=document.getElementById('roadEtaList');
+  if(eta){
+    eta.innerHTML=[120,125,130].map(function(m){
+      var tag=(m===130)?'goal':'milestone';
+      return '<div class="road-eta-row"><span><b>'+m+' lb</b> <span class="road-mile-tag">'+tag+'</span></span><span class="road-eta-date">'+roadEtaDate(m)+'</span></div>';
+    }).join('');
+  }
+  var ov=document.getElementById('roadOverlay');
+  if(ov && ov.style.display==='block') buildRoad();
+}
+function openRoad(fromWelcome){
+  __roadFromWelcome=!!fromWelcome;
+  var ov=document.getElementById('roadOverlay'); if(!ov) return;
+  setOverlayOpen('road', true);
+  renderRoad();
+  ov.style.display='block';
+  ov.scrollTop=0;
+  var reduced=false; try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  if(reduced){ ov.style.transform=''; }
+  else{
+    ov.style.transition='none';
+    ov.style.transform='translateY(100%)';
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      ov.style.transition='transform .55s cubic-bezier(.22,1,.36,1)';
+      ov.style.transform='translateY(0)';
+      setTimeout(function(){ ov.style.transition=''; }, 600);
+    });});
+  }
+  buildRoad();
+  refreshIcons();
+}
+function dismissRoad(){
+  var ov=document.getElementById('roadOverlay');
+  if(!ov || ov.style.display==='none') return;
+  if(__roadPlayTimer){ cancelAnimationFrame(__roadPlayTimer); __roadPlayTimer=null; }
+  var reduced=false; try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  function done(){
+    ov.style.display='none'; ov.style.transform=''; ov.style.opacity=''; ov.style.transition='';
+    setOverlayOpen('road', false);
+    if(__roadFromWelcome){ __roadFromWelcome=false; afterWelcomeDismiss(); }
+  }
+  if(reduced){ done(); return; }
+  ov.style.transition='transform .55s cubic-bezier(.22,1,.36,1),opacity .55s ease';
+  ov.style.transform='translateY(-100%)'; ov.style.opacity='0';
+  setTimeout(done, 560);
+}
+function roadPlay(){
+  var btn=document.getElementById('roadPlayBtn'); if(btn) btn.disabled=true;
+  var r=roadPathEls(); if(!r){ if(btn) btn.disabled=false; return; }
+  var reduced=false; try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  var start=performance.now(), DUR=reduced?0:5200;
+  if(__roadPlayTimer) cancelAnimationFrame(__roadPlayTimer);
+  function frame(now){
+    var t=DUR===0?1:Math.min(1,(now-start)/DUR);
+    var e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    var w=ROAD_START+(ROAD_GOAL-ROAD_START)*e;
+    var prog=Math.max(0,Math.min(1,(w-ROAD_START)/(ROAD_GOAL-ROAD_START)));
+    var trav=document.getElementById('roadTravelled'), pl=document.getElementById('roadProgress');
+    if(trav) trav.style.strokeDashoffset=(1000*(1-prog)).toFixed(1);
+    if(pl) pl.style.strokeDashoffset=(1000*(1-prog)).toFixed(1);
+    var pt=r.path.getPointAtLength(prog*r.len);
+    var pt2=r.path.getPointAtLength(Math.min(r.len,prog*r.len+2));
+    var ang=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI;
+    var car=document.getElementById('roadCar');
+    if(car) car.setAttribute('transform','translate('+pt.x.toFixed(1)+' '+pt.y.toFixed(1)+') rotate('+ang.toFixed(1)+')');
+    var sub=document.getElementById('roadSub');
+    if(sub) sub.textContent="You're at "+(Math.round(w*10)/10)+" lb · "+(Math.round((ROAD_GOAL-w)*10)/10)+" lb to go";
+    if(t<1){ __roadPlayTimer=requestAnimationFrame(frame); }
+    else { if(btn) btn.disabled=false; roadCelebrate(); setTimeout(renderRoad, 1400); }
+  }
+  __roadPlayTimer=requestAnimationFrame(frame);
+}
+var ROAD_LOTTIE={"v":"5.7.4","fr":30,"ip":0,"op":45,"w":220,"h":220,"layers":[{"ddd":0,"ind":1,"ty":4,"nm":"Star","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":1,"k":[{"i":{"x":[0.667],"y":[1]},"o":{"x":[0.333],"y":[0]},"t":0,"s":[-120]},{"t":40,"s":[120]}]},"p":{"a":0,"k":[110,110,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"i":{"x":[0.667],"y":[1]},"o":{"x":[0.333],"y":[0]},"t":0,"s":[0,0,100]},{"i":{"x":[0.667],"y":[1]},"o":{"x":[0.333],"y":[0]},"t":22,"s":[115,115,100]},{"t":40,"s":[100,100,100]}]}},"ao":0,"shapes":[{"ty":"gr","it":[{"ty":"sr","sy":1,"pt":5,"p":{"a":0,"k":[0,0]},"r":0,"or":70,"os":30,"ir":28,"is":0,"o":0},{"ty":"fl","c":{"a":0,"k":[0.984,0.749,0.141,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}],"nm":"Star","np":3,"cix":2,"bm":0,"ix":1}]}],"markers":[]};
+function roadCelebrate(){
+  roadConfetti();
+  try{
+    if(window.lottie){
+      var box=document.getElementById('roadLottie');
+      if(box){ box.style.display='block'; box.innerHTML='';
+        lottie.loadAnimation({container:box,renderer:'svg',loop:false,autoplay:true,animationData:ROAD_LOTTIE});
+        setTimeout(function(){ box.style.display='none'; box.innerHTML=''; }, 2200);
+      }
+    }
+  }catch(e){}
+  try{ if(settings.haptic && navigator.vibrate) navigator.vibrate([20,40,20]); }catch(e){}
+  playTap();
+}
+function roadConfetti(){
+  var ov=document.getElementById('roadOverlay'); if(!ov) return;
+  var colors=['#22d3ee','#a3e635','#fbbf24','#2f7bff','#ffffff'];
+  for(var i=0;i<70;i++){
+    var s=document.createElement('span'); s.className='road-confetti';
+    s.style.left=(Math.random()*100)+'%';
+    s.style.background=colors[i%colors.length];
+    s.style.animationDelay=(Math.random()*0.4)+'s';
+    s.style.transform='rotate('+Math.floor(Math.random()*360)+'deg)';
+    ov.appendChild(s);
+    (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 2600); })(s);
+  }
+}
+/* Road swipe: swipe up on the handle, or swipe up once scrolled to the bottom. */
+(function(){
+  var ov=document.getElementById('roadOverlay'); if(!ov) return;
+  var sy=null, dragging=false;
+  ov.addEventListener('touchstart', function(e){ if(e.touches.length===1){ sy=e.touches[0].clientY; dragging=false; } }, {passive:true});
+  ov.addEventListener('touchmove', function(e){
+    if(sy===null) return;
+    var dy=e.touches[0].clientY-sy;
+    var atBottom=(ov.scrollTop+ov.clientHeight>=ov.scrollHeight-12);
+    if(dy<-10 && atBottom){ dragging=true; ov.style.transition='none'; ov.style.transform='translateY('+dy+'px)'; }
+  }, {passive:true});
+  ov.addEventListener('touchend', function(e){
+    if(sy===null) return;
+    var dy=(e.changedTouches[0]||{}).clientY-sy; sy=null;
+    if(dragging){ dragging=false; ov.style.transition=''; ov.style.transform=''; if(dy<-80){ dismissRoad(); } }
+  }, {passive:true});
+})();
+
+/* ---- Tap sounds: a tiny blip on successful adds, only if Sounds is on ---- */
+var __audioCtx=null;
+function playTap(){
+  if(!settings.sound) return;
+  try{
+    if(!__audioCtx) __audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(__audioCtx.state==='suspended') __audioCtx.resume();
+    var o=__audioCtx.createOscillator(), g=__audioCtx.createGain();
+    o.type='sine'; o.frequency.value=880;
+    g.gain.setValueAtTime(0.06, __audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, __audioCtx.currentTime+0.09);
+    o.connect(g); g.connect(__audioCtx.destination);
+    o.start(); o.stop(__audioCtx.currentTime+0.1);
+  }catch(e){}
+}
+/* ---- Toast: short confirmation, auto-dismisses ---- */
+var __toastTimer=null;
+function showToast(msg){
+  var t=document.getElementById('toast'); if(!t) return;
+  t.textContent=msg; t.style.display='block';
+  if(__toastTimer) clearTimeout(__toastTimer);
+  __toastTimer=setTimeout(function(){ t.style.display='none'; }, 3500);
+}
+function refreshIcons(){ try{ if(window.lucide) lucide.createIcons(); }catch(e){} }
+/* ---- Meal photos: stored on this phone only (not in the shared sync log),
+   so the log stays light. They ride along in a backup export. ---- */
+var MEAL_PHOTOS_KEY='lockin_meal_photos_v1';
+var __mealPhotos={};
+try{var __mp=localStorage.getItem(MEAL_PHOTOS_KEY); if(__mp) __mealPhotos=JSON.parse(__mp)||{};}catch(e){ __mealPhotos={}; }
+function saveMealPhotos(){
+  try{ localStorage.setItem(MEAL_PHOTOS_KEY, JSON.stringify(__mealPhotos)); }
+  catch(e){
+    var keys=Object.keys(__mealPhotos);
+    if(keys.length){ delete __mealPhotos[keys[0]]; try{ localStorage.setItem(MEAL_PHOTOS_KEY, JSON.stringify(__mealPhotos)); }catch(e2){} }
+  }
+}
+window.__mealPhoto=null;
+window.__scanMacros={carbs:null,fat:null};
+function mealPhotoPicked(file){
+  if(!file) return;
+  var img=new Image(); var url=URL.createObjectURL(file);
+  img.onload=function(){
+    URL.revokeObjectURL(url);
+    var MAX=480, w=img.width, h=img.height, sc=Math.min(1, MAX/Math.max(w,h));
+    var cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(w*sc)); cv.height=Math.max(1,Math.round(h*sc));
+    var ctx=cv.getContext('2d'); ctx.drawImage(img,0,0,cv.width,cv.height);
+    window.__mealPhoto=cv.toDataURL('image/jpeg',0.6);
+    var prev=document.getElementById('mealPhotoPrev'), im=document.getElementById('mealPhotoImg');
+    if(prev&&im){ im.src=window.__mealPhoto; prev.style.display='block'; }
+    showToast('Photo attached — it saves with the food.');
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); showToast('Could not read that photo.'); };
+  img.src=url;
+}
+function clearMealPhoto(){ window.__mealPhoto=null; var p=document.getElementById('mealPhotoPrev'); if(p) p.style.display='none'; var im=document.getElementById('mealPhotoImg'); if(im) im.src=''; }
+function attachMealPhoto(id){
+  if(window.__mealPhoto){
+    var keys=Object.keys(__mealPhotos);
+    if(keys.length>=40){ delete __mealPhotos[keys[0]]; }
+    __mealPhotos[id]=window.__mealPhoto; saveMealPhotos(); clearMealPhoto();
+  }
+}
+function deleteMealPhoto(id){ if(__mealPhotos[id]){ delete __mealPhotos[id]; saveMealPhotos(); } }
+/* ---- Read a nutrition label from a photo (Tesseract, loaded on demand) ---- */
+var __tessLoading=false;
+function labelPhotoPicked(file){
+  if(!file) return;
+  var st=document.getElementById('labelStatus'); if(st) st.textContent='Reading the label…';
+  function run(){
+    if(typeof Tesseract==='undefined'){ if(st) st.textContent='Label reader did not load — type the numbers in.'; return; }
+    Tesseract.recognize(file,'eng').then(function(res){
+      var t=(res&&res.data&&res.data.text)||'';
+      var cm=t.match(/calories?\s*[:\-]?\s*(\d{2,4})/i);
+      var pm=t.match(/protein\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*g/i);
+      var found=[];
+      if(cm){ document.getElementById('mealKcal').value=cm[1]; found.push(cm[1]+' cal'); }
+      if(pm){ document.getElementById('mealPro').value=pm[1]; found.push(pm[1]+'g protein'); }
+      if(st) st.textContent=found.length?('Label read: '+found.join(' • ')+'. Check it matches the bag, then add.'):'Could not read numbers off that label — type them in.';
+    }).catch(function(){ if(st) st.textContent='Could not read that label — type the numbers in.'; });
+  }
+  if(typeof Tesseract!=='undefined'){ run(); return; }
+  if(__tessLoading){ if(st) st.textContent='Label reader is still loading…'; return; }
+  __tessLoading=true;
+  var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  s.onload=function(){ __tessLoading=false; run(); };
+  s.onerror=function(){ __tessLoading=false; if(st) st.textContent='Label reader did not load — type the numbers in.'; };
+  document.head.appendChild(s);
+}
+/* ---- USDA FoodData Central: more accurate for US foods.
+   Default key is USDA's public demo key; Jacob can paste his own in Settings. ---- */
+var __usdaResults=[];
+function usdaKey(){ return (settings.usdaKey||'DEMO_KEY').trim()||'DEMO_KEY'; }
+function usdaNutrients(f){
+  var out={cal:null,pro:null};
+  (f.foodNutrients||[]).forEach(function(n){
+    var nm=(n.nutrientName||'').toLowerCase();
+    if(nm==='energy'&&n.unitName==='KCAL') out.cal=n.value;
+    if(nm==='protein') out.pro=n.value;
+  });
+  return out;
+}
+function searchUsda(){
+  var q=(document.getElementById('usdaQuery').value||'').trim();
+  var st=document.getElementById('usdaStatus'), ul=document.getElementById('usdaResults');
+  if(!q){ if(st) st.textContent='Type a food to search.'; return; }
+  if(st) st.textContent='Searching USDA…';
+  if(ul) ul.innerHTML='';
+  var url='https://api.api.nal.usda.gov/fdc/v1/foods/search?api_key='+encodeURIComponent(usdaKey())+'&query='+encodeURIComponent(q)+'&pageSize=6&dataType=Branded,Foundation,SR%20Legacy';
+  fetch(url).then(function(r){ if(!r.ok) throw new Error('usda '+r.status); return r.json(); }).then(function(j){
+    var foods=(j&&j.foods)||[];
+    __usdaResults=foods;
+    if(!foods.length){ if(st) st.textContent='Nothing found — try a different word.'; return; }
+    if(st) st.textContent='Tap one to fill it in. Numbers are per serving.';
+    if(ul) ul.innerHTML=foods.map(function(f,i){
+      var n=usdaNutrients(f);
+      var serv=(f.servingSize?f.servingSize+' '+(f.servingSizeUnit||''):'');
+      return '<li><div><b>'+esc(f.description||'food')+'</b><small>'+esc(f.brandName||f.brandOwner||'')+(serv?' • '+esc(serv):'')+'</small></div><b style="white-space:nowrap">'+(n.cal!=null?Math.round(n.cal)+' cal':'?')+'</b><button class="secondary" onclick="usdaPick('+i+')">Use</button></li>';
+    }).join('');
+  }).catch(function(){ if(st) st.textContent='USDA is busy right now — try again in a bit.'; });
+}
+function usdaPick(i){
+  var f=__usdaResults[i]; if(!f) return;
+  var n=usdaNutrients(f);
+  document.getElementById('mealName').value=(f.description||'').slice(0,80);
+  if(n.cal!=null) document.getElementById('mealKcal').value=Math.round(n.cal);
+  if(n.pro!=null) document.getElementById('mealPro').value=Math.round(n.pro*10)/10;
+  var fc=document.getElementById('mealName'); if(fc) fc.scrollIntoView({behavior:'smooth',block:'center'});
+  showToast('Filled in from USDA — check it, then Add food.');
+}
+function lookupUsdaBarcode(code, done){
+  var url='https://api.api.nal.usda.gov/fdc/v1/foods/search?api_key='+encodeURIComponent(usdaKey())+'&query='+encodeURIComponent(code)+'&pageSize=5&dataType=Branded';
+  fetch(url).then(function(r){ if(!r.ok) throw new Error('usda'); return r.json(); }).then(function(j){
+    var foods=(j&&j.foods)||[];
+    var hit=null;
+    foods.forEach(function(f){ if(!hit && f.gtinUpc && String(f.gtinUpc).replace(/\D/g,'')===code) hit=f; });
+    if(!hit && foods.length) hit=foods[0];
+    done(hit||null);
+  }).catch(function(){ done(null); });
+}
+function fillScanFromUsda(hit, code){
+  var n=usdaNutrients(hit);
+  document.getElementById('scanFoodName').value=(hit.description||'Scanned food').slice(0,80);
+  var sv=hit.servingSize?hit.servingSize+' '+(hit.servingSizeUnit||''):null;
+  document.getElementById('scanCal').value=(n.cal!=null?Math.round(n.cal):'');
+  document.getElementById('scanPro').value=(n.pro!=null?Math.round(n.pro*10)/10:'');
+  window.__scanMacros={carbs:null,fat:null};
+  var bits=[];
+  if(hit.brandName) bits.push(hit.brandName);
+  if(sv) bits.push('1 serving = '+sv);
+  bits.push('USDA • Barcode '+code);
+  document.getElementById('scanNote').textContent=bits.join(' • ')+'. Check it matches the bag, then set servings and add.';
+}
+/* ---- Meal reminders: real Notification API while the app is open.
+   True background push needs a server, so that waits for the Supabase step. ---- */
+function updateNotifStatus(){
+  var el=document.getElementById('notifStatus'); if(!el) return;
+  if(!('Notification' in window)){ el.textContent='This browser does not support reminders. The in-app banner still shows at meal times.'; return; }
+  if(Notification.permission==='granted') el.textContent='Meal reminders are on — they pop up while the app is open.';
+  else if(Notification.permission==='denied') el.textContent='Reminders are blocked in the browser. Turn them on in your phone settings to get them.';
+  else el.textContent='Tap the button above to turn on meal reminders.';
+}
+/* ---- Back up & restore: everything on this phone, including photos ---- */
+function exportBackup(){
+  var data={app:'lock-in',version:APP_VERSION,exportedAt:new Date().toISOString(),state:state,settings:settings,streaks:streaks,mealPhotos:__mealPhotos};
+  var blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  var a=document.createElement('a');
+  var d=new Date(); var name='lockin-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
+  a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  showToast('Backup downloaded.');
+}
+function importBackupFile(file){
+  if(!file) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var d=JSON.parse(rd.result);
+      if(!d||d.app!=='lock-in'||!d.state) throw new Error('bad file');
+      if(!confirm('Restore this backup? It replaces what is on this phone now.')) return;
+      try{localStorage.setItem(LS_KEY, JSON.stringify(d.state));}catch(e){}
+      if(d.settings) try{localStorage.setItem(SET_KEY, JSON.stringify(d.settings));}catch(e){}
+      if(d.streaks) try{localStorage.setItem(STREAK_KEY, JSON.stringify(d.streaks));}catch(e){}
+      if(d.mealPhotos) try{localStorage.setItem(MEAL_PHOTOS_KEY, JSON.stringify(d.mealPhotos));}catch(e){}
+      showToast('Backup restored — reloading.');
+      setTimeout(function(){ location.reload(); }, 600);
+    }catch(e){ alert('That file is not a Lock In backup.'); }
+  };
+  rd.readAsText(file);
+}
+/* ---- Supabase: PREP ONLY. Not connected, no data moves.
+   Switching sync over needs Jacob's own yes plus a project URL + anon key. ---- */
+var SUPABASE_URL='', SUPABASE_ANON_KEY='';
+function supabaseReady(){ return !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase); }
+function loadSupabaseLib(cb){
+  if(window.supabase){ cb(); return; }
+  if(!SUPABASE_URL||!SUPABASE_ANON_KEY){ cb(); return; }
+  var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+  s.onload=function(){ cb(); }; s.onerror=function(){ cb(); };
+  document.head.appendChild(s);
+}
+/* ---- Chart.js progress graphs (falls back to the old SVG when offline) ---- */
+function renderWeekChart(){
+  var cv=document.getElementById('weekCalCanvas'); if(!cv) return;
+  if(typeof Chart==='undefined'){ cv.style.display='none'; return; }
+  cv.style.display='block';
+  var now=new Date(), monday=new Date(now); monday.setDate(now.getDate()-((now.getDay()+6)%7));
+  function k(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  var labels=[], data=[];
+  var dayN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  for(var i=0;i<7;i++){var d=new Date(monday); d.setDate(monday.getDate()+i); var kk=k(d);
+    labels.push(dayN[i]);
+    data.push(state.meals.filter(function(m){return m.date===kk;}).reduce(function(a,m){return a+(m.kcal||0);},0));
+  }
+  var target=(state.targets&&state.targets.cal)||2900;
+  if(window.__weekCalChart) window.__weekCalChart.destroy();
+  window.__weekCalChart=safeChart(cv,{type:'bar',data:{labels:labels,datasets:[
+    {label:'Calories',data:data,backgroundColor:'rgba(56,189,248,.75)',borderRadius:6},
+    {label:'Goal',data:labels.map(function(){return target;}),type:'line',borderColor:'#fbbf24',borderDash:[5,4],borderWidth:2,pointRadius:0,fill:false}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8ea3c8',font:{family:'Barlow',size:11}},grid:{display:false}},y:{ticks:{color:'#8ea3c8',font:{family:'Barlow',size:10}},grid:{color:'rgba(255,255,255,.06)'},beginAtZero:true}}}});
+}
+
 initPager();
 bindPageScroll();
 (function(){
@@ -2536,6 +3215,13 @@ document.addEventListener('visibilitychange', function(){ if(!document.hidden){ 
 switchSection('tracker');
 var q0=document.getElementById('streakQuote'); if(q0) q0.style.display='none';
 syncPullAndMerge();
+(function(){
+  var q={}; try{location.search.replace(/[?&]+([^=&]+)=([^&]*)/gi,function(m,k,v){q[k]=decodeURIComponent(v);});}catch(e){}
+  if(q.addfood==='1'){ __deepLinkUsed=true; dismissWelcome(true); setTimeout(openFood, 300); }
+  else if(q.road==='1'){ __deepLinkUsed=true; dismissWelcome(true); setTimeout(function(){openRoad(false);}, 300); }
+})();
+setTimeout(function(){ refreshIcons(); }, 1500);
 </script>
+<div id="toast" style="display:none;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10002;background:var(--card);border:1px solid rgba(125,211,252,.4);color:#fff;padding:12px 18px;border-radius:999px;font-size:15px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis"></div>
 </body>
 </html>
