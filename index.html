@@ -823,7 +823,7 @@ body.theme-red{--accent:#f87171;--accent2:#fca5a5}
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.4.1';
+var APP_VERSION='3.4.2';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 var LS_KEY = 'lockin_homescreen_v1';
@@ -913,7 +913,8 @@ function syncPullAndMerge(){
     }
     if((remote.updatedAt||0) > (state.updatedAt||0)){
       __suppressSync=true;
-      state.meals=mergeById(state.meals, remote.meals); state.workouts=mergeById(state.workouts, remote.workouts); state.weights=mergeById(state.weights, remote.weights);
+      state.meals=mergeById(state.meals, remote.meals); state.workouts=mergeById(state.workouts, remote.workouts); state.weights=mergeById(state.weights, remote.weights); state.sleep=mergeById(state.sleep, remote.sleep);
+      if(remote.sleepStart && (!state.sleepStart || new Date(remote.sleepStart)>new Date(state.sleepStart))) state.sleepStart=remote.sleepStart;
       state.water=Object.assign({}, state.water||{}, remote.water||{}); state.steps=Object.assign({}, state.steps||{}, remote.steps||{});
       if(remote.customTimes) state.customTimes=remote.customTimes; if(remote.mealOverrides) state.mealOverrides=remote.mealOverrides; if(remote.calEvents) state.calEvents=remote.calEvents;
       state.updatedAt=remote.updatedAt||Date.now();
@@ -924,8 +925,18 @@ function syncPullAndMerge(){
 }
 function num(id){var v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v;}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function weightStamp(w){
+  var t=0, m=/^(\d{1,2}):(\d{2})\s*(AM|PM)?/i.exec(w.time||'');
+  if(m){ t=(parseInt(m[1],10)%12)*60+parseInt(m[2],10); if(m[3]&&m[3].toUpperCase()==='PM') t+=720; }
+  return (w.date||'')+' '+String(t).padStart(4,'0');
+}
+function latestWeight(){
+  var best=null;
+  (state.weights||[]).forEach(function(w){ if(w && (!best || weightStamp(w)>=weightStamp(best))) best=w; });
+  return best;
+}
 function currentWeight(){
-  var lastW=state.weights[state.weights.length-1];
+  var lastW=latestWeight();
   return lastW ? lastW.lbs : START_WT;
 }
 function calcPlan(){
@@ -1349,6 +1360,7 @@ function closeCalEdit(){ setOverlayOpen('caledit', false);
 function saveCalEdit(){
   var ev=(state.calEvents[__calEditDay]||[]).find(function(x){return x.id===__calEditId;});
   if(!ev){ closeCalEdit(); return; }
+  var origTitle=ev.title;
   var t=document.getElementById('calEditTitle').value.trim();
   if(t) ev.title=t;
   var tv=document.getElementById('calEditTime').value;
@@ -1361,8 +1373,10 @@ function saveCalEdit(){
     if(ix>=0){ arr.splice(ix,1); state.calEvents[nd].push(ev); calSelectedDay=nd; }
   }
   if(ev.id.indexOf('meal')===0){
-    if(!state.mealOverrides[__calEditDay]) state.mealOverrides[__calEditDay]={};
-    state.mealOverrides[__calEditDay][ev.title]=ev.start;
+    var ovDay=(nd!==__calEditDay)?nd:__calEditDay;
+    if(nd!==__calEditDay && state.mealOverrides[__calEditDay]) delete state.mealOverrides[__calEditDay][origTitle];
+    if(!state.mealOverrides[ovDay]) state.mealOverrides[ovDay]={};
+    state.mealOverrides[ovDay][origTitle]=ev.start;
   }
   __calDirty=true; save(); render(); closeCalEdit();
 }
@@ -1501,6 +1515,7 @@ function addCalEvent(){
   if(!title || !time){alert('Type a name and a time.'); return;}
   var start=timeHour(time);
   var dur=parseFloat(document.getElementById('newBlockDur').value);
+  if(isNaN(dur)||dur<=0) dur=1;
   state.calEvents[calSelectedDay].push({id:'custom'+uid(), title:title, start:start, dur:dur, color:'#2563eb', sub:fmtHour(start)});
   document.getElementById('newBlockTitle').value='';
   __calDirty=true; save(); render();
@@ -1534,11 +1549,18 @@ function addMeal(){
   save(); render(); closeFood();
 }
 function delMeal(id){state.meals=state.meals.filter(function(m){return m.id!==id;}); save(); render();}
-var __scanner=null, __scanned=false, __scanOn=false, __scanGen=0, __stopPromise=null;
+var __scanner=null, __scanned=false, __scanOn=false, __scanGen=0, __stopPromise=null, __scanStarting=false;
 function setScanStatus(t){var el=document.getElementById('scanStatus'); if(el){el.textContent=t;}}
-function startScan(){
-  if(typeof Html5Qrcode==='undefined'){alert('Scanner needs internet to load. Check your connection and try again.'); return;}
-  if(__scanOn){return;}
+function startScan(waitedMs){
+  if(!waitedMs){
+    if(__scanOn||__scanStarting){return;}
+    __scanStarting=true;
+  }
+  if(typeof Html5Qrcode==='undefined'){
+    if((waitedMs||0)<3000){setTimeout(function(){startScan((waitedMs||0)+250);},250); return;}
+    __scanStarting=false;
+    alert('Scanner needs internet to load. Check your connection and try again.'); return;
+  }
   if(!__scanner){__scanner=new Html5Qrcode('reader');}
   var doStart=function(){
     if(__scanOn){return;}
@@ -1552,8 +1574,8 @@ function startScan(){
     setScanStatus('Opening back camera…');
     setTimeout(function(){if(gen===__scanGen&&!__scanOn){setScanStatus('Still waiting on the camera — if a permission popup appeared, tap Allow. Or type the number below.');}},8000);
     var formats=[];
-    try{formats=[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E,Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.CODE_93,Html5QrcodeSupportedFormats.CODABAR,Html5QrcodeSupportedFormats.ITF,Html5QrcodeSupportedFormats.QR_CODE,Html5QrcodeSupportedFormats.DATA_MATRIX,Html5QrcodeSupportedFormats.RSS_14,Html5QrcodeSupportedFormats.RSS_EXPANDED,Html5QrcodeSupportedFormats.UPC_EAN_EXTENSION,Html5QrcodeSupportedFormats.AZTEC,Html5QrcodeSupportedFormats.MAXICODE,Html5QrcodeSupportedFormats.PDF_417];}catch(e){}
-    var cfg={fps:15,qrbox:function(vw,vh){return {width:Math.floor(vw*0.9),height:Math.floor(vh*0.55)};},formatsToSupport:formats,videoConstraints:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}};
+    try{formats=[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E];}catch(e){}
+    var cfg={fps:15,qrbox:function(vw,vh){return {width:Math.floor(vw*0.9),height:Math.floor(vh*0.55)};},formatsToSupport:formats,videoConstraints:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}};
     var sc=__scanner;
     var rd=document.getElementById('reader'); if(rd){rd.innerHTML='';}
     var ok=function(code){
@@ -1563,32 +1585,29 @@ function startScan(){
     };
     sc.start({facingMode:'environment'},cfg,ok,function(){}).then(function(){
       if(gen!==__scanGen){if(!__scanOn){try{sc.stop().catch(function(){});}catch(e){}} return;}
-      __scanOn=true;
+      __scanOn=true; __scanStarting=false;
       setScanStatus('Back camera on — hold the barcode inside the frame');
-      wasmLiveLoop(gen);
     }).catch(function(){
       if(gen!==__scanGen)return;
       Html5Qrcode.getCameras().then(function(cams){
         if(gen!==__scanGen)return;
-        if(!cams||!cams.length){setScanStatus('Camera did not open — type the barcode number below.'); alert('Could not open the camera. Type the barcode number instead.'); return;}
+        if(!cams||!cams.length){__scanStarting=false; setScanStatus('Camera did not open — type the barcode number below.'); alert('Could not open the camera. If you tapped Don\'t Allow, turn Camera on for this site in Settings, then try again. Or type the barcode number instead.'); return;}
         var back=null, nonFront=null;
         for(var i=0;i<cams.length;i++){var lb=(cams[i].label||'').toLowerCase(); if(/back|rear|environment/.test(lb)){back=cams[i];break;} if(!/front|facetime|selfie/.test(lb)&&!nonFront){nonFront=cams[i];}}
         var cam=back||nonFront||cams[cams.length-1];
         sc.start(cam.id,cfg,ok,function(){}).then(function(){
           if(gen!==__scanGen){if(!__scanOn){try{sc.stop().catch(function(){});}catch(e){}} return;}
-          __scanOn=true;
+          __scanOn=true; __scanStarting=false;
           setScanStatus('Back camera on — hold the barcode inside the frame');
-          wasmLiveLoop(gen);
-        }).catch(function(){if(gen===__scanGen){setScanStatus('Camera did not open — type the barcode number below.'); alert('Could not open the camera. Type the barcode number instead.');}});
-      }).catch(function(){if(gen===__scanGen){setScanStatus('Camera did not open — type the barcode number below.'); alert('Could not open the camera. Type the barcode number instead.');}});
+        }).catch(function(){if(gen===__scanGen){__scanStarting=false; setScanStatus('Camera did not open — type the barcode number below.'); alert('Could not open the camera. If you tapped Don\'t Allow, turn Camera on for this site in Settings, then try again. Or type the barcode number instead.');}});
+      }).catch(function(){if(gen===__scanGen){__scanStarting=false; setScanStatus('Camera did not open — type the barcode number below.'); alert('Could not open the camera. If you tapped Don\'t Allow, turn Camera on for this site in Settings, then try again. Or type the barcode number instead.');}});
     });
   };
   if(__stopPromise){__stopPromise.then(doStart);} else {doStart();}
 }
 function stopScan(){
   __scanGen++;
-  if(__wasmLoopTimer){clearTimeout(__wasmLoopTimer); __wasmLoopTimer=null;}
-  __wasmDetectBusy=false;
+  __scanStarting=false;
   if(__scanner){
     var sc=__scanner;
     __scanOn=false;
@@ -1608,35 +1627,26 @@ function handleScannedCode(code){
   document.getElementById('scanNote').textContent='That was a QR code, not a food barcode — check the numbers yourself.';
   form.style.display='block'; form.scrollIntoView({behavior:'smooth'});
 }
-var __wasmDetector=null, __wasmLoopTimer=null, __wasmDetectBusy=false;
+var __wasmDetector=null, __wasmPreloaded=false;
 function getWasmDetector(){
   if(__wasmDetector) return __wasmDetector;
   var BD=null;
   if(window.BarcodeDetectionAPI && window.BarcodeDetectionAPI.BarcodeDetector) BD=window.BarcodeDetectionAPI.BarcodeDetector;
   else if(window.BarcodeDetector) BD=window.BarcodeDetector;
   if(!BD) return null;
-  try{ __wasmDetector=new BD(); }catch(e){ __wasmDetector=null; return null; }
+  try{ __wasmDetector=new BD({formats:['ean_13','ean_8','upc_a','upc_e']}); }catch(e){ try{ __wasmDetector=new BD(); }catch(e2){ __wasmDetector=null; return null; } }
   return __wasmDetector;
 }
-function wasmLiveLoop(gen){
-  if(gen!==__scanGen || !__scanOn){return;}
-  var det=getWasmDetector();
-  var v=document.querySelector('#reader video');
-  if(det && v && v.videoWidth>0 && !__scanned && !__wasmDetectBusy){
-    __wasmDetectBusy=true;
-    det.detect(v).then(function(codes){
-      __wasmDetectBusy=false;
-      if(gen!==__scanGen || !__scanOn) return;
-      if(codes && codes.length && !__scanned){
-        __scanned=true;
-        stopScan();
-        handleScannedCode(codes[0].rawValue);
-      }
-    }).catch(function(){ __wasmDetectBusy=false; });
-  }
-  if(gen===__scanGen && __scanOn){
-    __wasmLoopTimer=setTimeout(function(){wasmLiveLoop(gen);}, 300);
-  }
+function preloadWasmDetector(){
+  if(__wasmPreloaded) return;
+  __wasmPreloaded=true;
+  try{
+    var det=getWasmDetector();
+    if(!det){ setScanStatus('Photo scan helper could not load — live scan still works, or type the number.'); return; }
+    var c=document.createElement('canvas'); c.width=1; c.height=1;
+    var p=det.detect(c);
+    if(p&&p.catch) p.catch(function(){ setScanStatus('Photo scan helper could not load — live scan still works, or type the number.'); });
+  }catch(e){ setScanStatus('Photo scan helper could not load — live scan still works, or type the number.'); }
 }
 function scanPhotoFile(file){
   if(!file){return;}
@@ -1652,6 +1662,7 @@ function scanPhotoFile(file){
     setScanStatus('Could not read that photo — get close so the barcode fills the picture, hold it flat and steady, and try again.');
   }
   function tryScanFile(){
+    if(typeof Html5Qrcode==='undefined'){ showFail(); return; }
     if(!__scanner){__scanner=new Html5Qrcode('reader');}
     var sc=__scanner;
     var p=__stopPromise;
@@ -1694,8 +1705,10 @@ function lookupBarcode(code){
   document.getElementById('scanNote').textContent='Looking up '+code+'…';
   form.style.display='block';
   form.scrollIntoView({behavior:'smooth'});
-  fetch('https://world.openfoodfacts.org/api/v0/product/'+code+'.json')
-    .then(function(r){return r.json();})
+  var __offCtl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var __offTo=__offCtl?setTimeout(function(){__offCtl.abort();},10000):null;
+  fetch('https://world.openfoodfacts.org/api/v0/product/'+code+'.json', __offCtl?{signal:__offCtl.signal}:undefined)
+    .then(function(r){if(__offTo)clearTimeout(__offTo); return r.json();})
     .then(function(j){
       var pr=(j&&j.status===1)?j.product:null;
       if(!pr){document.getElementById('scanNote').textContent='Not found. Type the numbers in.'; return;}
@@ -1761,7 +1774,7 @@ function addScanned(){
 window.__foodOpen=false;
 function applyFoodToggle(){var fc=document.getElementById('foodCard'), bd=document.getElementById('foodBackdrop'); if(fc) fc.style.display=window.__foodOpen?'':'none'; if(bd) bd.style.display=window.__foodOpen?'block':'none';}
 function toggleFood(){window.__foodOpen=!window.__foodOpen; applyFoodToggle();}
-function openFood(){ setOverlayOpen('food', true);if(!window.__foodOpen){window.__foodOpen=true; applyFoodToggle();}}
+function openFood(){ setOverlayOpen('food', true);if(!window.__foodOpen){window.__foodOpen=true; applyFoodToggle();} preloadWasmDetector();}
 function closeFood(){ setOverlayOpen('food', false);window.__foodOpen=false; applyFoodToggle(); if(typeof stopScan==='function'){ try{ stopScan(); }catch(e){} } }
 function goToFood(){openFood();}
 function goToProgressCard(id){ switchSection('progress'); setTimeout(function(){ var el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },350); }
@@ -1853,12 +1866,12 @@ function computeWeeklyScore(){
   (state.meals||[]).forEach(function(m){ if(keySet[m.date]){ foodDays[m.date]=1; if(m.protein){proSum+=m.protein; proN++;} } });
   var foodCount=Object.keys(foodDays).length;
   var waterSum=0; keys.forEach(function(k){ waterSum+=(state.water[k]||0); });
-  var woScore=Math.min(wo.length/4,1), foodScore=foodCount/7, waterScore=Math.min(waterSum/70,1);
+  var woScore=Math.min(wo.length/4,1), foodScore=foodCount/7, waterScore=Math.min(waterSum/(((state.targets&&state.targets.water)||10)*7),1);
   var score=Math.round(100*(0.4*woScore+0.3*foodScore+0.3*waterScore));
   var grade=score>=90?'A':score>=80?'B':score>=70?'C':score>=60?'D':'F';
   var streak=0; var d=new Date();
   for(var i=0;i<30;i++){ var t=new Date(d); t.setDate(d.getDate()-i); var k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); var has=(state.meals||[]).some(function(m){return m.date===k;})||(state.workouts||[]).some(function(w){return w.date===k;}); if(i===0 && !has){ continue; } if(has){ streak++; } else { break; } }
-  var curW=(state.weights&&state.weights.length)?state.weights[state.weights.length-1].weight:null;
+  var _lw=latestWeight(); var curW=_lw?_lw.lbs:null;
   return {score:score,grade:grade,wo:wo.length,legs:legs,upper:upper,foodDays:foodCount,waterAvg:Math.round(waterSum/7*10)/10,streak:streak,curW:curW,proAvg:proN?Math.round(proSum/proN):null};
 }
 function renderProfile(){
@@ -1899,7 +1912,7 @@ function saveSettingsGoals(){
 function renderWeightChart(){
   var pts=state.weights.slice().sort(function(a,b){return a.date<b.date?-1:1;});
   var avgEl=document.getElementById('wvAvg'), chEl=document.getElementById('wvChange'), stEl=document.getElementById('wvStart'), bigEl=document.getElementById('wvBig'), subEl=document.getElementById('wvSub');
-  var last=state.weights[state.weights.length-1];
+  var last=latestWeight();
   var cur=last?last.lbs:currentWeight();
   if(bigEl) bigEl.textContent=cur;
   if(subEl) subEl.textContent=last?('Updated '+fmtMonDay(last.date)+(last.time?' • '+last.time:'')):'No weigh-ins yet.';
@@ -1937,7 +1950,7 @@ function renderWeightChart(){
   if(ent) ent.innerHTML=state.weights.slice().reverse().map(function(w){return '<li><div><b>'+w.lbs+' lb</b><small>'+w.date+(w.time?' at '+w.time:'')+'</small></div></li>';}).join('')||'<li class="small">No weigh-ins yet.</li>';
 }
 function renderTrack(){
-  var cur=state.weights.length?state.weights[state.weights.length-1].lbs:currentWeight();
+  var cur=currentWeight();
   var box=document.getElementById('wvTrack'); if(!box) return;
   var span=GOAL_WT-START_WT;
   function pct(v){return Math.max(0,Math.min(100,(v-START_WT)/span*100));}
@@ -2000,7 +2013,7 @@ function addWorkout(){
   __calDirty=true; save(); render();
 }
 function markWorkoutDone(){
-  var part=SCHEDULE[new Date().getDay()];
+  var part=effectiveWorkout(new Date().getDay());
   if(part==='Rest') return;
   state.workouts.push({id:uid(),date:todayKey(),title:'',part:part,minutes:0,detail:'',exercises:[]});
   __calDirty=true; save(); render();
@@ -2290,7 +2303,7 @@ function finishWakeUp(){ setOverlayOpen('sleep', false);
   var now=new Date();
   if(state.sleepStart){
     var start=new Date(state.sleepStart);
-    var hours=Math.round(((now-start)/3600000)*10)/10;
+    var hours=Math.min(16,Math.round(((now-start)/3600000)*10)/10);
     if(!state.sleep) state.sleep=[];
     state.sleep.push({id:uid(),date:todayKey(),start:start.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}),end:now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}),hours:hours});
     state.sleepStart=null;
