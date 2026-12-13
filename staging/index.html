@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" style="background:#071636">
+<html lang="en" style="background:#123a6e">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#071636">
+<meta name="theme-color" content="#123a6e">
 <style>html{background:#071636}body{background:#071636}
 /* ===== 3.6.0 Glass redesign ===== */
 :root{--glass:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06));--glass-brd:rgba(255,255,255,.20);--glass-shadow:0 18px 44px rgba(2,6,23,.38),inset 0 1px 0 rgba(255,255,255,.22)}
@@ -730,6 +730,139 @@ details.card summary{font-size:15.5px;font-weight:720;color:var(--ink)}
   .theme-card{padding:14px 16px!important}
 }
 </style>
+
+<style>
+/* ===== 3.6.3 full-bleed Glass background + exact Road Down ===== */
+/* Gradient+glows cover the full viewport edge to edge; no solid dark strip
+   at top/bottom on any screen, sheet, or panel. */
+html{
+  background:var(--glass-bg)!important;
+  background-attachment:fixed!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  height:100%;
+  min-height:100dvh;
+  min-height:100lvh;
+}
+body{
+  background:var(--glass-bg)!important;
+  background-attachment:fixed!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  height:100dvh;
+  height:100lvh;
+  min-height:100dvh;
+  min-height:100lvh;
+  width:100%;
+}
+body::before{
+  content:'';
+  position:fixed;
+  left:0;right:0;top:0;
+  height:100dvh;
+  height:100lvh;
+  z-index:0;
+  background:var(--glass-bg);
+  background-size:cover;
+  background-repeat:no-repeat;
+  pointer-events:none;
+}
+.pager{background:transparent}
+.page{background:transparent}
+#splash,#welcomeOverlay,#updatesOverlay,#weightView,#profileOverlay,#settingsOverlay,#sleepScreen,#sleepScreen .nightbg{
+  background:var(--glass-bg)!important;
+  background-attachment:fixed!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  min-height:100dvh;
+  min-height:100lvh;
+}
+#foodBackdrop,#calEditBackdrop,#tourOverlay{
+  position:fixed;inset:0;
+  height:100dvh;height:100lvh;
+}
+
+/* ===== Road Down: exact example port ===== */
+#roadOverlay{
+  position:fixed;inset:0;z-index:960;
+  height:100dvh;height:100lvh;
+  visibility:hidden;pointer-events:none;
+  transition:visibility 0s linear .72s;
+}
+#roadOverlay.open{
+  visibility:visible;pointer-events:auto;
+  transition:visibility 0s linear 0s;
+}
+#roadBackdrop{
+  position:absolute;inset:0;
+  background:rgba(7,22,54,.45);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  opacity:0;transition:opacity .45s ease;
+}
+#roadOverlay.open #roadBackdrop{opacity:1}
+#roadSheet{
+  position:absolute;inset:0;z-index:45;
+  display:flex;flex-direction:column;
+  max-height:none;overflow:hidden;
+  padding:calc(64px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(320px 300px at 92% 0%,rgba(56,189,248,.8),transparent 68%),
+    radial-gradient(300px 320px at -10% 88%,rgba(45,212,191,.55),transparent 70%),
+    linear-gradient(170deg,#123a6e,#071636 78%)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border:0!important;
+  border-radius:0 0 46px 46px!important;
+  box-shadow:0 30px 60px rgba(0,0,0,.28)!important;
+  transform:translateY(-103%);
+  transition:transform .72s cubic-bezier(.32,.72,0,1);
+  will-change:transform;
+  touch-action:pan-y;
+}
+#roadOverlay.open #roadSheet{transform:translateY(0)}
+.road-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.road-kicker{font-size:13.5px;font-weight:650;letter-spacing:.045em;text-transform:uppercase;color:var(--muted);line-height:1.2}
+.road-title{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.08;margin:2px 0 0;color:var(--ink)}
+.road-togo{text-align:right;flex:0 0 auto}
+.road-togo-num{font-size:26px;font-weight:800;letter-spacing:-.035em;line-height:1.1;color:var(--ink)}
+.road-togo-label{font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.road-wrap{position:relative;flex:1;min-height:0;margin:8px 6px 2px}
+.road-svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.road-pin{position:absolute;width:0;height:0;transform:translate(-50%,-50%);z-index:2}
+.road-pin.here{z-index:3}
+.road-dot{
+  position:absolute;left:0;top:0;transform:translate(-50%,-50%);
+  width:18px;height:18px;border-radius:50%;
+  background:#ffffff;border:4px solid rgba(255,255,255,.45);
+  box-sizing:border-box;
+}
+.road-pin.goal .road-dot{border-color:#5eead4}
+.road-pin.here .road-dot{
+  width:26px;height:26px;background:#5eead4;border:4px solid #ffffff;
+}
+.road-sign{
+  position:absolute;top:50%;transform:translateY(-50%);
+  white-space:nowrap;
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:18px;padding:7px 12px;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  color:var(--ink);
+}
+.road-pin.side-right .road-sign{left:26px}
+.road-pin.side-left .road-sign{right:26px;text-align:right}
+.road-sign-num{font-size:18px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.road-sign-num small{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:2px}
+.road-sign-label{font-size:11.5px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;color:var(--muted);line-height:1.25}
+.road-pin.here .road-sign{background:#5eead4;border-color:#5eead4;color:#06231c}
+.road-pin.here .road-sign-num small{color:rgba(6,35,28,.65)}
+.road-pin.here .road-sign-label{color:rgba(6,35,28,.65)}
+.road-close-handle{
+  flex:0 0 auto;text-align:center;cursor:pointer;
+  padding:10px 0 2px;-webkit-tap-highlight-color:transparent;
+}
+.road-close-handle .grab{width:44px;height:5px;border-radius:999px;background:var(--faint);margin:0 auto 7px}
+.road-close-handle .swipe-label{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:-.02em}
+</style>
 </head>
 <body data-section="tracker">
 <div id="splash">
@@ -750,7 +883,7 @@ details.card summary{font-size:15.5px;font-weight:720;color:var(--ink)}
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.6.2</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.6.3</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 4, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
@@ -1095,18 +1228,16 @@ details.card summary{font-size:15.5px;font-weight:720;color:var(--ink)}
 
 <div id="roadOverlay" aria-hidden="true">
   <div id="roadBackdrop" onclick="closeRoadDown()"></div>
-  <div id="roadSheet">
-    <div style="display:flex;align-items:flex-start;gap:12px">
-      <div style="flex:1;min-width:0"><div class="kicker">114 to 130</div><h1 class="road-title">The Road Down</h1><p class="road-sub" id="roadSub">—</p></div>
-      <button class="secondary road-close" onclick="closeRoadDown()" aria-label="Close">Close</button>
+  <div id="roadSheet" role="dialog" aria-label="The Road Down">
+    <div class="road-head">
+      <div style="flex:1;min-width:0"><div class="road-kicker" id="roadKicker">— lb now</div><h1 class="road-title">The Road Down</h1></div>
+      <div class="road-togo"><div class="road-togo-num" id="roadToGoNum">— lb</div><div class="road-togo-label">to go</div></div>
     </div>
-    <div class="roadtrack" id="roadTrack"></div>
-    <div class="roadstats">
-      <div class="pbadge"><b id="roadNow">—</b><span>now</span></div>
-      <div class="pbadge"><b id="roadToGo">—</b><span>to go</span></div>
-      <div class="pbadge"><b id="roadEta">—</b><span>ETA at plan pace</span></div>
+    <div class="road-wrap" id="roadWrap"></div>
+    <div class="road-close-handle" id="roadCloseHandle" role="button" aria-label="Close The Road Down">
+      <div class="grab"></div>
+      <div class="swipe-label">Swipe up</div>
     </div>
-    <p class="road-hint-line">Swipe up or tap Close to go back.</p>
   </div>
 </div>
 
@@ -1263,7 +1394,7 @@ details.card summary{font-size:15.5px;font-weight:720;color:var(--ink)}
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.6.2';
+var APP_VERSION='3.6.3';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 var LS_KEY = 'lockin_homescreen_v1';
@@ -3247,30 +3378,54 @@ bindPageScroll();
   }
 })();
 
-function roadEtaText(cur){
-  if(cur>=GOAL_WT) return 'Done';
-  var weeks=Math.ceil((GOAL_WT-cur)/0.5);
-  var d=new Date(); d.setDate(d.getDate()+weeks*7);
-  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return months[d.getMonth()]+' '+d.getFullYear();
+function fmtLb(v){
+  var r=Math.round(v*10)/10;
+  return (r%1===0)?String(Math.round(r)):String(r);
 }
 function renderRoadDown(){
   var cur=currentWeight();
-  var pct=Math.max(0,Math.min(100,(cur-START_WT)/(GOAL_WT-START_WT)*100));
-  var track=document.getElementById('roadTrack');
-  if(track){
-    var signs=[130,125,120,114].map(function(m){
-      var bottom=(m-START_WT)/(GOAL_WT-START_WT)*100;
-      var label=m===130?'goal':(cur>=m?'passed':'mile sign');
-      return '<div class="roadsign" style="bottom:calc(8px + (100% - 16px) * '+(bottom/100)+' - 24px)">'+m+' lb<small>'+label+'</small></div>';
-    }).join('');
-    track.innerHTML='<div class="roadline"></div><div class="roadfill" style="height:calc((100% - 16px) * '+(pct/100)+')"></div>'+signs+
-      '<div class="roadyou" style="bottom:calc(8px + (100% - 16px) * '+(pct/100)+' - 18px)">You • '+cur+' lb</div>';
+  var fracDone=Math.max(0,Math.min(1,(cur-START_WT)/(GOAL_WT-START_WT)));
+  var toGo=Math.max(0,GOAL_WT-cur);
+  var kicker=document.getElementById('roadKicker');
+  if(kicker) kicker.textContent=fmtLb(cur)+' lb now';
+  var goEl=document.getElementById('roadToGoNum');
+  if(goEl) goEl.textContent=fmtLb(toGo)+' lb';
+  var wrap=document.getElementById('roadWrap');
+  if(!wrap) return;
+  var d='M160 26 C 238 104, 84 178, 160 272 C 236 366, 84 442, 160 534';
+  var pins=[
+    {value:START_WT, label:'Start', frac:0, side:'right', cls:''},
+    {value:cur, label:'You are here', frac:fracDone, side:'left', cls:'here'},
+    {value:120, label:'Mile', frac:0.375, side:'right', cls:''},
+    {value:125, label:'Mile', frac:0.6875, side:'left', cls:''},
+    {value:GOAL_WT, label:'Goal', frac:1, side:'right', cls:'goal'}
+  ];
+  var pinHtml=pins.map(function(pin,i){
+    return '<div class="road-pin side-'+pin.side+(pin.cls?' '+pin.cls:'')+'" data-road-pin="'+i+'">'+
+      '<div class="road-dot"></div>'+
+      '<div class="road-sign"><div class="road-sign-num">'+fmtLb(pin.value)+'<small>lb</small></div>'+
+      '<div class="road-sign-label">'+pin.label+'</div></div></div>';
+  }).join('');
+  wrap.innerHTML=
+    '<svg class="road-svg" viewBox="0 0 320 560" preserveAspectRatio="none" aria-hidden="true">'+
+      '<path id="roadBasePath" d="'+d+'" fill="none" stroke="rgba(6,17,42,.66)" stroke-width="34" stroke-linecap="round"/>'+
+      '<path id="roadDonePath" d="'+d+'" fill="none" stroke="#5eead4" stroke-width="34" stroke-linecap="round" opacity=".92"/>'+
+      '<path d="'+d+'" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 14"/>'+
+    '</svg>'+pinHtml;
+  var base=document.getElementById('roadBasePath');
+  var done=document.getElementById('roadDonePath');
+  if(base && base.getTotalLength){
+    var len=base.getTotalLength();
+    if(done) done.setAttribute('stroke-dasharray',(len*fracDone)+' '+len);
+    pins.forEach(function(pin,i){
+      var pt=base.getPointAtLength(len*pin.frac);
+      var el=wrap.querySelector('[data-road-pin="'+i+'"]');
+      if(el){
+        el.style.left=(pt.x/320*100)+'%';
+        el.style.top=(pt.y/560*100)+'%';
+      }
+    });
   }
-  var sub=document.getElementById('roadSub'); if(sub) sub.textContent=START_WT+' lb start to '+GOAL_WT+' lb goal';
-  var nowEl=document.getElementById('roadNow'); if(nowEl) nowEl.textContent=cur+' lb';
-  var goEl=document.getElementById('roadToGo'); if(goEl) goEl.textContent=(Math.round(Math.max(0,GOAL_WT-cur)*10)/10)+' lb';
-  var etaEl=document.getElementById('roadEta'); if(etaEl) etaEl.textContent=roadEtaText(cur);
 }
 function openRoadDown(){
   renderRoadDown();
@@ -3295,23 +3450,28 @@ function closeRoadDown(){
     page.addEventListener('touchmove', function(e){
       if(!tracking || e.touches.length!==1) return;
       var dx=e.touches[0].clientX-sx, dy=e.touches[0].clientY-sy;
-      if(dy>76 && dy>Math.abs(dx)*1.6){ tracking=false; openRoadDown(); }
+      if(dy>70 && dy>Math.abs(dx)*1.6){ tracking=false; openRoadDown(); }
       else if(Math.abs(dx)>34 || dy<-24){ tracking=false; }
     }, {passive:true});
     page.addEventListener('touchend', function(){ tracking=false; }, {passive:true});
   }
   var sheet=document.getElementById('roadSheet');
   if(sheet){
-    var sy2=0, tracking2=false;
+    var sy2=0, tracking2=false, roadDragged=false;
     sheet.addEventListener('touchstart', function(e){
       if(e.touches.length!==1) return;
-      sy2=e.touches[0].clientY; tracking2=sheet.scrollTop<=0;
+      sy2=e.touches[0].clientY; tracking2=true; roadDragged=false;
     }, {passive:true});
     sheet.addEventListener('touchmove', function(e){
       if(!tracking2 || e.touches.length!==1) return;
-      if(sy2-e.touches[0].clientY>72){ tracking2=false; closeRoadDown(); }
+      if(Math.abs(sy2-e.touches[0].clientY)>10) roadDragged=true;
+      if(sy2-e.touches[0].clientY>70){ tracking2=false; closeRoadDown(); }
     }, {passive:true});
     sheet.addEventListener('touchend', function(){ tracking2=false; }, {passive:true});
+    sheet.addEventListener('click', function(){
+      if(roadDragged){ roadDragged=false; return; }
+      closeRoadDown();
+    });
   }
 })();
 setInterval(function(){ updateNextMealCountdown(); checkMealReminders(); }, 30000);
