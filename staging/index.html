@@ -534,6 +534,202 @@ body.welcome-entering .pager{animation:trackerEnter 1.1s cubic-bezier(.32,.72,0,
   .stat-tile{min-height:86px}
 }
 </style>
+<style>
+/* ===== 3.6.2 exact compact Glass screens ===== */
+html,body{width:100%;max-width:100%}
+body{max-width:560px;font-size:16px}
+.pager{width:100%;min-width:0;max-width:100%}
+.page{flex:0 0 100%;width:100%;min-width:0;max-width:100%;padding-top:calc(14px + env(safe-area-inset-top));padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+#page-tracker{padding-top:calc(10px + env(safe-area-inset-top))}
+.apphead{display:none!important}
+.card{margin:0 0 12px}
+input,select,textarea{min-width:0;height:48px;padding:0 14px;font-size:16px;margin:0 0 8px}
+button.big{height:50px;padding:0 18px;font-size:16px}
+li{padding:10px 2px}
+li b{font-size:15.5px;font-weight:720}
+li small{font-size:12.5px;margin-top:2px}
+button.danger{padding:6px 12px;font-size:13px;font-weight:700}
+details.card{padding:14px 16px;border-radius:24px!important}
+details.card summary{font-size:15.5px;font-weight:720;color:var(--ink)}
+.screen-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 14px}
+.kicker{font-size:13.5px;font-weight:650;letter-spacing:.045em;text-transform:uppercase;color:var(--muted);line-height:1.2}
+.screen-title{font-size:30px;font-weight:780;letter-spacing:-.035em;line-height:1.08;margin-top:2px}
+.head-tools{display:flex;align-items:center;gap:8px;padding-top:2px;flex:0 0 auto}
+.head-chip{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid var(--card-line);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:var(--glass-shadow);font-size:17px;font-weight:750;white-space:nowrap;color:var(--ink)}
+.section-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:16px 2px 8px}
+.section-row h4{font-size:18px;font-weight:760;letter-spacing:-.035em;margin:0}
+.section-row span{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.rows-card{border-radius:30px!important;padding:5px 6px!important}
+.setting-row{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 13px;border-bottom:1px solid rgba(255,255,255,.14)}
+.setting-row:last-child{border-bottom:0}
+.row-icon{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.14)}
+.row-icon svg{width:19px;height:19px}
+.row-icon.mint{color:var(--accent)}.row-icon.sky{color:var(--accent2)}.row-icon.amber{color:var(--amber)}.row-icon.violet{color:var(--violet)}
+.row-copy{flex:1;min-width:0}
+.row-title{font-size:15.5px;font-weight:720;letter-spacing:-.03em;line-height:1.2}
+.row-sub{font-size:12.5px;font-weight:550;color:var(--muted);margin-top:2px;line-height:1.3}
+.row-value{font-size:15.5px;font-weight:750;white-space:nowrap}
+.mini-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}
+.mini-tile{border-radius:24px!important;padding:12px 13px!important;margin:0!important;min-width:0}
+.mini-tile .stat-icon{width:22px;height:22px;margin-bottom:7px}
+.mini-tile .stat-icon svg{width:22px;height:22px}
+.mini-tile .stat-value{font-size:17px}
+.mini-tile .stat-label{font-size:11.5px}
+/* Calendar */
+.day-pills{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 0 4px}
+.day-pill{border-radius:19px;padding:8px 0 7px;background:rgba(255,255,255,.13);border:1px solid var(--card-line);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:var(--glass-shadow);color:var(--ink);text-align:center;min-width:0}
+.day-pill .dw{display:block;font-size:10.5px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.day-pill .dn{display:block;font-size:17px;font-weight:780;line-height:1.15;margin-top:1px}
+.day-pill.on{background:var(--accent);border-color:var(--accent);color:#06231c}
+.day-pill.on .dw{color:rgba(6,35,28,.65)}
+.day-pill.done:not(.on) .dn{color:var(--accent)}
+.tl{margin-top:2px;padding-left:0}
+.tl::before{display:none!important}
+.tlrow{display:flex;gap:10px;margin:0 0 7px;align-items:stretch;min-width:0}
+.tltime{width:46px;flex:0 0 46px;text-align:right;padding-top:9px}
+.tl-time-main{display:block;font-size:13.5px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tl-time-ap{display:block;font-size:10px;font-weight:650;color:var(--muted);margin-top:1px}
+.tlcard{flex:1;min-width:0;display:flex;align-items:center;gap:11px;border-radius:23px!important;padding:8px 14px;min-height:52px}
+.tl-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%}
+.tl-copy{flex:1;min-width:0}
+.tl-name{font-size:16px;font-weight:720;letter-spacing:-.03em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-sub{font-size:12.5px;font-weight:550;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-tick{flex:0 0 27px;width:27px;height:27px;border-radius:50%;border:2px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;color:transparent;font-size:14px;font-weight:900}
+.tl-tick.done{background:var(--accent);border-color:var(--accent);color:#06231c}
+.nowrow{align-items:center;min-height:18px;margin:2px 0 9px}
+.nowlabel{color:#ff453a;font-weight:800;font-size:12.5px;flex:0 0 46px;text-align:right;margin:0}
+.nowline{flex:1;height:2.5px;background:#ff453a;border-radius:99px;position:relative}
+.nowline::before{content:'';position:absolute;left:-2px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ff453a}
+.cal-add-btn{background:rgba(255,255,255,.13)!important;border:1px solid var(--card-line)!important;color:var(--ink)!important;height:46px;padding:0 20px;font-size:15.5px;font-weight:750;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+#calDetailList{margin:4px 0 0}
+#calDetailList li{padding:8px 2px}
+/* Progress */
+.weight-card{border-radius:32px!important;padding:18px 18px 14px!important;cursor:pointer}
+.weight-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.weight-big{font-size:44px;font-weight:820;letter-spacing:-.045em;line-height:1}
+.weight-big .lb-unit{font-size:19px;font-weight:700;color:var(--muted);letter-spacing:-.03em}
+.weight-delta{font-size:13.5px;font-weight:700;color:var(--accent);margin-top:6px}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.14);flex:0 0 auto}
+.seg button{height:30px;padding:0 13px;font-size:13px;font-weight:750;background:transparent;color:var(--muted);border-radius:999px}
+.seg button.on{background:#fff;color:#0a2150}
+.weight-chart{height:128px;margin-top:10px}
+.weight-chart svg{width:100%;height:128px;display:block}
+.goal-row{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12.5px;font-weight:650;color:var(--muted)}
+.goal-track{flex:1;height:7px;border-radius:999px;background:var(--track);position:relative}
+.goal-track i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--accent)}
+.goal-track b{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--accent);transform:translate(-50%,-50%)}
+.score-card{border-radius:32px!important;padding:18px!important}
+.score-top{display:flex;align-items:center;gap:16px}
+.score-ring-wrap{position:relative;flex:0 0 82px;width:82px;height:82px}
+.score-ring-wrap svg{width:82px;height:82px;display:block;transform:rotate(-90deg)}
+.score-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:820;letter-spacing:-.04em}
+.score-title{font-size:19px;font-weight:780;letter-spacing:-.035em}
+.score-detail{font-size:13.5px;font-weight:550;color:var(--muted);line-height:1.4;margin-top:4px}
+.week-bars{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;padding:0 2px}
+.week-bar-col{display:flex;flex-direction:column;align-items:center;gap:7px}
+.week-bar-track{width:22px;height:88px;border-radius:999px;background:var(--track);display:flex;align-items:flex-end;overflow:hidden}
+.week-bar-fill{width:100%;border-radius:999px;background:var(--accent2);min-height:5px}
+.week-bar-fill.sel{background:var(--accent)}
+.week-bar-day{font-size:11px;font-weight:650;color:var(--muted)}
+.log-card{border-radius:30px!important;padding:14px 16px!important}
+.log-card .row{gap:8px}
+.log-card ul{margin-top:6px}
+#workoutList,#weightList,#mealList{max-height:none;overflow:visible}
+.week-line{font-size:13.5px;font-weight:550;color:var(--muted);line-height:1.45;text-align:center;margin:2px 0 10px}
+/* Sleep */
+.sleep-card{border-radius:34px!important;padding:18px 20px!important;text-align:center}
+.moon-badge{width:68px;height:68px;border-radius:50%;margin:2px auto 12px;background:rgba(196,181,253,.20);border:1px solid rgba(196,181,253,.38);color:var(--violet);display:flex;align-items:center;justify-content:center}
+.moon-badge svg{width:34px;height:34px}
+.sleep-big{font-size:48px;font-weight:830;letter-spacing:-.045em;line-height:1.05;margin-top:6px}
+.sleep-times{display:flex;justify-content:center;gap:26px;margin-top:12px}
+.sleep-times div{text-align:center}
+.sleep-times b{display:block;font-size:16px;font-weight:760}
+.sleep-times span{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.sleep-btn{width:100%;height:62px;border-radius:999px;background:#fff!important;color:#0a2150!important;font-size:18px;font-weight:820;margin-top:16px}
+.recent-card{border-radius:32px!important;padding:18px!important}
+.recent-bars{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;padding:0 2px}
+.recent-col{display:flex;flex-direction:column;align-items:center;gap:7px}
+.recent-track{width:22px;height:86px;border-radius:999px;background:var(--track);display:flex;align-items:flex-end;overflow:hidden}
+.recent-fill{width:100%;border-radius:999px;background:var(--violet);min-height:5px}
+.recent-fill.sel{background:#fff}
+.recent-day{font-size:11px;font-weight:650;color:var(--muted)}
+#sleepList{margin-top:8px}
+/* Add food */
+#foodCard{left:0;right:0;max-height:92dvh;padding:10px 20px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
+.sheet-handle{width:44px;height:5px;border-radius:999px;background:var(--faint);margin:2px auto 14px}
+.sheet-close{position:absolute;top:14px;right:16px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.13)!important;border:1px solid var(--card-line)!important;color:var(--ink)!important;font-size:17px;padding:0;line-height:1}
+.meal-pick{display:flex;align-items:center;gap:12px;border-radius:24px;padding:11px 16px;background:rgba(255,255,255,.13);border:1px solid var(--card-line);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:var(--glass-shadow);margin:0 0 10px;cursor:pointer}
+.search-pill{height:50px!important;border-radius:999px!important;padding:0 18px!important;margin:0 0 10px!important}
+.scan-btn{width:100%;height:58px;border-radius:24px;font-size:17px;font-weight:800}
+.food-rows{border-radius:30px;padding:5px 6px;background:rgba(255,255,255,.13);border:1px solid var(--card-line);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:var(--glass-shadow)}
+.food-row{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 13px;border-bottom:1px solid rgba(255,255,255,.14);cursor:pointer}
+.food-row:last-child{border-bottom:0}
+.plus-circle{flex:0 0 32px;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--ink)}
+.plus-circle.picked{background:var(--accent);border-color:var(--accent);color:#06231c;font-size:15px;font-weight:900}
+.manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.manual-grid input{margin:0}
+.add-bar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:14px;border-radius:28px;padding:12px 12px 12px 18px;margin-top:14px;background:rgba(16,36,82,.90);border:1px solid var(--card-line);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:var(--glass-shadow)}
+.add-bar-total{flex:1;min-width:0}
+.add-bar-total b{display:block;font-size:17px;font-weight:800;letter-spacing:-.03em}
+.add-bar-total span{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.add-bar button{height:48px;padding:0 26px;font-size:16px;font-weight:800;flex:0 0 auto}
+#foodCard .inner{border-radius:24px!important;padding:14px 16px;margin-top:12px}
+#foodCard h2{font-size:18px;font-weight:760;margin:0 0 8px}
+/* Profile + settings */
+#profileOverlay,#settingsOverlay,#weightView{padding:calc(14px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom))!important}
+.person-card{display:flex;align-items:center;gap:14px;border-radius:32px!important;padding:14px 16px!important}
+.avatar{flex:0 0 58px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:820;color:#06231c}
+.person-name{font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.person-sub{font-size:13.5px;font-weight:550;color:var(--muted);margin-top:3px}
+.target-stepper{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.target-stepper button{width:30px;height:30px;border-radius:50%;padding:0;font-size:17px;line-height:1;background:rgba(255,255,255,.13)!important;border:1px solid var(--card-line)!important;color:var(--ink)!important}
+.target-stepper .tv{width:62px;text-align:center;font-size:15.5px;font-weight:780;white-space:nowrap}
+.theme-card{border-radius:30px!important;padding:14px 16px!important}
+.theme-swatches{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap}
+.theme-swatch{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;position:relative;flex:0 0 auto;color:#fff;font-size:17px;font-weight:900}
+.theme-swatch.on{border:3px solid #fff}
+.toggle{width:53px;height:32px;flex:0 0 53px}
+.toggle::after{top:3px;left:3px;width:26px;height:26px}
+.toggle.on{background:#2dd4bf}
+.toggle.on::after{transform:translateX(21px)}
+.back-btn{height:38px;padding:0 15px;font-size:15px;font-weight:750}
+#settingsOverlay .card{border-radius:30px!important;padding:14px 16px!important}
+#settingsOverlay b{font-size:17px}
+#themePacks .packpick{flex:1 1 42%;min-height:50px;border-radius:24px!important;font-size:15px}
+#themeSwatches .swatch{width:48px;height:48px}
+.setrow{padding:10px 0;font-size:15.5px;font-weight:650}
+.setrow input{height:44px;margin:0}
+/* Road Down compact */
+#roadSheet{padding:calc(16px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));border-radius:0 0 32px 32px!important}
+.road-title{font-size:30px;font-weight:780;letter-spacing:-.035em;margin:0;line-height:1.08}
+.road-sub{font-size:13.5px;font-weight:550;color:var(--muted);margin:4px 0 0}
+.road-close{height:38px;padding:0 16px;font-size:15px;font-weight:750;flex:0 0 auto}
+.roadtrack{height:300px;margin:16px 2px 2px}
+.roadline,.roadfill{width:44px}
+.roadsign{left:calc(50% + 36px);border-radius:16px;padding:6px 11px;font-size:15px;font-weight:800}
+.roadsign small{font-size:11px}
+.roadyou{left:calc(50% - 36px);padding:7px 12px;font-size:15px;font-weight:850}
+.roadstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.roadstats .pbadge{border-radius:24px!important;padding:12px 8px!important;margin:0!important}
+.roadstats .pbadge b{font-size:17px;font-weight:800;letter-spacing:-.03em}
+.roadstats .pbadge span{font-size:11.5px;font-weight:600;color:var(--muted)}
+.road-hint-line{text-align:center;font-size:12.5px;font-weight:550;color:var(--muted);margin:12px 0 0}
+@media(max-width:480px){
+  .page{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-top:calc(14px + env(safe-area-inset-top))}
+  #page-tracker{padding-top:calc(10px + env(safe-area-inset-top))}
+  .card{padding:16px;border-radius:28px}
+  button{padding:0 16px;font-size:16px}
+  input,select{padding:0 14px}
+  .rows-card,.food-rows{padding:5px 6px!important}
+  .weight-card{padding:18px 18px 14px!important}
+  .score-card,.recent-card{padding:18px!important}
+  .sleep-card{padding:18px 20px!important}
+  .log-card{padding:14px 16px!important}
+  .mini-tile{padding:12px 13px!important}
+  .person-card{padding:14px 16px!important}
+  .theme-card{padding:14px 16px!important}
+}
+</style>
 </head>
 <body data-section="tracker">
 <div id="splash">
@@ -554,7 +750,7 @@ body.welcome-entering .pager{animation:trackerEnter 1.1s cubic-bezier(.32,.72,0,
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.6.1</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.6.2</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 4, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
@@ -657,53 +853,59 @@ body.welcome-entering .pager{animation:trackerEnter 1.1s cubic-bezier(.32,.72,0,
   <button class="secondary" id="calEditCancelWo" style="margin-top:10px;display:none" onclick="cancelWorkoutFromEdit()">Cancel workout</button>
 </div>
 <div class="card" id="foodCard" style="display:none">
-  <button onclick="closeFood()" style="position:absolute;top:12px;right:14px;background:rgba(255,255,255,.13);border:none;border-radius:50%;width:32px;height:32px;font-size:18px;color:#e2e8f0;padding:0;box-shadow:none;line-height:1">×</button>
-  <h2>Add food</h2>
-  <button class="big" style="background:var(--accent)" onclick="startScan()">Scan barcode</button>
+  <div class="sheet-handle"></div>
+  <button class="sheet-close" onclick="closeFood()" aria-label="Close">×</button>
+  <div class="screen-head" style="margin-bottom:12px">
+    <div><div class="kicker" id="foodKicker">— cal left</div><div class="screen-title">Add food</div></div>
+  </div>
+  <div class="meal-pick" onclick="cycleMealPick()" role="button" aria-label="Pick meal">
+    <span class="row-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a2 2 0 0 0 4 0V3"/><path d="M8 3v18"/><path d="M16 3c-2 2-3 4-3 7v3h3v8"/></svg></span>
+    <span class="row-copy"><span class="row-title" id="mealPickName" style="font-size:16.5px">Next meal</span><span class="row-sub" id="mealPickSub" style="display:block">—</span></span>
+    <span style="color:var(--faint);font-size:20px;font-weight:700">›</span>
+  </div>
+  <input class="search-pill" id="foodSearch" placeholder="Search recent foods" autocomplete="off" oninput="filterRecentFoods(this.value)">
+  <button class="scan-btn" onclick="startScan()">Scan barcode</button>
   <div id="scanBox" style="display:none;margin-top:12px">
-    <div style="position:relative;border-radius:16px;overflow:hidden;background:#000">
+    <div style="position:relative;border-radius:20px;overflow:hidden;background:#000">
       <div id="reader" style="width:100%"></div>
       <div style="position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center"><div style="width:88%;height:55%;border:2px solid var(--accent);border-radius:12px;box-shadow:0 0 0 9999px rgba(2,6,23,.55)"></div></div>
     </div>
-    <p id="scanStatus" style="font-size:13px;color:rgba(255,255,255,.68);text-align:center;margin:8px 0 0">Opening back camera…</p>
+    <p id="scanStatus" style="font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0">Opening back camera…</p>
     <input id="manualCode" inputmode="numeric" placeholder="Or type the barcode number" style="margin-top:8px">
-    <button class="big" style="margin-top:8px" onclick="lookupBarcode(document.getElementById('manualCode').value)">Look up barcode</button>
-    <button class="big" style="margin-top:8px" onclick="stopScan()">Cancel</button>
-    <button class="big" style="margin-top:8px;background:rgba(255,255,255,.13)" onclick="document.getElementById('scanPhotoInput').click()">Take a photo of it instead</button>
+    <button class="big" style="width:100%" onclick="lookupBarcode(document.getElementById('manualCode').value)">Look up barcode</button>
+    <button class="big secondary" style="width:100%;margin-top:8px" onclick="stopScan()">Cancel</button>
+    <button class="big secondary" style="width:100%;margin-top:8px" onclick="document.getElementById('scanPhotoInput').click()">Take a photo of it instead</button>
     <input type="file" id="scanPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="scanPhotoFile(this.files[0]); this.value='';">
-    <p style="font-size:12px;color:rgba(255,255,255,.68);text-align:center;margin:6px 0 0">For pouches and tiny barcodes, use this — get close so just the barcode fills the picture.</p>
+    <p style="font-size:12.5px;color:var(--muted);text-align:center;margin:8px 0 0;line-height:1.4">For pouches and tiny barcodes, use this — get close so just the barcode fills the picture.</p>
   </div>
   <div id="scanForm" style="display:none;margin-top:12px">
-    <img id="scanImg" src="" alt="" style="display:none;width:72px;height:72px;object-fit:cover;border-radius:12px;margin-bottom:8px">
+    <img id="scanImg" src="" alt="" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:14px;margin-bottom:8px">
     <input id="scanFoodName" placeholder="Food name" autocomplete="off">
-    <div class="row">
+    <div class="manual-grid">
       <input id="scanCal" type="number" inputmode="numeric" placeholder="Cal per serving">
       <input id="scanPro" type="number" inputmode="numeric" placeholder="Protein g">
     </div>
-    <div class="row">
-      <input id="scanServ" type="number" inputmode="decimal" step="0.5" value="1" placeholder="Servings">
-    </div>
-    <p id="scanNote" style="font-size:13px;color:rgba(255,255,255,.68);margin:4px 0 8px"></p>
-    <button class="big" onclick="addScanned()">Add to today</button>
+    <input id="scanServ" type="number" inputmode="decimal" step="0.5" value="1" placeholder="Servings" style="margin-top:8px">
+    <p id="scanNote" style="font-size:13px;color:var(--muted);margin:4px 0 8px"></p>
+    <button class="big" style="width:100%" onclick="addScanned()">Add to today</button>
   </div>
-  <div class="ordiv"><span>or add it yourself</span></div>
-  <div class="inner">
-    <div style="font-size:15px;font-weight:700;color:rgba(255,255,255,.68);text-align:center;margin-bottom:8px">What did you eat?</div>
-    <input id="mealName" placeholder="e.g. Grilled chicken salad" autocomplete="off">
-    <div class="row">
-      <input id="mealKcal" type="number" inputmode="numeric" placeholder="Calories">
-      <input id="mealPro" type="number" inputmode="numeric" placeholder="Protein g">
-    </div>
-    <button class="big" onclick="addMeal()">Add food</button>
+  <div class="section-row"><h4>Recent</h4><span>Tap to add</span></div>
+  <div class="food-rows" id="recentFoods"></div>
+  <div class="section-row"><h4>Add it yourself</h4><span>Manual</span></div>
+  <input id="mealName" placeholder="e.g. Grilled chicken salad" autocomplete="off">
+  <div class="manual-grid">
+    <input id="mealKcal" type="number" inputmode="numeric" placeholder="Calories">
+    <input id="mealPro" type="number" inputmode="numeric" placeholder="Protein g">
   </div>
-  <div class="inner">
-    <h2>Today's foods</h2>
-    <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <div id="foodSummary" style="font-size:18px;font-weight:800">—</div>
-      <div id="foodPct" style="font-size:16px;font-weight:800;color:var(--accent)">0%</div>
-    </div>
-    <div class="bar"><i id="foodBar" style="width:0%"></i></div>
-    <ul id="mealList"></ul>
+  <div class="section-row"><h4>Today's foods</h4><span id="foodPct">0%</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 4px">
+    <div id="foodSummary" style="font-size:16px;font-weight:800;letter-spacing:-.03em">—</div>
+  </div>
+  <div class="bar"><i id="foodBar" style="width:0%"></i></div>
+  <div class="food-rows"><ul id="mealList" style="margin:0"></ul></div>
+  <div class="add-bar">
+    <div class="add-bar-total"><b id="addBarTotal">0 cal</b><span id="addBarSub">Pick a food or type it in</span></div>
+    <button onclick="addMeal()">Add</button>
   </div>
 </div>
 <details class="card" id="pastDays">
@@ -718,100 +920,114 @@ body.welcome-entering .pager{animation:trackerEnter 1.1s cubic-bezier(.32,.72,0,
 <p id="appVersionFooter" style="text-align:center;font-size:12px;color:#5b6b8c;margin:18px 0 8px">v3.4.1</p>
 </div>
 <div class="page" id="page-calendar">
-<details class="card" id="scheduleTimes"><summary>Change times</summary>
-  <h2>Change times</h2>
-  <label style="font-size:14px;color:#ddd">Breakfast (no-school days)</label><input id="ctBreakfast" type="time">
-  <label style="font-size:14px;color:#ddd">School breakfast</label><input id="ctSchoolBreakfast" type="time">
-  <label style="font-size:14px;color:#ddd">Lunch (no-school days)</label><input id="ctLunch" type="time">
-  <label style="font-size:14px;color:#ddd">Snack / Home meal</label><input id="ctSnack" type="time">
-  <label style="font-size:14px;color:#ddd">Dinner</label><input id="ctDinner" type="time">
-  <button class="big" onclick="saveTimes()">Save times</button>
-</details>
-<div class="card" id="calendarSection">
-  <div id="calDateLine" style="text-align:center;color:var(--accent);font-size:18px;font-weight:700;margin-bottom:12px">—</div>
-  <div class="calweekcircles" id="calWeekCircles"></div>
-  <h2 class="schedhead" id="schedHead">Today's schedule</h2>
-  <div class="tl" id="timelineList"></div>
-  <ul id="calDetailList"></ul>
-  <div style="text-align:center;margin-top:16px"><button onclick="toggleAddBlock()" style="background:transparent;border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:10px 22px;font-size:16px;font-weight:700;box-shadow:none">+ Add a block</button></div>
-  <div id="addBlockForm" style="display:none;margin-top:14px">
-    <input id="newBlockTitle" placeholder="What is it? e.g. Homework">
-    <div class="row">
-      <input id="newBlockTime" type="time" value="15:00">
-      <select id="newBlockDur"><option value="0.25">15 min</option><option value="0.5">30 min</option><option value="1" selected>1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option></select>
-    </div>
-    <button class="big" onclick="addCalEvent()">Add block to this day</button>
-  </div>
+<div class="screen-head">
+  <div><div class="kicker" id="calMonthKicker">—</div><div class="screen-title">Calendar</div></div>
+  <div class="head-tools"><span class="head-chip" id="calWorkoutChip">—</span><button class="icon-btn" onclick="showReminders()" aria-label="Reminders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button><button class="icon-btn" onclick="openProfile()" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button></div>
 </div>
+<div class="day-pills" id="calWeekCircles"></div>
+<div class="section-row"><h4 id="schedHead">Today</h4><span id="calDayKind">—</span></div>
+<div class="tl" id="timelineList"></div>
+<ul id="calDetailList"></ul>
+<div style="text-align:center;margin-top:14px"><button class="cal-add-btn" onclick="toggleAddBlock()">+ Add a block</button></div>
+<div id="addBlockForm" style="display:none;margin-top:12px">
+  <input id="newBlockTitle" placeholder="What is it? e.g. Homework">
+  <div class="row">
+    <input id="newBlockTime" type="time" value="15:00">
+    <select id="newBlockDur"><option value="0.25">15 min</option><option value="0.5">30 min</option><option value="1" selected>1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option></select>
+  </div>
+  <button class="big" style="width:100%" onclick="addCalEvent()">Add block to this day</button>
+</div>
+<details class="card" id="scheduleTimes" style="margin-top:14px"><summary>Change times</summary>
+  <div style="margin-top:12px">
+  <label style="font-size:13.5px;color:var(--muted);font-weight:650">Breakfast (no-school days)</label><input id="ctBreakfast" type="time">
+  <label style="font-size:13.5px;color:var(--muted);font-weight:650">School breakfast</label><input id="ctSchoolBreakfast" type="time">
+  <label style="font-size:13.5px;color:var(--muted);font-weight:650">Lunch (no-school days)</label><input id="ctLunch" type="time">
+  <label style="font-size:13.5px;color:var(--muted);font-weight:650">Snack / Home meal</label><input id="ctSnack" type="time">
+  <label style="font-size:13.5px;color:var(--muted);font-weight:650">Dinner</label><input id="ctDinner" type="time">
+  <button class="big" style="width:100%" onclick="saveTimes()">Save times</button>
+  </div>
+</details>
 </div>
 <div class="page" id="page-progress">
-<div class="card pcard" id="workoutLogCard">
-  <div class="pcard-top">
-    <div class="pcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#06231c" stroke-width="2" stroke-linecap="round"><path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/></svg></div>
-    <div class="pcard-body">
-      <div class="pcard-title">Workout log</div>
-      <div class="pcard-big" id="workoutWeekCount">0 of 4 this week</div>
-      <div class="pcard-lines" id="workoutWeekLines"></div>
+<div class="screen-head">
+  <div><div class="kicker">114 to 130</div><div class="screen-title">Progress</div></div>
+  <div class="head-tools"><span class="head-chip" id="progToGoChip">—</span><button class="icon-btn" onclick="showReminders()" aria-label="Reminders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button><button class="icon-btn" onclick="openProfile()" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button></div>
+</div>
+<div class="card weight-card" id="weightCard" onclick="openWeightView()" role="button" aria-label="Open weight">
+  <div class="weight-top">
+    <div>
+      <div class="weight-big"><span id="weightTitle">—</span></div>
+      <div class="weight-delta" id="weightDelta">—</div>
+    </div>
+    <div class="seg" onclick="event.stopPropagation()">
+      <button id="seg1M" class="on" onclick="setWeightRange(30)">1M</button>
+      <button id="seg3M" onclick="setWeightRange(90)">3M</button>
+      <button id="segAll" onclick="setWeightRange(0)">All</button>
     </div>
   </div>
-  <div class="pcard-detail">
-    <select id="workoutPart">
-      <option>Legs</option><option>Upper Body</option><option>Core</option><option>Cardio</option>
-    </select>
-    <input id="workoutName" placeholder="Exercise (optional)" autocomplete="off">
-    <button class="big" onclick="addWorkout()">Add workout</button>
-    <ul id="workoutList"></ul>
-  </div>
+  <div class="weight-chart"><svg id="progWeightChart" viewBox="0 0 320 128" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+  <div class="goal-row"><span>114</span><div class="goal-track"><i id="weightBar" style="width:0%"></i><b id="goalMarker" style="left:0%"></b></div><span id="weightSub">—</span><span>130 goal</span></div>
 </div>
-<div class="card pcard" id="weightCard">
-  <div class="pcard-top pressable" onclick="openWeightView()">
-    <div class="pcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#06231c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7a3 3 0 0 1 6 0"/><path d="M5.5 7h13l1.8 5.2a6.5 6.5 0 0 1-12.6 0z"/><path d="M12 12v3"/><path d="M10 15h4"/></svg></div>
-    <div class="pcard-body">
-      <div class="pcard-title">Weight</div>
-      <div class="pcard-big" id="weightTitle">—</div>
-      <div class="pcard-sub" id="weightSub">—</div>
-      <div class="bar"><i id="weightBar" style="width:0%"></i></div>
+<div class="card score-card" id="weekSummaryCard">
+  <div class="score-top">
+    <div class="score-ring-wrap">
+      <svg viewBox="0 0 82 82" aria-hidden="true"><circle cx="41" cy="41" r="36" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle id="progScoreRing" cx="41" cy="41" r="36" fill="none" stroke="#5eead4" stroke-width="9" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg>
+      <div class="score-center" id="progScoreNum">—</div>
     </div>
-    <div class="chev">›</div>
-  </div>
-  <div class="pcard-detail">
-    <input id="weightVal" type="number" inputmode="decimal" placeholder="Weight lb">
-    <button class="big" onclick="saveOther()">Save</button>
-    <ul id="weightList"></ul>
-  </div>
-</div>
-<div class="card pcard" id="sleepCard">
-  <div class="pcard-top">
-    <div class="pcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#06231c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></div>
-    <div class="pcard-body">
-      <div class="pcard-title">Sleep</div>
-      <div class="pcard-big" id="sleepStatus">No sleep logged yet.</div>
-      <div class="pcard-sub" id="sleepSub">Tap Go to sleep at bedtime.</div>
-      <div class="pcard-sub" id="sleepAvg">—</div>
+    <div style="flex:1;min-width:0">
+      <div class="score-title">This week</div>
+      <div class="score-detail" id="progScoreDetail">—</div>
     </div>
   </div>
-  <div class="pcard-detail">
-    <button class="pillbtn" id="sleepBtn" onclick="toggleSleep()">Go to sleep</button>
-    <ul id="sleepList"></ul>
+  <div class="week-bars" id="progWeekBars"></div>
+</div>
+<div class="mini-tiles">
+  <div class="card mini-tile"><div class="stat-icon countdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/></svg></div><div class="stat-value" id="tileWorkouts">—</div><div class="stat-label">Workouts</div></div>
+  <div class="card mini-tile"><div class="stat-icon water"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1.5-4C15 8 14 9 13.5 10 13 8 12.5 5.5 12 3z"/><path d="M6.5 13.5A6 6 0 1 0 18 15"/></svg></div><div class="stat-value" id="tileProtein">—</div><div class="stat-label">Protein avg</div></div>
+  <div class="card mini-tile"><div class="stat-icon sleep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></div><div class="stat-value" id="tileSleep">—</div><div class="stat-label">Sleep avg</div></div>
+</div>
+<div class="section-row"><h4>Sleep</h4><span id="sleepAvg">—</span></div>
+<div class="card sleep-card" id="sleepCard">
+  <div class="moon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></div>
+  <div class="kicker">Last night</div>
+  <div class="sleep-big" id="sleepStatus">—</div>
+  <div class="sleep-times">
+    <div><b id="sleepBedTime">10:00 PM</b><span>Bedtime</span></div>
+    <div><b id="sleepWakeTime">6:00 AM</b><span>Wake up</span></div>
   </div>
+  <div class="row-sub" id="sleepSub" style="margin-top:10px">Tap Go to sleep at bedtime.</div>
+  <button class="sleep-btn" id="sleepBtn" onclick="toggleSleep()">Go to sleep</button>
 </div>
-<div class="card" id="weekSummaryCard">
-  <h2>This week</h2>
-  <div class="dashsub" id="weekSummaryLine">—</div>
+<div class="card recent-card">
+  <div class="section-row" style="margin:0"><h4>Recent nights</h4><span>8h goal</span></div>
+  <div class="recent-bars" id="sleepRecentBars"></div>
+  <ul id="sleepList"></ul>
+</div>
+<div class="card rows-card">
+  <div class="setting-row"><span class="row-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></span><span class="row-copy"><span class="row-title">Bedtime</span><span class="row-sub" style="display:block">Wind down, phone away</span></span><span class="row-value" id="bedtimeRowVal">10:00 PM</span></div>
+  <div class="setting-row"><span class="row-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="row-copy"><span class="row-title">Wake up</span><span class="row-sub" style="display:block">Start the day locked in</span></span><span class="row-value" id="wakeRowVal">6:00 AM</span></div>
+</div>
+<div class="section-row"><h4>Workout log</h4><span id="workoutWeekCount">—</span></div>
+<div class="card log-card" id="workoutLogCard">
+  <div id="workoutWeekLines" style="font-size:14px;line-height:1.65;color:var(--muted);margin-bottom:12px"></div>
+  <div class="row">
+    <select id="workoutPart" style="margin:0"><option>Legs</option><option>Upper Body</option><option>Core</option><option>Cardio</option></select>
+    <input id="workoutName" placeholder="Exercise (optional)" autocomplete="off" style="margin:0">
+  </div>
+  <button class="big" style="width:100%;margin-top:8px" onclick="addWorkout()">Add workout</button>
+  <ul id="workoutList"></ul>
+</div>
+<div class="section-row"><h4>Weigh in</h4><span>Tap weight card for trend</span></div>
+<div class="card log-card">
+  <div class="row">
+    <input id="weightVal" type="number" inputmode="decimal" placeholder="Weight lb" style="margin:0">
+    <button class="big" style="flex:0 0 110px" onclick="saveOther()">Save</button>
+  </div>
+  <ul id="weightList"></ul>
+</div>
+<p class="week-line" id="weekSummaryLine">—</p>
 </div>
 </div>
-
-</div>
-
-
-
-
-
-
-
-
-
-
 <p id="streakQuote" style="text-align:center;font-style:italic;color:var(--violet);margin:4px 8px 16px;font-size:15px;line-height:1.4"></p>
 
 
@@ -880,9 +1096,9 @@ body.welcome-entering .pager{animation:trackerEnter 1.1s cubic-bezier(.32,.72,0,
 <div id="roadOverlay" aria-hidden="true">
   <div id="roadBackdrop" onclick="closeRoadDown()"></div>
   <div id="roadSheet">
-    <div style="display:flex;align-items:center;gap:10px">
-      <div style="flex:1"><h1 style="font-size:28px;margin:0">The Road Down</h1><p class="sub" id="roadSub" style="margin:4px 0 0">—</p></div>
-      <button class="secondary" onclick="closeRoadDown()" aria-label="Close">Close</button>
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div style="flex:1;min-width:0"><div class="kicker">114 to 130</div><h1 class="road-title">The Road Down</h1><p class="road-sub" id="roadSub">—</p></div>
+      <button class="secondary road-close" onclick="closeRoadDown()" aria-label="Close">Close</button>
     </div>
     <div class="roadtrack" id="roadTrack"></div>
     <div class="roadstats">
@@ -890,7 +1106,7 @@ body.welcome-entering .pager{animation:trackerEnter 1.1s cubic-bezier(.32,.72,0,
       <div class="pbadge"><b id="roadToGo">—</b><span>to go</span></div>
       <div class="pbadge"><b id="roadEta">—</b><span>ETA at plan pace</span></div>
     </div>
-    <p class="small" style="text-align:center;margin:14px 0 0">Swipe up or tap Close to go back.</p>
+    <p class="road-hint-line">Swipe up or tap Close to go back.</p>
   </div>
 </div>
 
@@ -947,46 +1163,53 @@ body.welcome-entering .pager{animation:trackerEnter 1.1s cubic-bezier(.32,.72,0,
   </div>
 </div>
 
-<div id="profileOverlay" style="display:none;position:fixed;inset:0;z-index:900;background:transparent;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))">
-  <div style="display:flex;align-items:center;gap:10px">
-    <button class="secondary" onclick="closeProfile()">&#8249; Back</button>
-    <h1 style="font-size:22px;margin:0;flex:1">Profile</h1>
-    <button class="secondary" onclick="openSettings()" aria-label="Settings">&#9881;</button>
+<div id="profileOverlay" style="display:none;position:fixed;inset:0;z-index:900;background:transparent;overflow-y:auto">
+  <div class="screen-head">
+    <div><div class="kicker">Settings</div><div class="screen-title">Profile</div></div>
+    <div class="head-tools"><span class="head-chip" id="profileToGoChip">—</span><button class="icon-btn" onclick="openSettings()" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/></svg></button><button class="icon-btn" onclick="closeProfile()" aria-label="Close">×</button></div>
   </div>
-  <div style="text-align:center;margin:24px 0 8px">
-    <div style="width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#06231c;margin:0 auto 10px">L</div>
-    <h2 style="font-size:24px;margin:0">Lonj</h2>
-    <p class="sub" id="profileSub" style="margin:4px 0 0">—</p>
-  </div>
-  <div class="card" style="text-align:center;margin-top:18px">
-    <div style="position:relative;width:150px;height:150px;margin:0 auto">
-      <svg viewBox="0 0 150 150" style="width:150px;height:150px;transform:rotate(-90deg)">
-        <circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/>
-        <circle id="scoreRing" cx="75" cy="75" r="62" fill="none" stroke="#38bdf8" stroke-width="12" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6"/>
-      </svg>
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
-        <span id="scoreNum" style="font-size:44px;font-weight:800">—</span>
-        <span style="font-size:13px;color:rgba(255,255,255,.68)">Weekly Score</span>
-      </div>
+  <div class="card person-card">
+    <div class="avatar">J</div>
+    <div style="flex:1;min-width:0">
+      <div class="person-name">Jacob</div>
+      <div class="person-sub" id="profileSub">—</div>
     </div>
-    <p id="scoreGrade" style="font-size:17px;font-weight:700;margin:12px 0 0">—</p>
-    <p id="scoreSub" class="sub" style="margin:4px 0 0">—</p>
+    <span class="head-chip" id="profileWeightChip">—</span>
   </div>
-  <div id="profileBadges" style="display:flex;gap:10px;margin-top:14px"></div>
-  <div class="card" style="margin-top:14px">
-    <b style="font-size:17px">Workouts this week</b>
-    <div id="workoutBreakdown" style="margin-top:10px"></div>
+  <div class="section-row"><h4>Targets</h4><span>Daily</span></div>
+  <div class="card rows-card">
+    <div class="setting-row"><span class="row-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1.5-4C15 8 14 9 13.5 10 13 8 12.5 5.5 12 3z"/><path d="M6.5 13.5A6 6 0 1 0 18 15"/></svg></span><span class="row-copy"><span class="row-title">Calories</span><span class="row-sub" style="display:block">Daily goal</span></span><span class="target-stepper"><button onclick="adjustTarget('cal',-1)" aria-label="Decrease">−</button><span class="tv" id="tv-cal">—</span><button onclick="adjustTarget('cal',1)" aria-label="Increase">+</button></span></div>
+    <div class="setting-row"><span class="row-icon mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/></svg></span><span class="row-copy"><span class="row-title">Protein</span><span class="row-sub" style="display:block">Grams per day</span></span><span class="target-stepper"><button onclick="adjustTarget('protein',-1)" aria-label="Decrease">−</button><span class="tv" id="tv-protein">—</span><button onclick="adjustTarget('protein',1)" aria-label="Increase">+</button></span></div>
+    <div class="setting-row"><span class="row-icon sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><span class="row-copy"><span class="row-title">Water</span><span class="row-sub" style="display:block">Glasses per day</span></span><span class="target-stepper"><button onclick="adjustTarget('water',-1)" aria-label="Decrease">−</button><span class="tv" id="tv-water">—</span><button onclick="adjustTarget('water',1)" aria-label="Increase">+</button></span></div>
+    <div class="setting-row"><span class="row-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></span><span class="row-copy"><span class="row-title">Sleep</span><span class="row-sub" style="display:block">Hours per night</span></span><span class="target-stepper"><button onclick="adjustTarget('sleep',-1)" aria-label="Decrease">−</button><span class="tv" id="tv-sleep">—</span><button onclick="adjustTarget('sleep',1)" aria-label="Increase">+</button></span></div>
   </div>
-  <div class="card" style="margin-top:14px">
-    <b style="font-size:17px">Tips</b>
-    <div id="profileTips" style="margin-top:10px"></div>
+  <div class="section-row"><h4>Theme</h4><span>Tap to switch</span></div>
+  <div class="card theme-card">
+    <div class="theme-swatches" id="profileThemes"></div>
+    <div class="row-sub" id="profileThemeName" style="margin-top:10px">Glass</div>
   </div>
+  <div class="section-row"><h4>Alerts</h4><span>Reminders</span></div>
+  <div class="card rows-card">
+    <div class="setting-row"><span class="row-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a2 2 0 0 0 4 0V3"/><path d="M8 3v18"/><path d="M16 3c-2 2-3 4-3 7v3h3v8"/></svg></span><span class="row-copy"><span class="row-title">Meal alerts</span><span class="row-sub" style="display:block">Ping at meal times</span></span><button class="toggle" id="profTgMealNotify" onclick="toggleMealNotify()"></button></div>
+    <div class="setting-row"><span class="row-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></span><span class="row-copy"><span class="row-title">Bedtime alert</span><span class="row-sub" style="display:block">Wind down reminder</span></span><button class="toggle" id="profTgEatRem" onclick="toggleSetting('eatRem')"></button></div>
+    <div class="setting-row"><span class="row-icon sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="row-copy"><span class="row-title">Sync</span><span class="row-sub" style="display:block">Offline retry on</span></span><button class="toggle on" id="profTgSync" onclick="this.classList.toggle('on')"></button></div>
+  </div>
+  <div class="section-row"><h4>Backup</h4><span>Your data</span></div>
+  <div class="card rows-card">
+    <div class="setting-row" onclick="exportBackup()" role="button"><span class="row-icon mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7a3 3 0 0 1 6 0"/><path d="M5.5 7h13l1.8 5.2a6.5 6.5 0 0 1-12.6 0z"/><path d="M12 12v3"/><path d="M10 15h4"/></svg></span><span class="row-copy"><span class="row-title">Export backup</span><span class="row-sub" style="display:block">Save a copy of all your data</span></span><span style="color:var(--faint);font-size:20px;font-weight:700">›</span></div>
+    <div class="setting-row" onclick="document.getElementById('backupFile').click()" role="button"><span class="row-icon sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="row-copy"><span class="row-title">Restore backup</span><span class="row-sub" style="display:block">Load data from a backup file</span></span><span style="color:var(--faint);font-size:20px;font-weight:700">›</span></div>
+  </div>
+  <div class="section-row"><h4>This week</h4><span id="scoreGrade">—</span></div>
+  <div id="profileBadges" style="display:flex;gap:10px"></div>
+  <div class="card rows-card" style="margin-top:12px"><div id="workoutBreakdown"></div></div>
+  <div class="card log-card" style="margin-top:12px"><div class="row-title" style="margin-bottom:8px">Tips</div><div id="profileTips"></div></div>
+  <p class="row-sub" id="scoreSub" style="text-align:center;margin-top:12px">—</p>
 </div>
 
-<div id="settingsOverlay" style="display:none;position:fixed;inset:0;z-index:950;background:transparent;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))">
-  <div style="display:flex;align-items:center;gap:10px">
-    <button class="secondary" onclick="closeSettings()">&#8249; Back</button>
-    <h1 style="font-size:22px;margin:0">Settings</h1>
+<div id="settingsOverlay" style="display:none;position:fixed;inset:0;z-index:950;background:transparent;overflow-y:auto">
+  <div class="screen-head">
+    <div><div class="kicker">Lock In</div><div class="screen-title">Settings</div></div>
+    <div class="head-tools"><button class="secondary back-btn" onclick="closeSettings()">&#8249; Back</button></div>
   </div>
   <div class="card" style="margin-top:18px">
     <b style="font-size:17px">Themes</b>
@@ -1040,7 +1263,7 @@ body.welcome-entering .pager{animation:trackerEnter 1.1s cubic-bezier(.32,.72,0,
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.6.1';
+var APP_VERSION='3.6.2';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 var LS_KEY = 'lockin_homescreen_v1';
@@ -1247,6 +1470,10 @@ function updateHeader(plan){
   if(k) k.textContent=DAYNAMES[new Date().getDay()];
   var chip=document.getElementById('weightChip');
   if(chip) chip.textContent=currentWeight()+' lb';
+  var mk=document.getElementById('calMonthKicker');
+  if(mk) mk.textContent=new Date().toLocaleDateString([], {month:'long'});
+  var cc=document.getElementById('calWorkoutChip');
+  if(cc){ var tp=effectiveWorkout(new Date().getDay()); cc.textContent=tp==='Rest'?'Rest day':tp; }
 }
 function showReminders(){
   var now=new Date(), hourNow=now.getHours()+now.getMinutes()/60, plan=calcPlan();
@@ -1376,10 +1603,12 @@ function render(){
   var wPct=document.getElementById('waterPct'); if(wPct) wPct.textContent=Math.min(100,Math.round(wcount/plan.water*100))+'% of daily goal';
   var lastW=state.weights[state.weights.length-1];
   var wv=lastW?lastW.lbs:plan.wt;
-  var wT=document.getElementById('weightTitle'); if(wT) wT.textContent=wv+' lb';
-  document.getElementById('weightSub').textContent='Goal '+GOAL_WT+' lb • '+(Math.round((GOAL_WT-wv)*10)/10)+' lb to go';
+  var wT=document.getElementById('weightTitle'); if(wT) wT.innerHTML=wv+' <span class="lb-unit">lb</span>';
+  var wSubEl=document.getElementById('weightSub'); if(wSubEl) wSubEl.textContent=wv+' lb';
   var wBar=document.getElementById('weightBar');
-  if(wBar) wBar.style.width=Math.max(0,Math.min(100,Math.round((wv-START_WT)/(GOAL_WT-START_WT)*100)))+'%';
+  var wPct=Math.max(0,Math.min(100,Math.round((wv-START_WT)/(GOAL_WT-START_WT)*100)));
+  if(wBar) wBar.style.width=wPct+'%';
+  var gMark=document.getElementById('goalMarker'); if(gMark) gMark.style.left=wPct+'%';
   var wTF=document.getElementById('weightTitleF');
   if(wTF) wTF.textContent=wv+' lb';
   var wSF=document.getElementById('weightSubF');
@@ -1396,11 +1625,13 @@ function render(){
   var fb=document.getElementById('foodBar'); if(fb) fb.style.width=Math.min(100,Math.round(cal/plan.cal*100))+'%';
   var fp=document.getElementById('foodPct'); if(fp) fp.textContent=Math.min(100,Math.round(cal/plan.cal*100))+'%';
   renderWeekSummary();
+  renderProgressExtras(cal, plan);
+  renderFoodExtras(cal, plan);
   setHTMLIfChanged(document.getElementById('mealList'),meals.map(function(m){
-    return '<li><div><b>'+esc(m.name)+'</b><small>'+(m.protein?m.protein+'g protein':'')+'</small></div><b style="font-size:16px;white-space:nowrap">'+m.kcal+' cal</b><button class="danger" onclick="delMeal(\''+m.id+'\')">Delete</button></li>';
-  }).join('') || '<li class="small">Nothing yet today.</li>');
+    return '<li class="food-row" style="cursor:default"><div class="row-copy"><div class="row-title" style="font-size:16px">'+esc(m.name)+'</div><div class="row-sub">'+(m.protein?m.protein+'g protein':'Logged today')+'</div></div><b style="font-size:15.5px;white-space:nowrap">'+m.kcal+' cal</b><button class="danger" onclick="delMeal(\''+m.id+'\')">Delete</button></li>';
+  }).join('') || '<li class="food-row" style="cursor:default"><div class="row-copy"><div class="row-sub">Nothing yet today.</div></div></li>');
   setHTMLIfChanged(document.getElementById('workoutList'),wos.map(function(w){
-    return '<li><div><b>'+esc(w.part)+(w.title?' — '+esc(w.title):'')+'</b></div><button class="danger" onclick="delWorkout(\''+w.id+'\')">Delete</button></li>';
+    return '<li><div><b>'+esc(w.part)+(w.title?' — '+esc(w.title):'')+'</b><small>Done today</small></div><button class="danger" onclick="delWorkout(\''+w.id+'\')">Delete</button></li>';
   }).join('') || '<li class="small">Nothing yet today.</li>');
   setHTMLIfChanged(document.getElementById('weightList'),state.weights.slice().reverse().slice(0,10).map(function(w){
     return '<li><div><b>'+w.lbs+' lb</b><small>'+w.date+(w.time?' at '+w.time:'')+'</small></div></li>';
@@ -1470,19 +1701,24 @@ function renderDragCalendar(){
   var circles=document.getElementById('calWeekCircles');
   if(circles){
     var names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    var monday=new Date(now); monday.setDate(now.getDate()-((now.getDay()+6)%7));
     var ch='';
     for(var i=0;i<7;i++){
       var dIdx=(i+1)%7;
+      var dDate=new Date(monday); dDate.setDate(monday.getDate()+i);
       var hasWo=state.workouts.some(function(w){return w.date===weekDateKey(dIdx);});
-      var isToday=dIdx===todayIdx;
-      ch+='<button class="'+(dIdx===day?'on':'')+(hasWo?' done':'')+'" onclick="calSelectedDay='+dIdx+';__calDirty=true;render();">'+names[i]+'</button>';
+      ch+='<button class="day-pill'+(dIdx===day?' on':'')+(hasWo?' done':'')+'" onclick="calSelectedDay='+dIdx+';__calDirty=true;render();"><span class="dw">'+names[i]+'</span><span class="dn">'+dDate.getDate()+'</span></button>';
     }
     circles.innerHTML=ch;
   }
-  var dl=document.getElementById('calDateLine');
-  if(dl) dl.textContent=DAYNAMES[todayIdx]+', '+now.toLocaleDateString([], {month:'short', day:'numeric'});
+  var mk2=document.getElementById('calMonthKicker');
+  if(mk2) mk2.textContent=now.toLocaleDateString([], {month:'long'});
+  var cc2=document.getElementById('calWorkoutChip');
+  if(cc2){ var tp2=effectiveWorkout(todayIdx); cc2.textContent=tp2==='Rest'?'Rest day':tp2; }
   var headEl=document.getElementById('schedHead');
-  if(headEl) headEl.textContent=(day===todayIdx ? "Today's schedule" : DAYNAMES[day]+"'s schedule");
+  if(headEl) headEl.textContent=DAYNAMES[day];
+  var kindEl=document.getElementById('calDayKind');
+  if(kindEl) kindEl.textContent=SCHOOL_BELLS[day]?'School day':'Free day';
   var evs=((state.calEvents && state.calEvents[day]) || []).slice().sort(function(a,b){return a.start-b.start;});
   var nowH=now.getHours()+now.getMinutes()/60;
   var isTodayView = day===todayIdx;
@@ -1495,9 +1731,20 @@ function renderDragCalendar(){
     if(ev.id==='workout') return '<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"><path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/></svg>';
     return '';
   }
+  function dotColor(ev){
+    if(ev.id.indexOf('meal')===0) return 'var(--accent)';
+    if(ev.id==='school') return 'var(--accent2)';
+    if(ev.id==='workout') return 'var(--amber)';
+    if(ev.id==='bed') return 'var(--violet)';
+    return 'rgba(255,255,255,.45)';
+  }
+  function nowRowHtml(){
+    var t=fmtHour(nowH).split(' ');
+    return '<div class="tlrow nowrow"><span class="nowlabel">'+t[0]+' '+t[1]+'</span><div class="nowline"></div></div>';
+  }
   evs.forEach(function(ev){
     if(isTodayView && !nowInserted && ev.start>nowH){
-      html+='<div class="tlrow nowrow"><span class="nowlabel">now</span><div class="nowline"></div></div>';
+      html+=nowRowHtml();
       nowInserted=true;
     }
     var detail = fmtHour(ev.start)+' - '+fmtHour(ev.start+ev.dur);
@@ -1508,11 +1755,14 @@ function renderDragCalendar(){
     }
     var evDate=new Date(); evDate.setDate(evDate.getDate()-evDate.getDay()+day); evDate.setHours(0,0,0,0);
     var isDone = evDate<todayDate || (evDate.getTime()===todayDate.getTime() && ev.start+ev.dur<=nowH);
-    var pill='<span class="pill'+(isDone?' done':'')+'">'+(isDone?'Done':'Upcoming')+'</span>';
-    html += '<div class="tlrow"><div class="tlcard" data-day="'+day+'" data-id="'+ev.id+'"><span class="tlt">'+fmtHour(ev.start)+'</span><b>'+ev.title+'</b><small>'+detail+'</small></div></div>';
+    var tp=fmtHour(ev.start).split(' ');
+    html += '<div class="tlrow"><div class="tltime"><span class="tl-time-main">'+tp[0]+'</span><span class="tl-time-ap">'+tp[1]+'</span></div>'+
+      '<div class="tlcard" data-day="'+day+'" data-id="'+ev.id+'"><span class="tl-dot" style="background:'+dotColor(ev)+'"></span>'+
+      '<span class="tl-copy"><span class="tl-name" style="display:block">'+esc(ev.title)+'</span><small class="tl-sub" style="display:block">'+detail+'</small></span>'+
+      '<span class="tl-tick'+(isDone?' done':'')+'">✓</span></div></div>';
   });
   if(isTodayView && !nowInserted){
-    html+='<div class="tlrow nowrow"><span class="nowlabel">now</span><div class="nowline"></div></div>';
+    html+=nowRowHtml();
   }
   var plan0=calcPlan();
   var detailHtml = '';
@@ -2193,9 +2443,9 @@ var settings=loadSettings();
 if(!settings.glassExact361){ settings.pack='splash'; settings.theme='sky'; settings.glassDefault=true; settings.glassExact361=true; saveSettings(); }
 function saveSettings(){ try{localStorage.setItem(SET_KEY, JSON.stringify(settings));}catch(e){} }
 function applyTheme(){ var b=document.body; if(!b) return; var h=document.documentElement; THEME_PACKS.forEach(function(t){ h.classList.remove('pack-'+t[0]); }); if(settings.pack && settings.pack!=='splash'){ h.classList.add('pack-'+settings.pack); } THEMES.forEach(function(t){ b.classList.remove('theme-'+t[0]); }); if(settings.theme && settings.theme!=='sky'){ b.classList.add('theme-'+settings.theme); } }
-function setTheme(name){ settings.theme=name; saveSettings(); applyTheme(); renderSettings(); }
-function setPack(name){ settings.pack=name; settings.theme='sky'; saveSettings(); applyTheme(); renderSettings(); if(settings.haptic && navigator.vibrate){ try{navigator.vibrate(15);}catch(e){} } }
-function toggleSetting(key){ settings[key]=!settings[key]; saveSettings(); var __map={eatRem:'tgEatRem',woRem:'tgWoRem',weighRem:'tgWeighRem',sound:'tgSound',haptic:'tgHaptic'}; var __el=document.getElementById(__map[key]); if(__el){ __el.classList.toggle('on', !!settings[key]); } if(settings.haptic && navigator.vibrate){ try{navigator.vibrate(10);}catch(e){} } }
+function setTheme(name){ settings.theme=name; saveSettings(); applyTheme(); renderSettings(); renderProfile(); }
+function setPack(name){ settings.pack=name; settings.theme='sky'; saveSettings(); applyTheme(); renderSettings(); renderProfile(); if(settings.haptic && navigator.vibrate){ try{navigator.vibrate(15);}catch(e){} } }
+function toggleSetting(key){ settings[key]=!settings[key]; saveSettings(); var __map={eatRem:'tgEatRem',woRem:'tgWoRem',weighRem:'tgWeighRem',sound:'tgSound',haptic:'tgHaptic'}; var __prof=document.getElementById('profTgEatRem'); if(__prof && key==='eatRem') __prof.classList.toggle('on',!!settings.eatRem); var __el=document.getElementById(__map[key]); if(__el){ __el.classList.toggle('on', !!settings[key]); } if(settings.haptic && navigator.vibrate){ try{navigator.vibrate(10);}catch(e){} } }
 function openProfile(){ setOverlayOpen('profile', true);var v=document.getElementById('profileOverlay'); if(!v) return; v.style.display='block'; v.scrollTop=0; renderProfile(); }
 function closeProfile(){ setOverlayOpen('profile', false);var v=document.getElementById('profileOverlay'); if(v) v.style.display='none'; }
 function openSettings(){ setOverlayOpen('settings', true);var v=document.getElementById('settingsOverlay'); if(!v) return; v.style.display='block'; v.scrollTop=0; renderSettings(); }
@@ -2218,17 +2468,51 @@ function computeWeeklyScore(){
   var _lw=latestWeight(); var curW=_lw?_lw.lbs:null;
   return {score:score,grade:grade,wo:wo.length,legs:legs,upper:upper,foodDays:foodCount,waterAvg:Math.round(waterSum/7*10)/10,streak:streak,curW:curW,proAvg:proN?Math.round(proSum/proN):null};
 }
+var PROFILE_THEMES=[['splash','Glass','linear-gradient(135deg,#38bdf8,#5eead4)'],['ocean','Ocean','linear-gradient(135deg,#082a33,#22d3ee)'],['volt','Volt','linear-gradient(135deg,#0a1f14,#a3e635)'],['sunset','Sunset','linear-gradient(135deg,#2b1030,#fb923c)'],['christmas','Christmas','linear-gradient(135deg,#0a2e1a,#ef4444)']];
+function renderProfileThemes(){
+  var box=document.getElementById('profileThemes');
+  if(box){
+    box.innerHTML=PROFILE_THEMES.map(function(t){
+      var on=settings.pack===t[0];
+      return '<button class="theme-swatch'+(on?' on':'')+'" style="background:'+t[2]+'" title="'+t[1]+'" aria-label="'+t[1]+' theme" onclick="setPack(\''+t[0]+'\')">'+(on?'✓':'')+'</button>';
+    }).join('');
+  }
+  var nm=document.getElementById('profileThemeName');
+  if(nm){ var cur=PROFILE_THEMES.filter(function(t){return t[0]===settings.pack;})[0]; nm.textContent=cur?cur[1]:(settings.pack||'Glass'); }
+}
+function adjustTarget(key,dir){
+  if(!state.targets) state.targets={cal:2900,protein:114};
+  var steps={cal:100,protein:5,water:1,sleep:0.5};
+  var cur=key==='water'?(state.targets.water||10):key==='sleep'?(state.targets.sleep||8):(state.targets[key]||0);
+  var next=Math.round((cur+dir*(steps[key]||1))*10)/10;
+  if(key==='cal') next=Math.max(1500,Math.min(6000,next));
+  if(key==='protein') next=Math.max(40,Math.min(300,next));
+  if(key==='water') next=Math.max(1,Math.min(30,next));
+  if(key==='sleep') next=Math.max(4,Math.min(14,next));
+  state.targets[key]=next;
+  save(); render(); renderProfile(); renderSettings();
+}
 function renderProfile(){
   var r=computeWeeklyScore();
-  var sub=document.getElementById('profileSub'); if(sub) sub.textContent=(r.curW?r.curW+' lb':'—')+' \u00b7 Goal 130 lb';
-  var num=document.getElementById('scoreNum'); if(num) num.textContent=r.score;
-  var ring=document.getElementById('scoreRing'); if(ring) ring.style.strokeDashoffset=(389.6*(1-r.score/100)).toFixed(1);
-  var gr=document.getElementById('scoreGrade'); if(gr) gr.textContent='Grade '+r.grade+' \u00b7 '+r.score+' out of 100';
-  var ss=document.getElementById('scoreSub'); if(ss) ss.textContent=r.wo+' of 4 workouts \u00b7 '+r.foodDays+' of 7 food days \u00b7 '+r.waterAvg+' glasses water avg';
+  var cur=currentWeight();
+  var toGo=Math.round(Math.max(0,GOAL_WT-cur)*10)/10;
+  var sub=document.getElementById('profileSub'); if(sub) sub.textContent=cur+' lb → '+GOAL_WT+' lb goal';
+  var chip=document.getElementById('profileToGoChip'); if(chip) chip.textContent=toGo+' lb to go';
+  var wchip=document.getElementById('profileWeightChip'); if(wchip) wchip.textContent=cur+' lb';
+  var tv={cal:(state.targets.cal||2900).toLocaleString(),protein:(state.targets.protein||114)+'g',water:String(state.targets.water||10),sleep:(state.targets.sleep||8)+'h'};
+  for(var k in tv){ var el=document.getElementById('tv-'+k); if(el) el.textContent=tv[k]; }
+  renderProfileThemes();
+  var tgM=document.getElementById('profTgMealNotify'); if(tgM) tgM.classList.toggle('on',!!settings.mealNotify);
+  var tgE=document.getElementById('profTgEatRem'); if(tgE) tgE.classList.toggle('on',!!settings.eatRem);
+  var gr=document.getElementById('scoreGrade'); if(gr) gr.textContent='Grade '+r.grade+' · '+r.score+'/100';
+  var ss=document.getElementById('scoreSub'); if(ss) ss.textContent=r.wo+' of 4 workouts · '+r.foodDays+' of 7 food days · '+r.waterAvg+' glasses water avg';
   var bg=document.getElementById('profileBadges');
-  if(bg){ bg.innerHTML='<div class="pbadge"><b>'+r.wo+'/4</b><span>workouts</span></div><div class="pbadge"><b>'+r.streak+'d</b><span>log streak</span></div><div class="pbadge"><b>'+(r.curW?r.curW+' lb':'—')+'</b><span>weight</span></div>'; }
+  if(bg){ bg.innerHTML='<div class="pbadge"><b>'+r.wo+'/4</b><span>workouts</span></div><div class="pbadge"><b>'+r.streak+'d</b><span>log streak</span></div><div class="pbadge"><b>'+cur+' lb</b><span>weight</span></div>'; }
   var wb=document.getElementById('workoutBreakdown');
-  if(wb){ wb.innerHTML='<div class="setrow"><span>Legs</span><b>'+r.legs+' time'+(r.legs===1?'':'s')+' this week</b></div><div class="setrow"><span>Upper Body</span><b>'+r.upper+' time'+(r.upper===1?'':'s')+' this week</b></div><div class="setrow"><span>Rest days</span><b>'+(7-r.wo)+' this week</b></div>'; }
+  if(wb){ wb.innerHTML=
+    '<div class="setting-row"><span class="row-copy"><span class="row-title">Legs</span><span class="row-sub" style="display:block">This week</span></span><span class="row-value">'+r.legs+' time'+(r.legs===1?'':'s')+'</span></div>'+
+    '<div class="setting-row"><span class="row-copy"><span class="row-title">Upper Body</span><span class="row-sub" style="display:block">This week</span></span><span class="row-value">'+r.upper+' time'+(r.upper===1?'':'s')+'</span></div>'+
+    '<div class="setting-row"><span class="row-copy"><span class="row-title">Rest days</span><span class="row-sub" style="display:block">This week</span></span><span class="row-value">'+Math.max(0,7-r.wo)+'</span></div>'; }
   var tips=[];
   if(r.waterAvg<5) tips.push('Drink more water. You are averaging '+r.waterAvg+' glasses a day, aim for '+(state.targets.water||10)+'.');
   if(r.proAvg!==null && r.proAvg<(state.targets.protein||114)) tips.push('Add more protein. You are averaging '+r.proAvg+'g a day, aim for '+(state.targets.protein||114)+'g.');
@@ -2236,7 +2520,7 @@ function renderProfile(){
   if(r.foodDays<5) tips.push('Log your food every day so the score is real, even small snacks count.');
   if(!tips.length) tips.push('Nice week. You hit workouts, food and water. Keep it going.');
   var tp=document.getElementById('profileTips');
-  if(tp){ tp.innerHTML=tips.slice(0,2).map(function(t){return '<p style="margin:0 0 10px;line-height:1.5">'+t+'</p>';}).join(''); }
+  if(tp){ tp.innerHTML=tips.slice(0,2).map(function(t){return '<p style="margin:0 0 8px;line-height:1.45;font-size:14.5px;color:var(--muted)">'+t+'</p>';}).join(''); }
 }
 function renderSettings(){
   var pk=document.getElementById('themePacks');
@@ -2245,6 +2529,9 @@ function renderSettings(){
   if(sw){ sw.innerHTML=THEMES.map(function(t){ return '<button class="swatch'+(settings.theme===t[0]?' on':'')+'" style="background:'+t[1]+'" title="'+t[2]+'" onclick="setTheme(\''+t[0]+'\')"></button>'; }).join(''); }
   var map={eatRem:'tgEatRem',woRem:'tgWoRem',weighRem:'tgWeighRem',sound:'tgSound',haptic:'tgHaptic',mealNotify:'tgMealNotify'};
   for(var k in map){ var el=document.getElementById(map[k]); if(el){ el.classList.toggle('on', !!settings[k]); } }
+  var tgM=document.getElementById('profTgMealNotify'); if(tgM) tgM.classList.toggle('on',!!settings.mealNotify);
+  var tgE=document.getElementById('profTgEatRem'); if(tgE) tgE.classList.toggle('on',!!settings.eatRem);
+  renderProfileThemes();
   var c=document.getElementById('setCal'); if(c) c.value=state.targets.cal;
   var w=document.getElementById('setWater'); if(w) w.value=(state.targets.water||10);
 }
@@ -2810,34 +3097,63 @@ function toggleSleep(){
     }
   }
 }
+function fmtSleepHours(hours){
+  var h=Math.floor(hours), m=Math.round((hours-h)*60);
+  if(m===60){h++;m=0;}
+  return h+'h'+(m?' '+m+'m':'');
+}
 function renderSleep(){
   var btn=document.getElementById('sleepBtn'), st=document.getElementById('sleepStatus'), list=document.getElementById('sleepList'), sub=document.getElementById('sleepSub');
   if(!btn) return;
+  var last=(state.sleep||[])[(state.sleep||[]).length-1];
+  var bedEl=document.getElementById('sleepBedTime'), wakeEl=document.getElementById('sleepWakeTime');
+  var bedRow=document.getElementById('bedtimeRowVal'), wakeRow=document.getElementById('wakeRowVal');
   if(state.sleepStart){
     var s=new Date(state.sleepStart);
-    st.textContent='Sleeping since '+s.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+    var mins=Math.max(0,Math.round((Date.now()-s.getTime())/60000));
+    st.textContent=fmtSleepHours(mins/60);
     btn.textContent='Wake up';
-    if(sub) sub.textContent='Tap Wake up when you get up.';
-  } else {
-    var last=(state.sleep||[])[(state.sleep||[]).length-1];
-    if(last){
-      var h=Math.floor(last.hours), m=Math.round((last.hours-h)*60);
-      st.textContent=h+'h'+(m?' '+m+'m':'')+' last night';
-      if(sub) sub.textContent=(last.start||'')+' – '+(last.end||'');
-    } else {
-      st.textContent='No sleep yet';
-      if(sub) sub.textContent='Tap Go to sleep at bedtime.';
-    }
+    if(sub) sub.textContent='Sleeping since '+s.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})+'. Tap Wake up when you get up.';
+    if(bedEl) bedEl.textContent=s.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+    if(wakeEl) wakeEl.textContent='—';
+  } else if(last){
+    st.textContent=fmtSleepHours(last.hours);
     btn.textContent='Go to sleep';
+    if(sub) sub.textContent='Last night · '+(last.start||'')+' – '+(last.end||'');
+    if(bedEl) bedEl.textContent=last.start||'10:00 PM';
+    if(wakeEl) wakeEl.textContent=last.end||'6:00 AM';
+  } else {
+    st.textContent='—';
+    btn.textContent='Go to sleep';
+    if(sub) sub.textContent='Tap Go to sleep at bedtime.';
+    if(bedEl) bedEl.textContent='10:00 PM';
+    if(wakeEl) wakeEl.textContent='6:00 AM';
   }
-  list.innerHTML=(state.sleep||[]).slice().reverse().slice(0,5).map(function(s){
-    return '<li><div><b>'+s.hours+' hours</b><small>'+s.date+' · '+s.start+' - '+s.end+'</small></div><button class="danger" onclick="delSleep(\''+s.id+'\')">Delete</button></li>';
+  if(bedRow) bedRow.textContent=bedEl?bedEl.textContent:'10:00 PM';
+  if(wakeRow) wakeRow.textContent=wakeEl?wakeEl.textContent:'6:00 AM';
+  var bars=document.getElementById('sleepRecentBars');
+  if(bars){
+    var entries=(state.sleep||[]).slice(-7);
+    var dayInit=['S','M','T','W','T','F','S'];
+    if(entries.length){
+      bars.innerHTML=entries.map(function(en,idx){
+        var pct=Math.max(6,Math.min(100,Math.round(en.hours/10*100)));
+        var d=new Date(en.date+'T12:00:00');
+        var sel=idx===entries.length-1;
+        return '<div class="recent-col"><div class="recent-track"><div class="recent-fill'+(sel?' sel':'')+'" style="height:'+pct+'%"></div></div><span class="recent-day">'+dayInit[d.getDay()]+'</span></div>';
+      }).join('');
+    } else {
+      bars.innerHTML=[0,0,0,0,0,0,0].map(function(){return '<div class="recent-col"><div class="recent-track"><div class="recent-fill" style="height:6%"></div></div><span class="recent-day">·</span></div>';}).join('');
+    }
+  }
+  if(list) list.innerHTML=(state.sleep||[]).slice().reverse().slice(0,5).map(function(s){
+    return '<li><div><b>'+fmtSleepHours(s.hours)+'</b><small>'+s.date+' · '+s.start+' - '+s.end+'</small></div><button class="danger" onclick="delSleep(\''+s.id+'\')">Delete</button></li>';
   }).join('') || '';
   var avgEl=document.getElementById('sleepAvg');
   if(avgEl){
     var recent=(state.sleep||[]).slice(-7);
-    if(recent.length){ var avg=recent.reduce(function(a,s){return a+s.hours;},0)/recent.length; avgEl.textContent='avg '+avg.toFixed(1)+'h this week'; }
-    else avgEl.textContent='';
+    if(recent.length){ var avg=recent.reduce(function(a,s){return a+s.hours;},0)/recent.length; avgEl.textContent='avg '+avg.toFixed(1)+'h'; }
+    else avgEl.textContent='8h goal';
   }
 }
 
@@ -2946,10 +3262,10 @@ function renderRoadDown(){
     var signs=[130,125,120,114].map(function(m){
       var bottom=(m-START_WT)/(GOAL_WT-START_WT)*100;
       var label=m===130?'goal':(cur>=m?'passed':'mile sign');
-      return '<div class="roadsign" style="bottom:calc(26px + (100% - 52px) * '+(bottom/100)+' - 26px)">'+m+' lb<small>'+label+'</small></div>';
+      return '<div class="roadsign" style="bottom:calc(8px + (100% - 16px) * '+(bottom/100)+' - 24px)">'+m+' lb<small>'+label+'</small></div>';
     }).join('');
     track.innerHTML='<div class="roadline"></div><div class="roadfill" style="height:calc((100% - 16px) * '+(pct/100)+')"></div>'+signs+
-      '<div class="roadyou" style="bottom:calc(26px + (100% - 52px) * '+(pct/100)+' - 20px)">You • '+cur+' lb</div>';
+      '<div class="roadyou" style="bottom:calc(8px + (100% - 16px) * '+(pct/100)+' - 18px)">You • '+cur+' lb</div>';
   }
   var sub=document.getElementById('roadSub'); if(sub) sub.textContent=START_WT+' lb start to '+GOAL_WT+' lb goal';
   var nowEl=document.getElementById('roadNow'); if(nowEl) nowEl.textContent=cur+' lb';
@@ -2999,6 +3315,159 @@ function closeRoadDown(){
   }
 })();
 setInterval(function(){ updateNextMealCountdown(); checkMealReminders(); }, 30000);
+
+
+/* ===== 3.6.2 progress + food extras ===== */
+var __weightRangeDays=30;
+function setWeightRange(days){
+  __weightRangeDays=days;
+  var map={30:'seg1M',90:'seg3M',0:'segAll'};
+  for(var k in map){ var el=document.getElementById(map[k]); if(el) el.classList.toggle('on',Number(k)===days); }
+  render();
+}
+function renderProgressExtras(cal, plan){
+  var cur=currentWeight();
+  var toGo=Math.round(Math.max(0,GOAL_WT-cur)*10)/10;
+  var chip=document.getElementById('progToGoChip'); if(chip) chip.textContent=toGo+' lb to go';
+  var pts=(state.weights||[]).slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+  if(__weightRangeDays>0){
+    var cutoff=Date.now()-__weightRangeDays*86400000;
+    var filtered=pts.filter(function(w){ return new Date(w.date+'T12:00:00').getTime()>=cutoff; });
+    if(filtered.length>=2) pts=filtered;
+  }
+  var deltaEl=document.getElementById('weightDelta');
+  if(deltaEl){
+    var base=pts.length?pts[0].lbs:START_WT;
+    var d=Math.round((cur-base)*10)/10;
+    deltaEl.textContent=(d>0?'+':'')+d+' lb · '+(toGo>0?toGo+' lb to go':'goal hit');
+  }
+  var chart=document.getElementById('progWeightChart');
+  if(chart){
+    var vals=pts.map(function(w){return w.lbs;});
+    if(vals.length<2) vals=[START_WT,cur];
+    var min=Math.min.apply(null,vals.concat([START_WT]))-1;
+    var max=Math.max.apply(null,vals.concat([cur]))+1;
+    if(max-min<4){ max+=2; min-=2; }
+    var W=320,H=128,pad=8;
+    var coords=vals.map(function(v,i){
+      var x=pad+(W-pad*2)*(vals.length===1?0.5:i/(vals.length-1));
+      var y=H-14-(H-34)*((v-min)/(max-min));
+      return [Math.round(x*10)/10,Math.round(y*10)/10];
+    });
+    var line=coords.map(function(c,i){return (i?'L':'M')+c[0]+' '+c[1];}).join(' ');
+    var area=line+' L'+coords[coords.length-1][0]+' '+H+' L'+coords[0][0]+' '+H+' Z';
+    var dots=coords.map(function(c,i){
+      var last=i===coords.length-1;
+      return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(last?5:3.5)+'" fill="'+(last?'#ffffff':'#5eead4')+'" stroke="#5eead4" stroke-width="2.5"/>';
+    }).join('');
+    chart.innerHTML='<defs><linearGradient id="wFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eead4" stop-opacity=".38"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></linearGradient></defs>'+
+      '<path d="'+area+'" fill="url(#wFill)"/><path d="'+line+'" fill="none" stroke="#5eead4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'+dots;
+  }
+  var r=computeWeeklyScore();
+  var num=document.getElementById('progScoreNum'); if(num) num.textContent=r.score;
+  var ring=document.getElementById('progScoreRing'); if(ring) ring.style.strokeDashoffset=(226.2*(1-r.score/100)).toFixed(1);
+  var det=document.getElementById('progScoreDetail');
+  if(det) det.textContent='Grade '+r.grade+' · '+r.wo+' of 4 workouts · '+r.foodDays+' of 7 food days';
+  var bars=document.getElementById('progWeekBars');
+  if(bars){
+    var keys=last7Keys(), dayInit=['S','M','T','W','T','F','S'];
+    bars.innerHTML=keys.map(function(k,idx){
+      var c=(state.meals||[]).filter(function(m){return m.date===k;}).reduce(function(a,m){return a+(m.kcal||0);},0);
+      var pct=Math.max(6,Math.min(100,Math.round(c/plan.cal*100)));
+      var d=new Date(k+'T12:00:00');
+      var sel=idx===keys.length-1;
+      return '<div class="week-bar-col"><div class="week-bar-track"><div class="week-bar-fill'+(sel?' sel':'')+'" style="height:'+pct+'%"></div></div><span class="week-bar-day">'+dayInit[d.getDay()]+'</span></div>';
+    }).join('');
+  }
+  var tw=document.getElementById('tileWorkouts'); if(tw) tw.textContent=r.wo+'/4';
+  var tp=document.getElementById('tileProtein'); if(tp) tp.textContent=r.proAvg!==null?r.proAvg+'g':'—';
+  var ts=document.getElementById('tileSleep');
+  if(ts){
+    var recent=(state.sleep||[]).slice(-7);
+    ts.textContent=recent.length?fmtSleepHours(recent.reduce(function(a,x){return a+x.hours;},0)/recent.length):'—';
+  }
+}
+var __mealPickIdx=null, __pickedFood=null, __foodQuery='';
+function cycleMealPick(){
+  var meals=buildMeals(new Date().getDay(), state.customTimes||{});
+  if(__mealPickIdx===null){
+    var info=mealCountdownInfo(new Date());
+    __mealPickIdx=info.meal?meals.indexOf(info.meal):0;
+    if(__mealPickIdx<0) __mealPickIdx=0;
+  }
+  __mealPickIdx=(__mealPickIdx+1)%meals.length;
+  render();
+}
+function recentFoodsList(){
+  var seen={}, out=[];
+  var all=(state.meals||[]).slice().reverse();
+  for(var i=0;i<all.length && out.length<24;i++){
+    var m=all[i], key=String(m.name||'').toLowerCase();
+    if(!key || seen[key]) continue;
+    seen[key]=1; out.push(m);
+  }
+  if(__foodQuery){
+    var q=__foodQuery.toLowerCase();
+    out=out.filter(function(m){return String(m.name).toLowerCase().indexOf(q)>=0;});
+  }
+  return out.slice(0,5);
+}
+function renderRecentFoods(){
+  var box=document.getElementById('recentFoods'); if(!box) return;
+  var list=recentFoodsList();
+  if(!list.length){
+    box.innerHTML='<div class="food-row" style="cursor:default"><div class="row-copy"><div class="row-sub">'+(__foodQuery?'No recent foods match.':'Foods you log will show up here.')+'</div></div></div>';
+    return;
+  }
+  box.innerHTML=list.map(function(m){
+    var picked=__pickedFood && __pickedFood.toLowerCase()===String(m.name).toLowerCase();
+    return '<div class="food-row" onclick="pickRecentFood(this)" data-name="'+esc(m.name)+'" data-kcal="'+(m.kcal||0)+'" data-pro="'+(m.protein||0)+'" role="button">'+
+      '<div class="row-copy"><div class="row-title" style="font-size:16px">'+esc(m.name)+'</div><div class="row-sub">'+(m.kcal||0)+' cal'+(m.protein?' · '+m.protein+'g protein':'')+'</div></div>'+
+      '<span class="plus-circle'+(picked?' picked':'')+'">'+(picked?'✓':'+')+'</span></div>';
+  }).join('');
+}
+function pickRecentFood(el){
+  var name=el.getAttribute('data-name'), kcal=el.getAttribute('data-kcal'), pro=el.getAttribute('data-pro');
+  __pickedFood=name;
+  var n=document.getElementById('mealName'), k=document.getElementById('mealKcal'), p=document.getElementById('mealPro');
+  if(n) n.value=name; if(k) k.value=kcal; if(p) p.value=pro||'';
+  renderRecentFoods(); updateAddBar();
+}
+function filterRecentFoods(q){ __foodQuery=String(q||'').trim(); renderRecentFoods(); }
+function updateAddBar(){
+  var k=document.getElementById('mealKcal'), n=document.getElementById('mealName');
+  var total=document.getElementById('addBarTotal'), sub=document.getElementById('addBarSub');
+  if(!total) return;
+  var kcal=k?parseFloat(k.value):NaN;
+  if(!isNaN(kcal) && kcal>0){
+    total.textContent=Math.round(kcal)+' cal';
+    if(sub) sub.textContent=(n&&n.value.trim())?n.value.trim():'Ready to add';
+  } else {
+    total.textContent='0 cal';
+    if(sub) sub.textContent='Pick a food or type it in';
+  }
+}
+function renderFoodExtras(cal, plan){
+  var left=Math.max(0,plan.cal-cal);
+  var kick=document.getElementById('foodKicker');
+  if(kick) kick.textContent=left.toLocaleString()+' cal left';
+  var meals=buildMeals(new Date().getDay(), state.customTimes||{});
+  var idx=__mealPickIdx;
+  if(idx===null || idx>=meals.length){
+    var info=mealCountdownInfo(new Date());
+    idx=info.meal?meals.indexOf(info.meal):meals.length-1;
+    if(idx<0) idx=0;
+  }
+  var meal=meals[idx];
+  var mn=document.getElementById('mealPickName'), ms=document.getElementById('mealPickSub');
+  if(meal && mn) mn.textContent=meal.name;
+  if(meal && ms) ms.textContent=meal.time+' · about '+Math.round(plan.cal*meal.share)+' cal';
+  renderRecentFoods();
+  updateAddBar();
+}
+document.addEventListener('input',function(e){
+  if(e.target && (e.target.id==='mealKcal' || e.target.id==='mealName' || e.target.id==='mealPro')) updateAddBar();
+});
 
 showWelcome();
 render();
