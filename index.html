@@ -1148,6 +1148,7 @@ body.theme-animating *,body.theme-animating *::before,body.theme-animating *::af
   .pager,#roadSheet,#foodCard,#calEditSheet{will-change:auto!important}
 }
 </style>
+<style>
 /* Press state driven by pointerdown (no :active tap delay on iOS) */
 .is-pressed{transform:scale(.97)!important;opacity:.94;transition-duration:.09s!important}
 .seg button.is-pressed,.toggle.is-pressed{transform:scale(.96)!important}
@@ -1168,7 +1169,7 @@ body.motion-busy .opening-badge{
 #sleepVeil{transition:opacity .7s ease!important;clip-path:none!important}
 #sleepVeil.cover{opacity:1}
 #sleepVeil.gone{opacity:0}
-
+</style>
 <style>
 /* ===== 3.6.5 compression: example density, Tracker fits one screen ===== */
 #page-tracker{position:relative;padding-top:calc(4px + env(safe-area-inset-top))!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
@@ -1263,6 +1264,105 @@ input[type="number"]{-webkit-appearance:none!important;appearance:none!important
 }
 </style>
 
+
+<style>
+/* ===== 3.6.6 iPhone performance pass =====
+   Jacob: 3.6.5 even laggier. Root causes: backdrop-filter blur on 42
+   elements (iOS repaints blur on every scroll/drag frame), double fixed
+   gradient + background-attachment:fixed, pager under-scale repaint,
+   motion-busy class toggling forcing recalc, filter blur dissolve.
+   Fix: NO backdrop-filter anywhere; glass look kept with slightly more
+   opaque gradient fill + border + inset highlight. Cheaper shadows,
+   single background layer, transform/opacity-only motion. */
+:root{
+  --card:rgba(255,255,255,.17);
+  --glass-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 14px rgba(3,10,34,.16);
+}
+*,*::before,*::after{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+/* single background layer, no fixed-attachment repaint */
+html{background:var(--glass-bg)!important}
+body{background:transparent!important;background-attachment:scroll!important}
+body::before{display:none!important}
+#weightView,#profileOverlay,#settingsOverlay,#updatesOverlay,#splash,#welcomeOverlay{
+  background-attachment:scroll!important;
+}
+/* glass fill without blur: sheen gradient simulates frost */
+.card,.tlcard,.inner,.pbadge,#tourCard,.gcard,.stat-tile,.hero-card,
+.meals-card,.workout-glass-card,details.card,.rows-card,.food-rows,
+.meal-pick,.day-pill,.head-chip,.weight-chip,.icon-btn,.headicons button,
+button.secondary,.calweekcircles button,.packpick,.scontent,.swake,
+.cal-add-btn,.road-sign,.roadsign,.opening-badge{
+  background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.11))!important;
+}
+/* sheets/backdrops: opaque enough without blur */
+#foodCard,#calEditSheet{
+  background:linear-gradient(165deg,rgba(30,52,102,.97),rgba(13,26,58,.98))!important;
+  box-shadow:0 -8px 28px rgba(2,6,23,.45)!important;
+}
+#foodBackdrop,#calEditBackdrop,#roadBackdrop,#tourOverlay{
+  background:rgba(4,10,28,.55)!important;
+}
+.add-bar{background:rgba(16,36,82,.96)!important}
+.apphead{background:rgba(14,30,66,.72)!important}
+#roadSheet{box-shadow:0 12px 34px rgba(0,0,0,.30)!important}
+/* opening dissolve: opacity/scale only, no filter blur */
+#welcomeOverlay{
+  transition:opacity .95s ease,transform .95s var(--spring)!important;
+  will-change:auto!important;filter:none!important;
+}
+#welcomeOverlay.opening-leaving{opacity:0!important;transform:scale(1.04)!important;filter:none!important}
+#welcomeOverlay .opening-inner,#welcomeOverlay .opening-tap{
+  transition:opacity .95s ease,transform .95s var(--spring)!important;
+  will-change:auto!important;filter:none!important;
+}
+#welcomeOverlay.opening-leaving .opening-inner{filter:none!important;opacity:0;transform:scale(1.02)}
+#welcomeOverlay.opening-leaving .opening-tap{filter:none!important;opacity:0}
+/* permanent will-change layers off; only during active motion */
+.toggle::after,.seg-indicator,.protein-bar i,.bar i,#weightBar,#wvGoalBar,
+#foodBar,#foodBackdrop,#calEditBackdrop,#roadBackdrop,.tlcard{
+  will-change:auto!important;
+}
+.pager.motion-active,#roadSheet.motion-active,#foodCard.motion-active,
+#calEditSheet.motion-active,#profileOverlay.motion-active,
+#settingsOverlay.motion-active,#weightView.motion-active{
+  will-change:transform!important;
+}
+/* constant animations off (cloud drift used filter:blur infinite) */
+.wcloud,.scloud,#wstars{display:none!important}
+#sstars .star{animation:none!important}
+#roadHint .chev2{animation:none!important}
+/* transitions: transform/opacity only on interactive elements */
+button,.pressable,.meal-row,.food-row,.meal-pick,.day-pill,
+.theme-swatch,.swatch,.packpick,.seg button,#roadHint,.target-stepper button{
+  transition:transform .32s var(--spring),opacity .2s ease!important;
+}
+body.theme-animating *,body.theme-animating *::before,body.theme-animating *::after{
+  transition:none!important;
+}
+.week-bar-fill,.recent-fill{transition:none!important}
+.goal-track b{transition:none!important}
+.seg-indicator{transition:transform .45s var(--spring)!important}
+
+/* ===== Tracker fills tall screens: no dead gap below workout ===== */
+#page-tracker{
+  display:flex!important;flex-direction:column!important;
+  min-height:100%!important;box-sizing:border-box!important;
+}
+#page-tracker .hero-card{flex:0 0 auto}
+#page-tracker .stat-grid{flex:0 0 auto}
+#page-tracker .meals-card{
+  flex:1 1 auto!important;display:flex!important;flex-direction:column!important;
+  justify-content:space-evenly!important;
+}
+#page-tracker .meal-row{flex:1 1 auto!important;align-items:center!important;min-height:47px!important}
+#page-tracker .workout-glass-card{flex:0 0 auto;margin-top:10px!important}
+#trackerFoot{flex:0 0 auto;margin:8px 0 2px!important}
+/* other pages: content at least fills, footer anchored low */
+#page-calendar,#page-progress{display:flex!important;flex-direction:column!important;min-height:100%!important;box-sizing:border-box!important}
+#appVersionFooter{margin-top:auto!important;padding-top:14px}
+</style>
 </head>
 <body data-section="tracker">
 <div id="splash">
@@ -1283,11 +1383,11 @@ input[type="number"]{-webkit-appearance:none!important;appearance:none!important
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.6.5</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.6.6</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 4, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:4px"><b style="font-size:16px">Glass design</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">A smoother iOS-style look, a next-meal countdown, pull down on Tracker for The Road Down, offline sync retry, backup and restore in Settings, and optional meal reminders.</p></div>
+    <div style="margin-bottom:4px"><b style="font-size:16px">Glass design</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Same Glass look, much faster and smoother on iPhone. Tracker now fills the whole screen with no empty gap at the bottom.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
 </div>
@@ -1789,7 +1889,7 @@ input[type="number"]{-webkit-appearance:none!important;appearance:none!important
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.6.5';
+var APP_VERSION='3.6.6';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 var LS_KEY = 'lockin_homescreen_v1';
@@ -3458,7 +3558,7 @@ function dismissWelcome(instant){
     if(document.body) document.body.classList.remove('welcome-entering');
     __welcomeLeaving=false;
     afterWelcomeDismiss();
-  }, window.__reducedMotion?30:1160);
+  }, window.__reducedMotion?30:980);
 }
 function afterWelcomeDismiss(){
   var seen=null; try{seen=localStorage.getItem('lockin_seen_version');}catch(e){}
@@ -3993,6 +4093,7 @@ function rubber(x, dim){
 /* --- busy flag: drops backdrop blur while big surfaces move --- */
 var busyCount = 0, busyTimer = null;
 function motionBusy(on){
+  return; /* 3.6.6: no backdrop blur anywhere, class toggle only caused recalc/repaint */
   if(on){
     busyCount++;
     document.body.classList.add('motion-busy');
@@ -4100,8 +4201,8 @@ function renderPagerTransform(){
     'translate3d(' + (pager.x + pager.underX).toFixed(2) + 'px,0,0) scale(' + pager.underScale.toFixed(4) + ')';
 }
 function setUnder(scale, x){
-  pager.underScale = scale; pager.underX = x || 0;
-  renderPagerTransform();
+  /* 3.6.6: no pager under-scale/parallax — repainting the full pager
+     layer every frame was a major iOS jank source. Backdrop fade stays. */
 }
 function pagerShowPages(){
   pages.forEach(function(p){ p.classList.remove('page-hidden'); });
@@ -4149,7 +4250,7 @@ function pagerGoTo(i, animate, velocityPxMs){
       pager.spring = null;
       pagerEl.classList.remove('motion-active');
       pagerHideFarPages();
-      if(typeof render === 'function') render();
+      if(typeof render === 'function') setTimeout(render, 90);
     }
   });
 }
@@ -4209,7 +4310,6 @@ function initPagerMotion(){
     if(drag.axis !== 'x') return;
     e.preventDefault();
     drag.moved = true;
-    pager.width = pagerWidth();
     var raw = drag.startX + dx;
     var min = -(ORDER.length - 1) * pager.width, max = 0;
     if(raw > max) raw = max + rubber(raw - max, pager.width);
@@ -4261,12 +4361,14 @@ window.__motionPager = {
 var road = {
   open: false, y: 0, h: 0, spring: null, dragging: false
 };
+var _roadEls = null;
 function roadEls(){
-  return {
+  if(!_roadEls) _roadEls = {
     ov: document.getElementById('roadOverlay'),
     sheet: document.getElementById('roadSheet'),
     bd: document.getElementById('roadBackdrop')
   };
+  return _roadEls;
 }
 function roadHeight(){
   var s = roadEls().sheet;
@@ -4837,8 +4939,9 @@ function initPress(){
 
 /* ================= Calorie ring + count (example feel) ================= */
 var ring = {pct:0, cal:0, anim:null, lastCal:null, lastPlan:null};
+var _ringArc = null, _ringEl = null;
 function ringDraw(pct){
-  var arc = document.getElementById('calArcFill');
+  var arc = _ringArc || (_ringArc = document.getElementById('calArcFill'));
   if(arc){
     arc.style.transition = 'none';
     arc.style.strokeDashoffset = (383.3 * (1 - clamp(pct, 0, 1))).toFixed(1);
@@ -4864,7 +4967,7 @@ function ringAnimateTo(pct, cal, dur){
     ring.pct = fromPct + (pct - fromPct) * e;
     ring.cal = Math.round(fromCal + (cal - fromCal) * e);
     ringDraw(ring.pct);
-    var el = document.getElementById('calArcEaten');
+    var el = _ringEl || (_ringEl = document.getElementById('calArcEaten'));
     if(el) el.textContent = ring.cal.toLocaleString();
     if(p < 1){ ring.anim = requestAnimationFrame(step); }
     else {
@@ -4895,17 +4998,8 @@ function initOpening(){
   /* Pre-render + warm the tracker under the opening so the dissolve
      never waits on layout/paint. Tracker starts at example state:
      scale .975, opacity .55 (composed into pager transform). */
-  if(pagerEl){
-    pagerEl.style.opacity = '0.55';
-    pager.underScale = 0.975;
-    renderPagerTransform();
-  }
-  var warm = function(){
-    if(typeof render === 'function') render();
-    if(window.__motionSeg) segUpdate();
-  };
-  if(window.requestIdleCallback) requestIdleCallback(warm, {timeout:400});
-  else setTimeout(warm, 60);
+  /* 3.6.6: tracker stays static under the opening; only the overlay
+     fades. Animating pager opacity/scale repainted all 3 pages/frame. */
 
   /* Tap starts the dissolve on pointerdown — zero click delay. */
   ov.addEventListener('pointerdown', function(e){
@@ -4915,31 +5009,8 @@ function initOpening(){
     e.preventDefault(); e.stopPropagation();
     motionBusy(true); /* drop card backdrop-blur during dissolve */
     if(typeof dismissWelcome === 'function') dismissWelcome();
-    /* Tracker .975/.55 -> 1/1 over 1.15s, same curve as opening */
-    if(pagerEl && !REDUCED){
-      var start = null, dur = 1150;
-      var step = function(ts){
-        if(!start) start = ts;
-        var p = Math.min(1, (ts - start) / dur);
-        /* cubic-bezier(.32,.72,0,1) approximation via easeOutQuint blend */
-        var e2 = 1 - Math.pow(1 - p, 4);
-        pager.underScale = 0.975 + 0.025 * e2;
-        pagerEl.style.opacity = String(0.55 + 0.45 * e2);
-        renderPagerTransform();
-        if(p < 1) requestAnimationFrame(step);
-        else {
-          pager.underScale = 1; pagerEl.style.opacity = '';
-          renderPagerTransform();
-          motionBusy(false);
-        }
-      };
-      requestAnimationFrame(step);
-    } else if(pagerEl){
-      pager.underScale = 1; pagerEl.style.opacity = '';
-      renderPagerTransform(); motionBusy(false);
-    }
     /* Ring + count sweep in as the tracker lands, like the example */
-    setTimeout(function(){ window.__motionRing.replay(); }, REDUCED ? 0 : 180);
+    setTimeout(function(){ window.__motionRing.replay(); }, REDUCED ? 0 : 1000);
   }, {capture:true, passive:false});
 }
 window.__motionOpening = {
