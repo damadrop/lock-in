@@ -863,6 +863,78 @@ body::before{
 .road-close-handle .grab{width:44px;height:5px;border-radius:999px;background:var(--faint);margin:0 auto 7px}
 .road-close-handle .swipe-label{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:-.02em}
 </style>
+
+<style>
+/* ===== 3.6.4 condensed Progress + tighter screens ===== */
+#page-progress .screen-head{margin:0 0 10px}
+#page-progress .card{margin:0 0 10px}
+#page-progress .weight-card{padding:14px 16px 11px!important}
+#page-progress .weight-big{font-size:40px}
+#page-progress .weight-delta{margin-top:3px}
+#page-progress .weight-chart{height:96px;margin-top:6px}
+#page-progress .weight-chart svg{height:96px}
+#page-progress .goal-row{margin-top:5px}
+#page-progress .score-card{padding:13px 16px!important}
+#page-progress .score-ring-wrap{flex:0 0 72px;width:72px;height:72px}
+#page-progress .score-ring-wrap svg{width:72px;height:72px}
+#page-progress .score-center{font-size:23px}
+#page-progress .score-detail{margin-top:2px;line-height:1.35}
+#page-progress .week-bars{margin-top:10px}
+#page-progress .week-bar-col{gap:5px}
+#page-progress .week-bar-track{height:64px}
+#page-progress .mini-tiles{gap:8px;margin:0 0 10px}
+#page-progress .mini-tile{padding:10px 12px!important}
+#page-progress .mini-tile .stat-icon{width:19px;height:19px;margin-bottom:4px}
+#page-progress .mini-tile .stat-icon svg{width:19px;height:19px}
+#page-progress .section-row{margin:10px 2px 6px}
+.sleep-summary{display:flex;align-items:center;gap:11px;border-radius:28px!important;padding:13px 16px!important}
+.moon-badge-sm{flex:0 0 48px;width:48px;height:48px;border-radius:50%;background:rgba(196,181,253,.20);border:1px solid rgba(196,181,253,.38);color:var(--violet);display:flex;align-items:center;justify-content:center}
+.moon-badge-sm svg{width:24px;height:24px}
+.sleep-summary-copy{flex:1;min-width:0;display:flex;flex-direction:column}
+.sleep-summary-copy .kicker{font-size:11.5px}
+.sleep-summary-big{font-size:28px;font-weight:820;letter-spacing:-.04em;line-height:1.1}
+.sleep-summary-copy .row-sub:empty{display:none}
+.sleep-summary-times{font-size:11.5px;white-space:nowrap;letter-spacing:-.02em;font-weight:550;color:var(--muted);margin-top:2px}
+.sleep-summary-times b{color:var(--ink);font-weight:720}
+.sleep-btn-sm{flex:0 0 auto;height:46px;padding:0 14px;border-radius:999px;background:#fff!important;color:#0a2150!important;font-size:15px;font-weight:820}
+details.prog-fold{padding:0!important;border-radius:24px!important;overflow:hidden}
+details.prog-fold>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 16px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+details.prog-fold>summary::-webkit-details-marker{display:none}
+.fold-title{font-size:16px;font-weight:760;letter-spacing:-.03em;white-space:nowrap}
+.fold-sub{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.fold-chev{flex:0 0 auto;font-size:20px;font-weight:700;color:var(--muted);transition:transform .25s ease;line-height:1}
+details.prog-fold[open ] .fold-chev{transform:rotate(90deg)}
+.fold-body{padding:2px 16px 14px}
+.fold-body .recent-bars{margin-top:4px}
+.fold-body .recent-track{height:64px}
+.fold-body .recent-col{gap:5px}
+.fold-rows{margin-top:8px;border-top:1px solid rgba(255,255,255,.14)}
+.fold-rows .setting-row{padding:7px 2px;min-height:46px}
+#page-progress .week-line{margin:0 0 4px}
+#page-progress{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+/* Calendar / Add food / Profile: slightly denser, same Glass design */
+#page-calendar .screen-head{margin:0 0 10px}
+#page-calendar .section-row{margin:10px 2px 6px}
+#page-calendar .tlrow{margin:0 0 5px}
+#page-calendar .tlcard{min-height:48px;padding:7px 13px}
+#page-calendar .day-pill{padding:7px 0 6px}
+#foodCard .section-row{margin:12px 2px 6px}
+#foodCard .meal-pick{padding:9px 14px;margin:0 0 8px}
+#foodCard .search-pill{height:46px!important;margin:0 0 8px!important}
+#foodCard .scan-btn{height:52px}
+#foodCard .food-row{min-height:48px;padding:6px 12px}
+#profileOverlay .section-row{margin:12px 2px 6px}
+#profileOverlay .person-card{padding:12px 14px!important}
+#profileOverlay .setting-row{min-height:46px;padding:6px 12px}
+#profileOverlay .theme-swatch{width:44px;height:44px}
+@media(max-width:480px){
+  #page-progress .weight-card{padding:14px 16px 11px!important}
+  #page-progress .score-card{padding:13px 16px!important}
+  #page-progress .mini-tile{padding:10px 12px!important}
+  #page-progress .sleep-summary{padding:13px 16px!important}
+  #profileOverlay .person-card{padding:12px 14px!important}
+}
+</style>
 </head>
 <body data-section="tracker">
 <div id="splash">
@@ -1041,15 +1113,6 @@ body::before{
     <button onclick="addMeal()">Add</button>
   </div>
 </div>
-<details class="card" id="pastDays">
-  <summary>Past days</summary>
-  <ul id="historyList"></ul>
-</details>
-<div class="alert" id="eatAlert">
-  <b>Time to eat 🍽️</b>
-  <p style="margin:8px 0" id="eatAlertText"></p>
-  <button onclick="openFood()">Add food</button>
-</div>
 <p id="appVersionFooter" style="text-align:center;font-size:12px;color:#5b6b8c;margin:18px 0 8px">v3.4.1</p>
 </div>
 <div class="page" id="page-calendar">
@@ -1098,7 +1161,7 @@ body::before{
       <button id="segAll" onclick="setWeightRange(0)">All</button>
     </div>
   </div>
-  <div class="weight-chart"><svg id="progWeightChart" viewBox="0 0 320 128" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+  <div class="weight-chart"><svg id="progWeightChart" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true"></svg></div>
   <div class="goal-row"><span>114</span><div class="goal-track"><i id="weightBar" style="width:0%"></i><b id="goalMarker" style="left:0%"></b></div><span id="weightSub">—</span><span>130 goal</span></div>
 </div>
 <div class="card score-card" id="weekSummaryCard">
@@ -1119,45 +1182,49 @@ body::before{
   <div class="card mini-tile"><div class="stat-icon water"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1.5-4C15 8 14 9 13.5 10 13 8 12.5 5.5 12 3z"/><path d="M6.5 13.5A6 6 0 1 0 18 15"/></svg></div><div class="stat-value" id="tileProtein">—</div><div class="stat-label">Protein avg</div></div>
   <div class="card mini-tile"><div class="stat-icon sleep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></div><div class="stat-value" id="tileSleep">—</div><div class="stat-label">Sleep avg</div></div>
 </div>
-<div class="section-row"><h4>Sleep</h4><span id="sleepAvg">—</span></div>
-<div class="card sleep-card" id="sleepCard">
-  <div class="moon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></div>
-  <div class="kicker">Last night</div>
-  <div class="sleep-big" id="sleepStatus">—</div>
-  <div class="sleep-times">
-    <div><b id="sleepBedTime">10:00 PM</b><span>Bedtime</span></div>
-    <div><b id="sleepWakeTime">6:00 AM</b><span>Wake up</span></div>
+<div class="card sleep-summary" id="sleepCard">
+  <span class="moon-badge-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></span>
+  <span class="sleep-summary-copy">
+    <span class="kicker">Sleep · Last night</span>
+    <span class="sleep-summary-big" id="sleepStatus">—</span>
+    <span class="row-sub" id="sleepSub">Tap Go to sleep at bedtime.</span>
+    <span class="sleep-summary-times"><b id="sleepBedTime">10:00 PM</b> bed · <b id="sleepWakeTime">6:00 AM</b> wake · <span id="sleepAvg">—</span></span>
+  </span>
+  <button class="sleep-btn-sm" id="sleepBtn" onclick="toggleSleep()">Go to sleep</button>
+</div>
+<details class="card prog-fold" id="sleepFold">
+  <summary><span class="fold-title">Recent nights</span><span class="fold-sub">8h goal · bed &amp; wake times</span><span class="fold-chev">›</span></summary>
+  <div class="fold-body">
+    <div class="recent-bars" id="sleepRecentBars"></div>
+    <ul id="sleepList"></ul>
+    <div class="fold-rows">
+      <div class="setting-row"><span class="row-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></span><span class="row-copy"><span class="row-title">Bedtime</span><span class="row-sub" style="display:block">Wind down, phone away</span></span><span class="row-value" id="bedtimeRowVal">10:00 PM</span></div>
+      <div class="setting-row"><span class="row-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="row-copy"><span class="row-title">Wake up</span><span class="row-sub" style="display:block">Start the day locked in</span></span><span class="row-value" id="wakeRowVal">6:00 AM</span></div>
+    </div>
   </div>
-  <div class="row-sub" id="sleepSub" style="margin-top:10px">Tap Go to sleep at bedtime.</div>
-  <button class="sleep-btn" id="sleepBtn" onclick="toggleSleep()">Go to sleep</button>
-</div>
-<div class="card recent-card">
-  <div class="section-row" style="margin:0"><h4>Recent nights</h4><span>8h goal</span></div>
-  <div class="recent-bars" id="sleepRecentBars"></div>
-  <ul id="sleepList"></ul>
-</div>
-<div class="card rows-card">
-  <div class="setting-row"><span class="row-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></span><span class="row-copy"><span class="row-title">Bedtime</span><span class="row-sub" style="display:block">Wind down, phone away</span></span><span class="row-value" id="bedtimeRowVal">10:00 PM</span></div>
-  <div class="setting-row"><span class="row-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="row-copy"><span class="row-title">Wake up</span><span class="row-sub" style="display:block">Start the day locked in</span></span><span class="row-value" id="wakeRowVal">6:00 AM</span></div>
-</div>
-<div class="section-row"><h4>Workout log</h4><span id="workoutWeekCount">—</span></div>
-<div class="card log-card" id="workoutLogCard">
-  <div id="workoutWeekLines" style="font-size:14px;line-height:1.65;color:var(--muted);margin-bottom:12px"></div>
-  <div class="row">
-    <select id="workoutPart" style="margin:0"><option>Legs</option><option>Upper Body</option><option>Core</option><option>Cardio</option></select>
-    <input id="workoutName" placeholder="Exercise (optional)" autocomplete="off" style="margin:0">
+</details>
+<details class="card prog-fold" id="workoutFold">
+  <summary><span class="fold-title">Workout log</span><span class="fold-sub" id="workoutWeekCount">—</span><span class="fold-chev">›</span></summary>
+  <div class="fold-body" id="workoutLogCard">
+    <div id="workoutWeekLines" style="font-size:13.5px;line-height:1.55;color:var(--muted);margin-bottom:10px"></div>
+    <div class="row">
+      <select id="workoutPart" style="margin:0"><option>Legs</option><option>Upper Body</option><option>Core</option><option>Cardio</option></select>
+      <input id="workoutName" placeholder="Exercise (optional)" autocomplete="off" style="margin:0">
+    </div>
+    <button class="big" style="width:100%;margin-top:8px" onclick="addWorkout()">Add workout</button>
+    <ul id="workoutList"></ul>
   </div>
-  <button class="big" style="width:100%;margin-top:8px" onclick="addWorkout()">Add workout</button>
-  <ul id="workoutList"></ul>
-</div>
-<div class="section-row"><h4>Weigh in</h4><span>Tap weight card for trend</span></div>
-<div class="card log-card">
-  <div class="row">
-    <input id="weightVal" type="number" inputmode="decimal" placeholder="Weight lb" style="margin:0">
-    <button class="big" style="flex:0 0 110px" onclick="saveOther()">Save</button>
+</details>
+<details class="card prog-fold" id="weighFold">
+  <summary><span class="fold-title">Weigh in</span><span class="fold-sub">Tap weight card for trend</span><span class="fold-chev">›</span></summary>
+  <div class="fold-body">
+    <div class="row">
+      <input id="weightVal" type="number" inputmode="decimal" placeholder="Weight lb" style="margin:0">
+      <button class="big" style="flex:0 0 110px" onclick="saveOther()">Save</button>
+    </div>
+    <ul id="weightList"></ul>
   </div>
-  <ul id="weightList"></ul>
-</div>
+</details>
 <p class="week-line" id="weekSummaryLine">—</p>
 </div>
 </div>
@@ -1394,7 +1461,7 @@ body::before{
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.6.3';
+var APP_VERSION='3.6.4';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 var LS_KEY = 'lockin_homescreen_v1';
@@ -1767,32 +1834,24 @@ function render(){
   setHTMLIfChanged(document.getElementById('weightList'),state.weights.slice().reverse().slice(0,10).map(function(w){
     return '<li><div><b>'+w.lbs+' lb</b><small>'+w.date+(w.time?' at '+w.time:'')+'</small></div></li>';
   }).join('') || '<li class="small">No weights logged yet.</li>');
-  var days=[];
-  for(var i=1;i<8;i++){var d=new Date(); d.setDate(d.getDate()-i); var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); days.push(k);}
-  setHTMLIfChanged(document.getElementById('historyList'),days.map(function(k){
-    var mc=state.meals.filter(function(m){return m.date===k;}).reduce(function(a,m){return a+(m.kcal||0);},0);
-    var wc=state.workouts.filter(function(w){return w.date===k;}).length;
-    return '<li><div><b>'+k+'</b><small>'+mc+' cal · '+wc+' workout(s) · '+(state.water[k]||0)+' water</small></div></li>';
-  }).join(''));
   renderSleep();
   renderDragCalendar();
   checkEatAlert(cal, plan);
   updateHeader(plan);
 }
 function checkEatAlert(cal, plan){
-  var now=new Date(), hour=now.getHours()+now.getMinutes()/60, alertBox=document.getElementById('eatAlert');
+  /* Time to eat card removed from Tracker (3.6.4); meal notifications only. */
+  var now=new Date(), hour=now.getHours()+now.getMinutes()/60;
   var due=null;
   for(var i=0;i<MEALS.length;i++){ if(hour>=MEALS[i].hour && hour<=MEALS[i].hour+1) due=MEALS[i]; }
-  if(due && cal < Math.round(plan.cal*due.cum)-50 && (window.__section||'tracker')==='tracker'){
-    alertBox.style.display='block';
-    document.getElementById('eatAlertText').textContent='It is past '+due.name+' ('+due.time+'). You are at '+cal+' cal, aim for about '+Math.round(plan.cal*due.cum)+' by now.';
+  if(due && cal < Math.round(plan.cal*due.cum)-50){
     if(settings.mealNotify && window.__notifiedFor!==due.name && 'Notification' in window && Notification.permission==='granted'){
       try{ new Notification('Time to eat', {body:'You are at '+cal+' cal. Aim for about '+Math.round(plan.cal*due.cum)+' by now.'}); window.__notifiedFor=due.name; }catch(e){}
     }
-  } else { alertBox.style.display='none'; }
+  }
 }
 function enableReminders(){
-  if(!('Notification' in window)){alert('This browser does not support reminders. Open the app at meal times and the Time to Eat banner will show.'); return;}
+  if(!('Notification' in window)){alert('This browser does not support reminders. Meal reminders need notifications to ping you.'); return;}
   Notification.requestPermission().then(function(p){
     if(p==='granted'){alert('Reminders on while the app is open.'); setInterval(function(){render();}, 15*60*1000);}
     else {alert('Reminders need permission. The banner in the app will still show when you open it.');}
@@ -2183,8 +2242,6 @@ function switchSection(name){
   if(pg) pg.scrollTo({left:i*pg.clientWidth, behavior:'smooth'});
   var fc=document.getElementById('foodCard');
   if(fc) fc.style.display = (name==='tracker' && window.__foodOpen) ? '' : 'none';
-  var alertEl=document.getElementById('eatAlert');
-  if(alertEl && name!=='tracker') alertEl.style.display='none';
   updateHeader();
   syncHeaderToActivePage();
   render();
@@ -2504,7 +2561,7 @@ function toggleFood(){window.__foodOpen=!window.__foodOpen; applyFoodToggle();}
 function openFood(){ setOverlayOpen('food', true);if(!window.__foodOpen){window.__foodOpen=true; applyFoodToggle();} preloadWasmDetector();}
 function closeFood(){ setOverlayOpen('food', false);window.__foodOpen=false; applyFoodToggle(); if(typeof stopScan==='function'){ try{ stopScan(); }catch(e){} } }
 function goToFood(){openFood();}
-function goToProgressCard(id){ switchSection('progress'); setTimeout(function(){ var el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },350); }
+function goToProgressCard(id){ switchSection('progress'); setTimeout(function(){ var el=document.getElementById(id); if(el){ var fold=el.closest?el.closest('details.prog-fold'):null; if(fold) fold.open=true; el.scrollIntoView({behavior:'smooth',block:'start'}); } },350); }
 function goToWorkoutLog(){ goToProgressCard('workoutLogCard'); }
 function goToWeekSummary(){ goToProgressCard('weekSummaryCard'); }
 function setRing(id,pct){var el=document.getElementById(id); if(!el) return; var C=163.36; el.style.strokeDashoffset=(C*(1-Math.max(0,Math.min(1,pct)))).toFixed(1);}
@@ -2671,11 +2728,11 @@ function toggleMealNotify(){
   if(settings.mealNotify){
     settings.mealNotify=false; saveSettings(); renderSettings(); return;
   }
-  if(!('Notification' in window)){ alert('This browser does not support notifications. The Time to Eat banner in the app will still show.'); return; }
+  if(!('Notification' in window)){ alert('This browser does not support notifications. Turn on notifications to get meal pings.'); return; }
   Notification.requestPermission().then(function(p){
     if(p==='granted'){ settings.mealNotify=true; saveSettings(); renderSettings(); checkMealReminders(); }
-    else { settings.mealNotify=false; saveSettings(); renderSettings(); alert('Meal notifications need permission. The banner in the app will still show.'); }
-  }).catch(function(){ alert('Meal notifications need permission. The banner in the app will still show.'); });
+    else { settings.mealNotify=false; saveSettings(); renderSettings(); alert('Meal notifications need permission to ping you.'); }
+  }).catch(function(){ alert('Meal notifications need permission to ping you.'); });
 }
 function checkMealReminders(){
   if(!settings.mealNotify) return;
@@ -3250,7 +3307,7 @@ function renderSleep(){
   } else if(last){
     st.textContent=fmtSleepHours(last.hours);
     btn.textContent='Go to sleep';
-    if(sub) sub.textContent='Last night · '+(last.start||'')+' – '+(last.end||'');
+    if(sub) sub.textContent='';
     if(bedEl) bedEl.textContent=last.start||'10:00 PM';
     if(wakeEl) wakeEl.textContent=last.end||'6:00 AM';
   } else {
@@ -3508,10 +3565,10 @@ function renderProgressExtras(cal, plan){
     var min=Math.min.apply(null,vals.concat([START_WT]))-1;
     var max=Math.max.apply(null,vals.concat([cur]))+1;
     if(max-min<4){ max+=2; min-=2; }
-    var W=320,H=128,pad=8;
+    var W=320,H=96,pad=8;
     var coords=vals.map(function(v,i){
       var x=pad+(W-pad*2)*(vals.length===1?0.5:i/(vals.length-1));
-      var y=H-14-(H-34)*((v-min)/(max-min));
+      var y=H-10-(H-26)*((v-min)/(max-min));
       return [Math.round(x*10)/10,Math.round(y*10)/10];
     });
     var line=coords.map(function(c,i){return (i?'L':'M')+c[0]+' '+c[1];}).join(' ');
