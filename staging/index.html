@@ -1763,6 +1763,25 @@ body.lockpager #page-tracker{overflow:hidden!important}
    overflow on Calendar/Progress could disturb their scrollTop. */
 body.motion-lock-scroll .page{overflow-y:auto!important}
 body.motion-lock-scroll #page-tracker{overflow:hidden!important}
+
+/* ===== 3.8.0 gain ratings + scanner ===== */
+.gain-badge{display:inline-flex;align-items:center;flex:0 0 auto;font-size:10.5px;font-weight:900;letter-spacing:.06em;padding:3px 8px;border-radius:999px;border:1px solid;line-height:1.25;white-space:nowrap}
+.gain-great{color:#06231c;background:#5eead4;border-color:#5eead4}
+.gain-good{color:#082f49;background:#38bdf8;border-color:#38bdf8}
+.gain-ok{color:#451a03;background:#f5b83d;border-color:#f5b83d}
+.gain-bad{color:#fff;background:#e5484d;border-color:#e5484d}
+.gain-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 2px 0;font-size:11.5px;font-weight:650;color:var(--muted)}
+.scan-btns{display:flex;gap:10px}
+.scan-btns .scan-btn{flex:1}
+.scan-label-btn{flex:1;height:58px;border-radius:24px;font-size:15.5px;font-weight:800;background:rgba(255,255,255,.14);border:1px solid var(--card-line);color:var(--ink)}
+#foodCard .scan-label-btn{height:52px}
+#reader video{width:100%;display:block;border-radius:20px}
+.scan-torch{position:absolute;top:10px;right:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(2,6,23,.55);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center}
+.scan-torch.on{background:#f5b83d;color:#451a03}
+#scanRating,#addBarBadge{margin-top:6px}
+#scanRating:empty,#addBarBadge:empty{display:none}
+#addBarBadge .gain-badge,#scanRating .gain-badge{display:inline-flex!important}
+.gain-legend{gap:5px;font-size:11px}
 </style>
 </head>
 <body data-section="tracker">
@@ -1788,11 +1807,12 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.9</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.8.0</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 13, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:4px"><b style="font-size:16px">Real iPhone page swipes</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Swiping between Tracker, Calendar, and Progress now uses the iPhone's own paging, so it moves and settles like a native app.</p></div>
+    <div style="margin-bottom:14px"><b style="font-size:16px">Faster scanner + label scan</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Barcode scanning is quicker, and you can scan the Nutrition Facts label to fill in calories and protein for you.</p></div>
+    <div style="margin-bottom:4px"><b style="font-size:16px">Gain ratings on food</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Every food gets a GREAT / GOOD / OK / BAD badge for gaining weight, based on its calories and protein.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
 </div>
@@ -1898,11 +1918,17 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
     <span style="color:var(--faint);font-size:20px;font-weight:700">›</span>
   </div>
   <input class="search-pill" id="foodSearch" placeholder="Search recent foods" autocomplete="off" oninput="filterRecentFoods(this.value)">
-  <button class="scan-btn" onclick="startScan()">Scan barcode</button>
+  <div class="scan-btns">
+    <button class="scan-btn" onclick="startScan()">Scan barcode</button>
+    <button class="scan-label-btn" onclick="startLabelScan()">Scan nutrition label</button>
+  </div>
+  <input type="file" id="labelPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="scanLabelFile(this.files[0]); this.value='';">
+  <div class="gain-legend"><span>For gaining:</span><span class="gain-badge gain-great">GREAT</span><span class="gain-badge gain-good">GOOD</span><span class="gain-badge gain-ok">OK</span><span class="gain-badge gain-bad">BAD</span><span>calories + protein</span></div>
   <div id="scanBox" style="display:none;margin-top:12px">
     <div style="position:relative;border-radius:20px;overflow:hidden;background:#000">
       <div id="reader" style="width:100%"></div>
       <div style="position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center"><div style="width:88%;height:55%;border:2px solid var(--accent);border-radius:12px;box-shadow:0 0 0 9999px rgba(2,6,23,.55)"></div></div>
+      <button class="scan-torch" id="scanTorch" onclick="toggleTorch()" aria-label="Flashlight">⚡</button>
     </div>
     <p id="scanStatus" style="font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0">Opening back camera…</p>
     <input id="manualCode" inputmode="numeric" placeholder="Or type the barcode number" style="margin-top:8px">
@@ -1921,6 +1947,8 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
     </div>
     <input id="scanServ" type="number" inputmode="decimal" step="0.5" value="1" placeholder="Servings" style="margin-top:8px">
     <p id="scanNote" style="font-size:13px;color:var(--muted);margin:4px 0 8px"></p>
+    <div id="scanRating"></div>
+    <button class="big secondary" id="scanRetryBtn" style="width:100%;margin-top:8px;display:none" onclick="startLabelScan()">Retake label photo</button>
     <button class="big" style="width:100%" onclick="addScanned()">Add to today</button>
   </div>
   <div class="section-row"><h4>Recent</h4><span>Tap to add</span></div>
@@ -1938,7 +1966,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
   <div class="bar"><i id="foodBar" style="width:0%"></i></div>
   <div class="food-rows"><ul id="mealList" style="margin:0"></ul></div>
   <div class="add-bar">
-    <div class="add-bar-total"><b id="addBarTotal">0 cal</b><span id="addBarSub">Pick a food or type it in</span></div>
+    <div class="add-bar-total"><b id="addBarTotal">0 cal</b><span id="addBarSub">Pick a food or type it in</span><div id="addBarBadge"></div></div>
     <button onclick="addMeal()">Add</button>
   </div>
 </div>
@@ -2329,7 +2357,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.7.9';
+var APP_VERSION='3.8.0';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -2786,7 +2814,7 @@ function render(){
   renderProgressExtras(cal, plan);
   renderFoodExtras(cal, plan);
   setHTMLIfChanged(document.getElementById('mealList'),meals.map(function(m){
-    return '<li class="food-row" style="cursor:default"><div class="row-copy"><div class="row-title" style="font-size:16px">'+esc(m.name)+'</div><div class="row-sub">'+(m.protein?m.protein+'g protein':'Logged today')+'</div></div><b style="font-size:15.5px;white-space:nowrap">'+m.kcal+' cal</b><button class="danger" onclick="delMeal(\''+m.id+'\')">Delete</button></li>';
+    return '<li class="food-row" style="cursor:default"><div class="row-copy"><div class="row-title" style="font-size:16px">'+esc(m.name)+'</div><div class="row-sub">'+(m.protein?m.protein+'g protein':'Logged today')+'</div></div>'+gainBadge(m.kcal,m.protein)+'<b style="font-size:15.5px;white-space:nowrap">'+m.kcal+' cal</b><button class="danger" onclick="delMeal(\''+m.id+'\')">Delete</button></li>';
   }).join('') || '<li class="food-row" style="cursor:default"><div class="row-copy"><div class="row-sub">Nothing yet today.</div></div></li>');
   setHTMLIfChanged(document.getElementById('workoutList'),wos.map(function(w){
     return '<li><div><b>'+esc(w.part)+(w.title?' — '+esc(w.title):'')+'</b><small>Done today</small></div><button class="danger" onclick="delWorkout(\''+w.id+'\')">Delete</button></li>';
@@ -3353,13 +3381,13 @@ function addMeal(){
 function delMeal(id){addTombstone('meals',id); state.meals=state.meals.filter(function(m){return m.id!==id;}); save(); render();}
 var __scanner=null, __scanned=false, __scanOn=false, __scanGen=0, __stopPromise=null, __scanStarting=false;
 function setScanStatus(t){var el=document.getElementById('scanStatus'); if(el){el.textContent=t;}}
-function startScan(waitedMs){
+function startScanHtml5(waitedMs){
   if(!waitedMs){
     if(__scanOn||__scanStarting){return;}
     __scanStarting=true;
   }
   if(typeof Html5Qrcode==='undefined'){
-    if((waitedMs||0)<3000){setTimeout(function(){startScan((waitedMs||0)+250);},250); return;}
+    if((waitedMs||0)<3000){setTimeout(function(){startScanHtml5((waitedMs||0)+250);},250); return;}
     __scanStarting=false;
     alert('Scanner needs internet to load. Check your connection and try again.'); return;
   }
@@ -3409,6 +3437,7 @@ function startScan(waitedMs){
 }
 function stopScan(){
   __scanGen++;
+  stopCustomScan();
   __scanStarting=false;
   if(__scanner){
     var sc=__scanner;
@@ -3420,6 +3449,247 @@ function stopScan(){
   }
   document.getElementById('scanBox').style.display='none';
 }
+
+/* ===== 3.8.0 fast live scanner =====
+   Old path: html5-qrcode (ZXing in JS) decoding full frames at
+   15fps — slow on iPhone. New path: native BarcodeDetector when
+   the browser has it, else the barcode-detector WASM ponyfill
+   (already loaded for photo scan), decoding ONLY the center crop
+   (the guide frame) at up to 960px wide, as fast as each decode
+   finishes. Camera 1280x720, continuous focus + torch when the
+   track supports them. html5-qrcode stays as fallback. */
+var __camStream=null, __camTrack=null, __camVideo=null, __camCanvas=null, __camBusy=false, __camFrame=0, __torchOn=false;
+function stopCustomScan(){
+  __camBusy=false; __torchOn=false;
+  var tb=document.getElementById('scanTorch'); if(tb){tb.style.display='none'; tb.classList.remove('on');}
+  if(__camStream){ try{__camStream.getTracks().forEach(function(t){t.stop();});}catch(e){} __camStream=null; }
+  __camTrack=null;
+  if(__camVideo){ try{__camVideo.pause(); __camVideo.srcObject=null; __camVideo.remove();}catch(e){} __camVideo=null; }
+}
+function toggleTorch(){
+  if(!__camTrack) return;
+  __torchOn=!__torchOn;
+  try{
+    var pr=__camTrack.applyConstraints({advanced:[{torch:__torchOn}]});
+    if(pr&&pr.catch) pr.catch(function(){});
+  }catch(e){}
+  var tb=document.getElementById('scanTorch'); if(tb) tb.classList.toggle('on',__torchOn);
+  tapFeedback();
+}
+function startScan(){
+  if(__scanOn||__scanStarting) return;
+  var det=getWasmDetector();
+  if(!det || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    /* decoder script may still be loading — give it a moment, then fallback */
+    preloadWasmDetector();
+    setTimeout(function(){
+      if(__scanOn||__scanStarting) return;
+      if(getWasmDetector() && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) startScan();
+      else startScanHtml5();
+    },600);
+    return;
+  }
+  __scanStarting=true;
+  document.getElementById('scanForm').style.display='none';
+  var box=document.getElementById('scanBox');
+  box.style.display='block';
+  box.scrollIntoView({behavior:'smooth'});
+  __scanned=false;
+  __scanGen++;
+  var gen=__scanGen;
+  setScanStatus('Opening back camera…');
+  navigator.mediaDevices.getUserMedia({
+    audio:false,
+    video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}
+  }).then(function(stream){
+    if(gen!==__scanGen){ stream.getTracks().forEach(function(t){t.stop();}); return; }
+    __camStream=stream;
+    __camTrack=stream.getVideoTracks()[0]||null;
+    /* continuous autofocus + torch, only if the track says yes */
+    try{
+      var caps=__camTrack&&__camTrack.getCapabilities?__camTrack.getCapabilities():{};
+      var adv=[];
+      if(caps.focusMode && caps.focusMode.indexOf('continuous')>=0) adv.push({focusMode:'continuous'});
+      if(adv.length){ var pr=__camTrack.applyConstraints({advanced:adv}); if(pr&&pr.catch) pr.catch(function(){}); }
+      var tb=document.getElementById('scanTorch');
+      if(tb && caps.torch) tb.style.display='flex';
+    }catch(e){}
+    var rd=document.getElementById('reader'); rd.innerHTML='';
+    var v=document.createElement('video');
+    v.setAttribute('playsinline',''); v.muted=true; v.autoplay=true;
+    v.style.cssText='width:100%;display:block;border-radius:20px;aspect-ratio:4/3;object-fit:cover;background:#000';
+    rd.appendChild(v);
+    __camVideo=v;
+    v.srcObject=stream;
+    var playP=v.play(); if(playP&&playP.catch) playP.catch(function(){});
+    __scanOn=true; __scanStarting=false;
+    setScanStatus('Back camera on — hold the barcode inside the frame');
+    __camFrame=0;
+    var loop=function(){
+      if(gen!==__scanGen || !__scanOn || __scanned) return;
+      if(v.readyState>=2 && v.videoWidth>0 && !__camBusy){
+        __camBusy=true;
+        __camFrame++;
+        /* center crop = guide frame; every 8th frame scan full
+           picture in case the barcode sits outside the guide */
+        var full=(__camFrame%8===0);
+        var vw=v.videoWidth, vh=v.videoHeight;
+        var cw=full?vw:Math.floor(vw*0.9), ch=full?vh:Math.floor(vh*0.55);
+        var cx=Math.floor((vw-cw)/2), cy=Math.floor((vh-ch)/2);
+        var scale=Math.min(1,960/cw);
+        if(!__camCanvas) __camCanvas=document.createElement('canvas');
+        var c=__camCanvas;
+        c.width=Math.max(2,Math.round(cw*scale)); c.height=Math.max(2,Math.round(ch*scale));
+        try{ c.getContext('2d').drawImage(v,cx,cy,cw,ch,0,0,c.width,c.height); }catch(e){}
+        var done=function(codes){
+          __camBusy=false;
+          if(gen!==__scanGen || __scanned) return;
+          if(codes && codes.length && codes[0].rawValue){
+            __scanned=true;
+            tapSound(); tapHaptic(20);
+            stopScan();
+            handleScannedCode(String(codes[0].rawValue));
+            return;
+          }
+          schedule();
+        };
+        try{
+          var dp=det.detect(c);
+          if(dp&&dp.then) dp.then(done).catch(function(){done(null);});
+          else done(null);
+        }catch(e){ done(null); }
+      } else {
+        schedule();
+      }
+    };
+    var schedule=function(){
+      if(gen!==__scanGen || !__scanOn || __scanned) return;
+      if(__camVideo && __camVideo.requestVideoFrameCallback) __camVideo.requestVideoFrameCallback(loop);
+      else requestAnimationFrame(loop);
+    };
+    schedule();
+  }).catch(function(){
+    if(gen!==__scanGen) return;
+    __scanStarting=false;
+    /* camera constraints refused — old path picks a camera itself */
+    startScanHtml5();
+  });
+}
+
+/* ===== 3.8.0 nutrition label scan (OCR on demand) =====
+   Tesseract.js loads ONLY when Jacob taps Scan nutrition label,
+   so the app stays fast. Native TextDetector first if present.
+   Prefills the scanned-food form; Jacob confirms/edits, then adds. */
+var __tesseractLoading=null;
+function loadTesseract(){
+  if(window.Tesseract) return Promise.resolve(window.Tesseract);
+  if(__tesseractLoading) return __tesseractLoading;
+  __tesseractLoading=new Promise(function(resolve,reject){
+    var sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    sc.onload=function(){ window.Tesseract?resolve(window.Tesseract):reject(new Error('ocr')); };
+    sc.onerror=function(){ __tesseractLoading=null; reject(new Error('ocr')); };
+    document.head.appendChild(sc);
+  });
+  return __tesseractLoading;
+}
+function startLabelScan(){
+  stopScan();
+  document.getElementById('labelPhotoInput').click();
+}
+function parseNutritionText(text){
+  var t=String(text||'').replace(/\s+/g,' ');
+  var out={cal:null,pro:null,serving:''};
+  var m=t.match(/serving size[:\s]*([^|]{1,40}?)(?=servings per|amount per|calories|$)/i);
+  if(m) out.serving=m[1].trim().replace(/\s+/g,' ');
+  var calM=t.match(/calories\s*(?:from fat\s*\d+\s*)?[:\s]*(\d{2,4})\b/i);
+  if(calM) out.cal=parseInt(calM[1],10);
+  var proM=t.match(/protein\s*[:\s]*(\d+(?:\.\d+)?)\s*g/i);
+  if(proM) out.pro=parseFloat(proM[1]);
+  return out;
+}
+function showLabelResult(parsed, imgUrl){
+  var form=document.getElementById('scanForm');
+  document.getElementById('scanBox').style.display='none';
+  var nameEl=document.getElementById('scanFoodName');
+  if(!nameEl.value.trim()) nameEl.value='';
+  nameEl.placeholder='Food name (type it)';
+  document.getElementById('scanCal').value=(parsed.cal==null?'':parsed.cal);
+  document.getElementById('scanPro').value=(parsed.pro==null?'':parsed.pro);
+  document.getElementById('scanServ').value='1';
+  var im=document.getElementById('scanImg');
+  if(im){ if(imgUrl){im.src=imgUrl; im.style.display='block';} else {im.style.display='none'; im.src='';} }
+  var rb=document.getElementById('scanRetryBtn'); if(rb) rb.style.display='block';
+  var bits=[];
+  if(parsed.serving) bits.push('Serving size: '+parsed.serving);
+  if(parsed.cal!=null||parsed.pro!=null) bits.push('Read off the label — check the numbers match, fix anything wrong, then add.');
+  else bits.push('Could not read the label. Get close, fill the picture with the label, hold flat and steady, then retake — or type the numbers in.');
+  document.getElementById('scanNote').textContent=bits.join(' ');
+  form.style.display='block';
+  form.scrollIntoView({behavior:'smooth'});
+  updateScanRating();
+}
+function scanLabelFile(file){
+  if(!file) return;
+  stopScan();
+  var box=document.getElementById('scanBox');
+  box.style.display='block';
+  document.getElementById('scanForm').style.display='none';
+  setScanStatus('Reading the label…');
+  box.scrollIntoView({behavior:'smooth'});
+  var url=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    /* shrink + grayscale/contrast: faster OCR, cleaner text */
+    var maxW=1600, scale=Math.min(1,maxW/img.naturalWidth);
+    var c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*scale); c.height=Math.round(img.naturalHeight*scale);
+    var ctx=c.getContext('2d');
+    ctx.drawImage(img,0,0,c.width,c.height);
+    try{
+      var id=ctx.getImageData(0,0,c.width,c.height), d=id.data;
+      for(var i=0;i<d.length;i+=4){
+        var g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+        g=g<140?Math.max(0,g*0.75):Math.min(255,140+(g-140)*1.35);
+        d[i]=d[i+1]=d[i+2]=g;
+      }
+      ctx.putImageData(id,0,0);
+    }catch(e){}
+    var finish=function(text){
+      URL.revokeObjectURL(url);
+      tapSound();
+      showLabelResult(parseNutritionText(text), c.toDataURL('image/jpeg',0.7));
+    };
+    var fail=function(){
+      URL.revokeObjectURL(url);
+      showLabelResult({cal:null,pro:null,serving:''}, c.toDataURL('image/jpeg',0.7));
+    };
+    if(window.TextDetector){
+      try{
+        new window.TextDetector().detect(c).then(function(blocks){
+          var text=(blocks||[]).map(function(b){return b.rawValue||'';}).join('\n');
+          if(/calories/i.test(text)) finish(text); else throw new Error('weak');
+        }).catch(function(){ ocrFallback(); });
+        return;
+      }catch(e){}
+    }
+    ocrFallback();
+    function ocrFallback(){
+      setScanStatus('Loading label reader…');
+      loadTesseract().then(function(T){
+        setScanStatus('Reading the label… 0%');
+        return T.recognize(c,'eng',{logger:function(m){
+          if(m&&m.status==='recognizing text') setScanStatus('Reading the label… '+Math.round((m.progress||0)*100)+'%');
+        }});
+      }).then(function(res){
+        finish(res&&res.data?res.data.text:'');
+      }).catch(fail);
+    }
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); showLabelResult({cal:null,pro:null,serving:''},''); };
+  img.src=url;
+}
+
 function handleScannedCode(code){
   if(/^\d+$/.test(code)){lookupBarcode(code); return;}
   var form=document.getElementById('scanForm');
@@ -3427,28 +3697,35 @@ function handleScannedCode(code){
   document.getElementById('scanCal').value=''; document.getElementById('scanPro').value=''; document.getElementById('scanServ').value='1';
   var im0=document.getElementById('scanImg'); if(im0){im0.style.display='none'; im0.src='';}
   document.getElementById('scanNote').textContent='That was a QR code, not a food barcode — check the numbers yourself.';
+  var rb2=document.getElementById('scanRetryBtn'); if(rb2) rb2.style.display='none';
+  updateScanRating();
   form.style.display='block'; form.scrollIntoView({behavior:'smooth'});
 }
 var __wasmDetector=null, __wasmPreloaded=false;
 function getWasmDetector(){
   if(__wasmDetector) return __wasmDetector;
-  var BD=null;
-  if(window.BarcodeDetectionAPI && window.BarcodeDetectionAPI.BarcodeDetector) BD=window.BarcodeDetectionAPI.BarcodeDetector;
-  else if(window.BarcodeDetector) BD=window.BarcodeDetector;
-  if(!BD) return null;
-  try{ __wasmDetector=new BD({formats:['ean_13','ean_8','upc_a','upc_e']}); }catch(e){ try{ __wasmDetector=new BD(); }catch(e2){ __wasmDetector=null; return null; } }
-  return __wasmDetector;
+  var cands=[];
+  if(window.BarcodeDetector) cands.push(window.BarcodeDetector);
+  if(window.BarcodeDetectionAPI && window.BarcodeDetectionAPI.BarcodeDetector) cands.push(window.BarcodeDetectionAPI.BarcodeDetector);
+  for(var i=0;i<cands.length;i++){
+    try{ __wasmDetector=new cands[i]({formats:['ean_13','ean_8','upc_a','upc_e']}); return __wasmDetector; }catch(e){}
+    try{ __wasmDetector=new cands[i](); return __wasmDetector; }catch(e2){}
+  }
+  __wasmDetector=null; return null;
 }
-function preloadWasmDetector(){
+function preloadWasmDetector(tries){
   if(__wasmPreloaded) return;
+  var det=getWasmDetector();
+  if(!det){
+    if((tries||0)<20){ setTimeout(function(){preloadWasmDetector((tries||0)+1);},300); }
+    return;
+  }
   __wasmPreloaded=true;
   try{
-    var det=getWasmDetector();
-    if(!det){ setScanStatus('Photo scan helper could not load — live scan still works, or type the number.'); return; }
-    var c=document.createElement('canvas'); c.width=1; c.height=1;
+    var c=document.createElement('canvas'); c.width=64; c.height=64;
     var p=det.detect(c);
-    if(p&&p.catch) p.catch(function(){ setScanStatus('Photo scan helper could not load — live scan still works, or type the number.'); });
-  }catch(e){ setScanStatus('Photo scan helper could not load — live scan still works, or type the number.'); }
+    if(p&&p.catch) p.catch(function(){});
+  }catch(e){}
 }
 function scanPhotoFile(file){
   if(!file){return;}
@@ -3508,7 +3785,7 @@ function lookupBarcode(code){
   form.style.display='block';
   form.scrollIntoView({behavior:'smooth'});
   var __offCtl=(typeof AbortController!=='undefined')?new AbortController():null;
-  var __offTo=__offCtl?setTimeout(function(){__offCtl.abort();},10000):null;
+  var __offTo=__offCtl?setTimeout(function(){__offCtl.abort();},8000):null;
   fetch('https://world.openfoodfacts.org/api/v0/product/'+code+'.json', __offCtl?{signal:__offCtl.signal}:undefined)
     .then(function(r){if(__offTo)clearTimeout(__offTo); return r.json();})
     .then(function(j){
@@ -3561,6 +3838,8 @@ function lookupBarcode(code){
       if(basis) noteBits.push(basis);
       noteBits.push('Barcode '+code);
       document.getElementById('scanNote').textContent=noteBits.join(' • ')+'. Check it matches the bag, then set servings and add.';
+      var rb=document.getElementById('scanRetryBtn'); if(rb) rb.style.display='none';
+      updateScanRating();
     })
     .catch(function(){document.getElementById('scanNote').textContent='Lookup failed. Type the numbers in.';});
 }
@@ -5103,6 +5382,33 @@ function cycleMealPick(){
   __mealPickIdx=(__mealPickIdx+1)%meals.length;
   render();
 }
+
+/* ===== 3.8.0 gain rating: opinion for GAINING weight, from
+   calories + protein only (not a health score). Simple rules:
+   GREAT 350+ cal with 15g+ protein
+   GOOD  300+ cal with 8g+ protein, or 500+ cal, or 25g+ protein
+   BAD   under 150 cal, or almost no protein in a small snack
+   OK    everything else (helps, but not much protein/calories) */
+function gainRating(kcal, protein){
+  kcal=parseFloat(kcal)||0; protein=parseFloat(protein)||0;
+  if(kcal<=0) return null;
+  if(kcal>=350 && protein>=15) return {key:'great',label:'GREAT',why:'big calories + solid protein'};
+  if((kcal>=300 && protein>=8) || kcal>=500 || protein>=25) return {key:'good',label:'GOOD',why:'good calories or protein for gaining'};
+  if(kcal<150 || (protein<=2 && kcal<350) || (protein<4 && kcal<250)) return {key:'bad',label:'BAD',why:'too few calories/protein to help you gain'};
+  return {key:'ok',label:'OK',why:'some calories, not much protein'};
+}
+function gainBadge(kcal, protein){
+  var r=gainRating(kcal,protein); if(!r) return '';
+  return '<span class="gain-badge gain-'+r.key+'" title="'+r.why+'">'+r.label+'</span>';
+}
+function updateScanRating(){
+  var el=document.getElementById('scanRating'); if(!el) return;
+  var cal=parseFloat((document.getElementById('scanCal')||{}).value)||0;
+  var pro=parseFloat((document.getElementById('scanPro')||{}).value)||0;
+  var serv=parseFloat((document.getElementById('scanServ')||{}).value)||1;
+  var r=gainRating(cal*serv,pro*serv);
+  el.innerHTML=r?('<span class="gain-badge gain-'+r.key+'">'+r.label+' for gaining</span> <span style="font-size:12.5px;color:var(--muted)">'+r.why+'</span>'):'';
+}
 function recentFoodsList(){
   var seen={}, out=[];
   var all=(state.meals||[]).slice().reverse();
@@ -5127,7 +5433,7 @@ function renderRecentFoods(){
   setHTMLIfChanged(box, list.map(function(m){
     var picked=__pickedFood && __pickedFood.toLowerCase()===String(m.name).toLowerCase();
     return '<div class="food-row" onclick="pickRecentFood(this)" data-name="'+esc(m.name)+'" data-kcal="'+(m.kcal||0)+'" data-pro="'+(m.protein||0)+'" role="button">'+
-      '<div class="row-copy"><div class="row-title" style="font-size:16px">'+esc(m.name)+'</div><div class="row-sub">'+(m.kcal||0)+' cal'+(m.protein?' · '+m.protein+'g protein':'')+'</div></div>'+
+      '<div class="row-copy"><div class="row-title" style="font-size:16px">'+esc(m.name)+'</div><div class="row-sub">'+(m.kcal||0)+' cal'+(m.protein?' · '+m.protein+'g protein':'')+'</div></div>'+gainBadge(m.kcal,m.protein)+
       '<span class="plus-circle'+(picked?' picked':'')+'">'+(picked?'✓':'+')+'</span></div>';
   }).join(''));
 }
@@ -5151,6 +5457,12 @@ function updateAddBar(){
     total.textContent='0 cal';
     if(sub) sub.textContent='Pick a food or type it in';
   }
+  var badge=document.getElementById('addBarBadge');
+  if(badge){
+    var proEl=document.getElementById('mealPro');
+    var r=(!isNaN(kcal)&&kcal>0)?gainRating(kcal,proEl?parseFloat(proEl.value)||0:0):null;
+    badge.innerHTML=r?('<span class="gain-badge gain-'+r.key+'">'+r.label+' for gaining</span>'):'';
+  }
 }
 function renderFoodExtras(cal, plan){
   var left=Math.max(0,plan.cal-cal);
@@ -5172,6 +5484,7 @@ function renderFoodExtras(cal, plan){
 }
 document.addEventListener('input',function(e){
   if(e.target && (e.target.id==='mealKcal' || e.target.id==='mealName' || e.target.id==='mealPro')) updateAddBar();
+  if(e.target && (e.target.id==='scanCal' || e.target.id==='scanPro' || e.target.id==='scanServ')) updateScanRating();
 });
 
 showWelcome();
