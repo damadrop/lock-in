@@ -1411,6 +1411,45 @@ button.secondary,.calweekcircles button,.packpick,.scontent,.swake,
 }
 .opening-tap{opacity:.85}
 </style>
+
+<style>
+/* ===== 3.6.8 fold lines, sleep avg, gap, forgiving swipes ===== */
+/* Progress/Calendar are flex columns: children were SHRINKING to fit
+   the screen, crushing fold rows into stray lines with clipped text
+   and squeezing mini tiles. Never shrink; page scrolls instead. */
+#page-progress>*,#page-calendar>*{flex:0 0 auto!important}
+details.prog-fold{flex:0 0 auto!important;margin:0 0 10px!important}
+details.prog-fold>summary{min-height:54px!important}
+.fold-title{flex:0 1 auto}
+.fold-body{flex:0 0 auto}
+/* Mini tiles: value/label always fit, never clipped */
+.mini-tile{overflow:hidden}
+.mini-tile .stat-value{font-size:16px!important;white-space:nowrap;line-height:1.15}
+.mini-tile .stat-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sleep-summary-times{white-space:normal!important;line-height:1.35}
+.sleep-summary-big{white-space:nowrap}
+.sleep-btn-sm{white-space:nowrap}
+/* Tracker: fill tall screens, no dead gap. Meals card absorbs extra
+   height; workout + footer sit right below it near the bottom. */
+#page-tracker{min-height:100%!important}
+#page-tracker .meals-card{flex:1 1 auto!important}
+#appVersionFooter{margin:2px 0 0!important;padding-top:0!important}
+#trackerFoot{margin:8px 0 0!important}
+/* Forgiving gestures: horizontal surfaces keep pan-y so vertical
+   scroll coexists; JS axis lock is generous (dx > dy*0.6). */
+.pager,.page,#profileOverlay,#settingsOverlay,#weightView{touch-action:pan-y!important}
+#foodCard,#calEditSheet{touch-action:pan-y!important}
+#foodCard .sheet-handle,#foodCard .screen-head,#calEditSheet .sheet-handle,#calEditSheet h2{touch-action:none!important}
+.tlcard{touch-action:pan-y!important}
+/* Drag zones the browser cannot steal for native scroll: Tracker fits
+   one screen (no vertical scroll needed), sheet top strip, overlay
+   left edge. Diagonal/imperfect swipes starting there always track. */
+#page-tracker{touch-action:none!important;overflow:hidden!important}
+.sheet-drag-zone{position:absolute;top:0;left:0;right:56px;height:84px;touch-action:none;z-index:6}
+.overlay-drag-edge{position:fixed;top:0;bottom:0;left:0;width:30px;touch-action:none;z-index:6}
+#roadBackdrop{touch-action:none!important}
+@media(min-height:780px){#page-calendar,#page-calendar .tlcard{touch-action:none!important}}
+</style>
 </head>
 <body data-section="tracker">
 <div id="splash">
@@ -1431,11 +1470,11 @@ button.secondary,.calweekcircles button,.packpick,.scontent,.swake,
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.6.7</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.6.8</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 13, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:4px"><b style="font-size:16px">Glass design</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Bug fixes: Add Food no longer opens by itself, sheets and Profile swipe out easily, no empty gap at the bottom, and less lag.</p></div>
+    <div style="margin-bottom:4px"><b style="font-size:16px">Glass design</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Bug fixes: Progress rows fixed, sleep average fixed, no empty gap, and swipes are forgiving — diagonal and imperfect swipes work.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
 </div>
@@ -1937,7 +1976,7 @@ button.secondary,.calweekcircles button,.packpick,.scontent,.swake,
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.6.7';
+var APP_VERSION='3.6.8';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 var LS_KEY = 'lockin_homescreen_v1';
@@ -2251,11 +2290,11 @@ function renderTrackerMeals(cal, plan, loggedMeals){
 function renderSleepTile(){
   var el=document.getElementById('sleepTileValue'); if(!el) return;
   if(state.sleepStart){
-    var mins=Math.max(0,Math.round((Date.now()-new Date(state.sleepStart).getTime())/60000));
+    var mins=Math.min(960,Math.max(0,Math.round((Date.now()-new Date(state.sleepStart).getTime())/60000)));
     el.textContent=Math.floor(mins/60)+'h '+(mins%60)+'m';
     return;
   }
-  var last=(state.sleep||[])[(state.sleep||[]).length-1];
+  var _vs=validSleepEntries(); var last=_vs[_vs.length-1];
   if(last && typeof last.hours==='number'){
     var h=Math.floor(last.hours), m=Math.round((last.hours-h)*60);
     if(m===60){h++;m=0;}
@@ -2482,7 +2521,7 @@ function renderDragCalendar(){
       var dx=e.clientX-startX, dy=e.clientY-startY;
       if(!mode){
         if(Math.abs(dx)>10 || Math.abs(dy)>10){
-          if(Math.abs(dx)>Math.abs(dy)){ mode='x'; }
+          if(Math.abs(dx)>Math.abs(dy)*0.6){ mode='x'; }
           else if(armed){ mode='y'; }
           else { mode='scroll'; clearHold(); }
         }
@@ -2510,7 +2549,7 @@ function renderDragCalendar(){
       el.classList.remove('pickup','tl-dragging');
       el.style.touchAction='';
       var ev = state.calEvents[day].find(function(x){return x.id===el.getAttribute('data-id');});
-      if(mode==='x' && el._swipeX<-80 && ev && !ev.fixed){
+      if(mode==='x' && el._swipeX<-55 && ev && !ev.fixed){
         el.classList.add('tl-deleting');
         el.style.transform='translate3d(-110%,0,0)'; el.style.opacity='0';
         setTimeout(function(){ deleteCalEvent(day, ev.id); }, window.__reducedMotion?0:240);
@@ -2564,7 +2603,7 @@ function renderDragCalendar(){
       var dx=t.clientX-startX, dy=t.clientY-startY;
       if(!mode){
         if(Math.abs(dx)>10 || Math.abs(dy)>10){
-          if(Math.abs(dx)>Math.abs(dy)){ mode='x'; }
+          if(Math.abs(dx)>Math.abs(dy)*0.6){ mode='x'; }
           else if(armed){ mode='y'; }
           else { mode='scroll'; clearHold(); }
         }
@@ -2594,7 +2633,7 @@ function renderDragCalendar(){
       el.classList.remove('pickup','tl-dragging');
       el.style.touchAction='';
       var ev = state.calEvents[day].find(function(x){return x.id===el.getAttribute('data-id');});
-      if(mode==='x' && el._swipeX<-80 && ev && !ev.fixed){
+      if(mode==='x' && el._swipeX<-55 && ev && !ev.fixed){
         el.classList.add('tl-deleting');
         el.style.transform='translate3d(-110%,0,0)'; el.style.opacity='0';
         setTimeout(function(){ deleteCalEvent(day, ev.id); }, window.__reducedMotion?0:240);
@@ -3652,7 +3691,7 @@ function updateSleepClock(){
   var c=document.getElementById('ssClock'); if(c) c.textContent=now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
   var el=document.getElementById('ssElapsed');
   if(el && state.sleepStart){
-    var mins=Math.max(0, Math.round((now-new Date(state.sleepStart))/60000));
+    var mins=Math.min(960,Math.max(0, Math.round((now-new Date(state.sleepStart))/60000)));
     el.textContent='Sleeping for '+Math.floor(mins/60)+'h '+(mins%60)+'m';
   }
   var sub=document.getElementById('ssSub');
@@ -3777,7 +3816,13 @@ function toggleSleep(){
     }
   }
 }
+function validSleepEntries(){
+  return (state.sleep||[]).filter(function(s){
+    return s && typeof s.hours==='number' && isFinite(s.hours) && s.hours>0 && s.hours<=16;
+  });
+}
 function fmtSleepHours(hours){
+  hours=Math.max(0,Math.min(16,hours||0));
   var h=Math.floor(hours), m=Math.round((hours-h)*60);
   if(m===60){h++;m=0;}
   return h+'h'+(m?' '+m+'m':'');
@@ -3785,12 +3830,12 @@ function fmtSleepHours(hours){
 function renderSleep(){
   var btn=document.getElementById('sleepBtn'), st=document.getElementById('sleepStatus'), list=document.getElementById('sleepList'), sub=document.getElementById('sleepSub');
   if(!btn) return;
-  var last=(state.sleep||[])[(state.sleep||[]).length-1];
+  var _vs2=validSleepEntries(); var last=_vs2[_vs2.length-1];
   var bedEl=document.getElementById('sleepBedTime'), wakeEl=document.getElementById('sleepWakeTime');
   var bedRow=document.getElementById('bedtimeRowVal'), wakeRow=document.getElementById('wakeRowVal');
   if(state.sleepStart){
     var s=new Date(state.sleepStart);
-    var mins=Math.max(0,Math.round((Date.now()-s.getTime())/60000));
+    var mins=Math.min(960,Math.max(0,Math.round((Date.now()-s.getTime())/60000)));
     st.textContent=fmtSleepHours(mins/60);
     btn.textContent='Wake up';
     if(sub) sub.textContent='Sleeping since '+s.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})+'. Tap Wake up when you get up.';
@@ -3813,7 +3858,7 @@ function renderSleep(){
   if(wakeRow) wakeRow.textContent=wakeEl?wakeEl.textContent:'6:00 AM';
   var bars=document.getElementById('sleepRecentBars');
   if(bars){
-    var entries=(state.sleep||[]).slice(-7);
+    var entries=validSleepEntries().slice(-7);
     var dayInit=['S','M','T','W','T','F','S'];
     if(entries.length){
       setHTMLIfChanged(bars, entries.map(function(en,idx){
@@ -3826,12 +3871,12 @@ function renderSleep(){
       setHTMLIfChanged(bars, [0,0,0,0,0,0,0].map(function(){return '<div class="recent-col"><div class="recent-track"><div class="recent-fill" style="height:6%"></div></div><span class="recent-day">·</span></div>';}).join(''));
     }
   }
-  if(list) setHTMLIfChanged(list,(state.sleep||[]).slice().reverse().slice(0,5).map(function(s){
+  if(list) setHTMLIfChanged(list,validSleepEntries().slice().reverse().slice(0,5).map(function(s){
     return '<li><div><b>'+fmtSleepHours(s.hours)+'</b><small>'+s.date+' · '+s.start+' - '+s.end+'</small></div><button class="danger" onclick="delSleep(\''+s.id+'\')">Delete</button></li>';
   }).join('') || '');
   var avgEl=document.getElementById('sleepAvg');
   if(avgEl){
-    var recent=(state.sleep||[]).slice(-7);
+    var recent=validSleepEntries().slice(-7);
     if(recent.length){ var avg=recent.reduce(function(a,s){return a+s.hours;},0)/recent.length; avgEl.textContent='avg '+avg.toFixed(1)+'h'; }
     else avgEl.textContent='8h goal';
   }
@@ -4000,7 +4045,7 @@ function renderProgressExtras(cal, plan){
   var tp=document.getElementById('tileProtein'); if(tp) tp.textContent=r.proAvg!==null?r.proAvg+'g':'—';
   var ts=document.getElementById('tileSleep');
   if(ts){
-    var recent=(state.sleep||[]).slice(-7);
+    var recent=validSleepEntries().slice(-7);
     ts.textContent=recent.length?fmtSleepHours(recent.reduce(function(a,x){return a+x.hours;},0)/recent.length):'—';
   }
 }
@@ -4333,17 +4378,19 @@ function initPagerMotion(){
   }, {passive:true});
 
   pagerEl.addEventListener('pointermove', function(e){
+    if(window.__gestureLock === 'road'){ drag = null; return; }
     if(!drag || e.pointerId !== drag.id) return;
     var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     drag.tracker.push(e.clientX, e.clientY);
     if(!drag.axis){
-      if(Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
-      if(Math.abs(dx) > Math.abs(dy) * 1.15){
+      if(Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+      if(Math.abs(dx) > Math.abs(dy) * 0.6){
         /* Calendar card left-swipe deletes; don't steal it for paging */
-        if(dx < 0 && drag.target.closest && drag.target.closest('.tlcard')){
+        if(dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.6 && drag.target.closest && drag.target.closest('.tlcard')){
           drag = null; return;
         }
         drag.axis = 'x';
+        window.__gestureLock = 'pager';
         if(pager.spring){ pager.spring.cancel(); pager.spring = null; drag.startX = pager.x; drag.sx = e.clientX; dx = 0; }
         pagerShowPages();
         pagerEl.classList.add('motion-active');
@@ -4373,15 +4420,16 @@ function initPagerMotion(){
     var wasX = drag.axis === 'x', moved = drag.moved;
     var vel = drag.tracker.velocity().x; /* px/ms */
     drag = null;
+    if(window.__gestureLock === 'pager') window.__gestureLock = null;
     if(!wasX) return;
     document.body.classList.remove('motion-lock-scroll');
     motionBusy(false);
     if(moved) suppressNextClick();
     pager.width = pagerWidth();
-    var projected = pager.x + vel * 180; /* momentum projection */
+    var projected = pager.x + vel * 240; /* momentum projection */
     var target = clamp(Math.round(-projected / pager.width), 0, ORDER.length - 1);
-    if(!cancelled && vel < -0.45) target = clamp(Math.floor(-pager.x / pager.width) + 1, 0, ORDER.length - 1);
-    if(!cancelled && vel > 0.45) target = clamp(Math.ceil(-pager.x / pager.width) - 1, 0, ORDER.length - 1);
+    if(!cancelled && vel < -0.25) target = clamp(Math.floor(-pager.x / pager.width) + 1, 0, ORDER.length - 1);
+    if(!cancelled && vel > 0.25) target = clamp(Math.ceil(-pager.x / pager.width) - 1, 0, ORDER.length - 1);
     pagerGoTo(target, true, cancelled ? 0 : vel);
   }
   pagerEl.addEventListener('pointerup', function(e){ endDrag(e, false); }, {passive:true});
@@ -4450,6 +4498,9 @@ function roadOpen(velocityPxMs){
   if(!road.open && typeof renderRoadDown === 'function') renderRoadDown();
   road.open = true;
   road.h = roadHeight();
+  e.ov.style.pointerEvents = '';
+  if(e.bd) e.bd.style.pointerEvents = '';
+  if(e.sheet) e.sheet.style.pointerEvents = '';
   e.ov.classList.add('open');
   e.ov.setAttribute('aria-hidden','false');
   if(typeof setOverlayOpen === 'function') setOverlayOpen('road', true);
@@ -4461,6 +4512,10 @@ function roadClose(velocityPxMs){
   var e = roadEls(); if(!e.ov || !e.sheet) return;
   if(!road.open && !road.spring) return;
   road.open = false;
+  if(typeof setOverlayOpen === 'function') setOverlayOpen('road', false); /* unlock pager now, not after spring */
+  e.ov.style.pointerEvents = 'none';
+  if(e.bd) e.bd.style.pointerEvents = 'none';
+  if(e.sheet) e.sheet.style.pointerEvents = 'none';
   road.h = roadHeight();
   roadSpringTo(-road.h * 1.03, velocityPxMs || 0, function(){
     e.ov.classList.remove('open');
@@ -4492,13 +4547,15 @@ function initRoadMotion(){
       pull.tracker.reset(ev.clientX, ev.clientY);
     }, {passive:true});
     page.addEventListener('pointermove', function(ev){
+      if(window.__gestureLock === 'pager'){ pull = null; return; }
       if(!pull || ev.pointerId !== pull.id) return;
       var dx = ev.clientX - pull.sx, dy = ev.clientY - pull.sy;
       pull.tracker.push(ev.clientX, ev.clientY);
       if(!pull.axis){
-        if(Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-        if(dy > 0 && dy > Math.abs(dx) * 1.2 && (page.scrollTop <= 0 || pull.fromHint)){
+        if(Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+        if(dy > 0 && dy > Math.abs(dx) * 0.6 && (pull.fromHint || pull.sy < 300) && (page.scrollTop <= 0 || pull.fromHint)){
           pull.axis = 'y';
+          window.__gestureLock = 'road';
           road.dragging = true;
           if(road.spring){ road.spring.cancel(); road.spring = null; }
           if(typeof renderRoadDown === 'function') renderRoadDown();
@@ -4527,6 +4584,7 @@ function initRoadMotion(){
       var wasY = pull.axis === 'y';
       var vel = pull.tracker.velocity().y;
       pull = null;
+      if(window.__gestureLock === 'road') window.__gestureLock = null;
       if(!wasY) return;
       road.dragging = false;
       document.body.classList.remove('motion-lock-scroll');
@@ -4534,7 +4592,7 @@ function initRoadMotion(){
       suppressNextClick();
       var h = road.h || roadHeight();
       var p = clamp(1 + road.y / (h * 1.03), 0, 1);
-      if(!cancelled && (vel > 0.45 || p > 0.32)) roadOpen(Math.max(vel, 0));
+      if(!cancelled && (vel > 0.25 || p > 0.07)) roadOpen(Math.max(vel, 0));
       else roadClose(Math.min(vel, 0));
     }
     page.addEventListener('pointerup', function(ev){ endPull(ev, false); }, {passive:true});
@@ -4554,8 +4612,8 @@ function initRoadMotion(){
       var dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
       drag.tracker.push(ev.clientX, ev.clientY);
       if(!drag.axis){
-        if(Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-        if(Math.abs(dy) > Math.abs(dx) * 1.1){
+        if(Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+        if(dy < 0 && Math.abs(dy) > Math.abs(dx) * 0.6){
           drag.axis = 'y';
           road.dragging = true;
           if(road.spring){ road.spring.cancel(); road.spring = null; drag.startY = road.y; drag.sy = ev.clientY; dy = 0; }
@@ -4582,14 +4640,28 @@ function initRoadMotion(){
       if(moved) suppressNextClick();
       var h = road.h || roadHeight();
       var p = clamp(1 + road.y / (h * 1.03), 0, 1);
-      if(!cancelled && (vel < -0.45 || p < 0.68)) roadClose(Math.min(vel, 0));
+      if(!cancelled && (vel < -0.25 || p < 0.88)) roadClose(Math.min(vel, 0));
       else roadOpen(Math.max(vel, 0));
     }
     e.sheet.addEventListener('pointerup', function(ev){ endSheetDrag(ev, false); }, {passive:true});
     e.sheet.addEventListener('pointercancel', function(ev){ endSheetDrag(ev, true); }, {passive:true});
     e.sheet.addEventListener('click', function(){ if(road.open && !road.dragging) roadClose(0); });
   }
-  if(e.bd) e.bd.addEventListener('click', function(){ roadClose(0); });
+    if(e.bd){
+      var bdDrag = null;
+      e.bd.addEventListener('pointerdown', function(ev){
+        bdDrag = {id:ev.pointerId, sy:ev.clientY, tracker:new Tracker()};
+        bdDrag.tracker.reset(ev.clientX, ev.clientY);
+      }, {passive:true});
+      e.bd.addEventListener('pointermove', function(ev){
+        if(!bdDrag || ev.pointerId !== bdDrag.id) return;
+        bdDrag.tracker.push(ev.clientX, ev.clientY);
+        if(ev.clientY - bdDrag.sy < -40){ bdDrag = null; roadClose(-0.4); }
+      }, {passive:true});
+      e.bd.addEventListener('pointerup', function(){ bdDrag = null; }, {passive:true});
+      e.bd.addEventListener('pointercancel', function(){ bdDrag = null; }, {passive:true});
+      e.bd.addEventListener('click', function(){ roadClose(0); });
+    }
 }
 window.__motionRoad = {
   open: function(){ roadOpen(0); },
@@ -4641,6 +4713,7 @@ function sheetSet(name, open, animate, done){
   if(open){
     var wasOpen = st.open;
     st.open = true;
+    d.el.style.pointerEvents = '';
     d.el.style.display = '';
     if(d.bd) d.bd.style.display = 'block';
     st.h = d.el.offsetHeight || 500;
@@ -4654,6 +4727,9 @@ function sheetSet(name, open, animate, done){
   } else {
     if(!st.open && !st.spring){ if(done) done(); return; }
     st.open = false;
+    if(typeof setOverlayOpen === 'function') setOverlayOpen(name, false);
+    d.el.style.pointerEvents = 'none';
+    if(d.bd) d.bd.style.pointerEvents = 'none';
     st.h = d.el.offsetHeight || st.h || 500;
     var finish = function(){
       d.el.style.display = 'none';
@@ -4677,13 +4753,16 @@ function initSheetMotion(name){
   if(d.bd){ d.bd.style.display = 'none'; d.bd.style.opacity = '0'; }
   if(name === 'food') window.__foodOpen = false;
   d.el.style.transition = 'none';
+  if(!d.el.querySelector('.sheet-drag-zone')){
+    var zone=document.createElement('div'); zone.className='sheet-drag-zone'; d.el.appendChild(zone);
+  }
   var drag = null;
   d.el.addEventListener('pointerdown', function(ev){
     if(ev.pointerType === 'mouse' && ev.button !== 0) return;
     if(ev.target.closest && ev.target.closest('input,select,textarea,button')) return;
     drag = {id:ev.pointerId, sx:ev.clientX, sy:ev.clientY, startY:st.y,
             axis:null, moved:false, tracker:new Tracker(),
-            fromHandle: !!(ev.target.closest && ev.target.closest('.sheet-handle,.screen-head'))};
+            fromHandle: !!(ev.target.closest && ev.target.closest('.sheet-handle,.screen-head,.sheet-drag-zone')) || ev.clientY < window.innerHeight * 0.62};
     drag.tracker.reset(ev.clientX, ev.clientY);
   }, {passive:true});
   d.el.addEventListener('pointermove', function(ev){
@@ -4691,8 +4770,8 @@ function initSheetMotion(name){
     var dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
     drag.tracker.push(ev.clientX, ev.clientY);
     if(!drag.axis){
-      if(Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      if(dy > 4 && dy > Math.abs(dx) * 0.9 && (d.el.scrollTop <= 0 || drag.fromHandle)){
+      if(Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+      if(dy > 3 && dy > Math.abs(dx) * 0.6 && (d.el.scrollTop <= 0 || drag.fromHandle)){
         drag.axis = 'y';
         st.dragging = true;
         if(st.spring){ st.spring.cancel(); st.spring = null; drag.startY = st.y; drag.sy = ev.clientY; dy = 0; }
@@ -4719,7 +4798,7 @@ function initSheetMotion(name){
     motionBusy(false);
     if(moved) suppressNextClick();
     var h = st.h || 500;
-    if(!cancelled && ((vel > 0.45 && st.y > 16) || st.y > Math.min(110, h * 0.25))){
+    if(!cancelled && ((vel > 0.25 && st.y > 10) || st.y > 60)){
       if(name === 'food' && typeof closeFood === 'function') closeFood();
       else if(name === 'caledit' && typeof closeCalEdit === 'function') closeCalEdit();
       else sheetSet(name, false, true);
@@ -4788,6 +4867,7 @@ function overlaySet(name, open, done){
   if(open){
     var wasOpen = st.open;
     st.open = true;
+    el.style.pointerEvents = '';
     el.style.display = 'block';
     if(!wasOpen && !st.spring && !st.dragging){ el.scrollTop = 0; st.x = w; }
     overlayRender(name);
@@ -4799,6 +4879,8 @@ function overlaySet(name, open, done){
   } else {
     if(!st.open && !st.spring){ if(done) done(); return; }
     st.open = false;
+    if(typeof setOverlayOpen === 'function') setOverlayOpen(name, false);
+    el.style.pointerEvents = 'none';
     var finish = function(){
       el.style.display = 'none';
       el.style.opacity = ''; el.style.boxShadow = '';
@@ -4817,6 +4899,9 @@ function initOverlayMotion(name){
   if(!el) return;
   st.open = false; st.x = 0; el.style.display = 'none';
   el.style.transition = 'none';
+  if(!el.querySelector('.overlay-drag-edge')){
+    var edge=document.createElement('div'); edge.className='overlay-drag-edge'; el.appendChild(edge);
+  }
   var drag = null;
   el.addEventListener('pointerdown', function(ev){
     if(ev.pointerType === 'mouse' && ev.button !== 0) return;
@@ -4831,8 +4916,8 @@ function initOverlayMotion(name){
     var dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
     drag.tracker.push(ev.clientX, ev.clientY);
     if(!drag.axis){
-      if(Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      if(dx > 0 && dx > Math.abs(dy) * 0.85){
+      if(Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+      if(dx > 0 && dx > Math.abs(dy) * 0.6){
         drag.axis = 'x';
         st.dragging = true;
         if(st.spring){ st.spring.cancel(); st.spring = null; drag.startX = st.x; drag.sx = ev.clientX; dx = 0; }
@@ -4859,7 +4944,7 @@ function initOverlayMotion(name){
     motionBusy(false);
     if(moved) suppressNextClick();
     var w = window.innerWidth || 390;
-    if(!cancelled && ((vel > 0.35 && st.x > 16) || st.x > w * 0.22)){
+    if(!cancelled && ((vel > 0.25 && st.x > 10) || st.x > w * 0.15)){
       var closeFn = name === 'profile' ? window.closeProfile :
                     name === 'settings' ? window.closeSettings : window.closeWeightView;
       if(closeFn) closeFn();
