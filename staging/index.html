@@ -1606,6 +1606,92 @@ details.prog-fold>summary{min-height:54px!important}
 #roadCloseHandle{padding:8px 0 2px}
 .road-close-handle .grab{margin-bottom:5px}
 </style>
+
+<style>
+/* ===== 3.7.3 Top example 3 'One glass bar' + tiny resize =====
+   Exact example values; NO backdrop blur (perf) — fill keeps the look.
+   Theme tokens mapped where sensible (accent/muted/ink/track). */
+#page-tracker{gap:9px;padding-top:calc(2px + env(safe-area-inset-top))!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+#page-tracker .hero-card,#page-tracker .stat-grid,#page-tracker .meals-head,
+#page-tracker .meals-card,#page-tracker .workout-glass-card{margin:0!important}
+/* Road line */
+#roadHint{width:100%;min-height:36px;padding-top:2px;margin:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .32s var(--spring),opacity .2s ease}
+#roadHint .road-handle{width:34px!important;height:4px!important;border-radius:999px;background:rgba(94,234,212,.75)!important;margin:0!important}
+#roadHint .road-label{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px!important;font-weight:700;letter-spacing:.02em;color:#8fe9da;line-height:1.15}
+#roadHint .chev2{display:none!important}
+#roadHint:active{transform:translateY(3px)}
+/* One glass bar */
+.tracker-bar{margin-top:2px;display:flex;align-items:center;gap:7px;border-radius:26px;padding:9px 9px 9px 16px;
+  background:linear-gradient(150deg,rgba(255,255,255,.15),rgba(255,255,255,.06) 55%,rgba(255,255,255,.09))!important;
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 28px rgba(2,8,28,.22)}
+.tracker-titles{flex:1;min-width:0}
+.tracker-today{font-size:24px!important;font-weight:800;letter-spacing:-.035em;line-height:1.02!important;margin:0!important;color:var(--ink)}
+.tracker-dateline{display:flex;align-items:center;gap:6px;margin-top:1px;font-size:11.5px;font-weight:650;color:#aebdd4;white-space:nowrap;line-height:1.3}
+.sync-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgba(94,234,212,.85)}
+.sync-dot.syncing{background:var(--amber);box-shadow:0 0 8px rgba(245,184,61,.85)}
+.sync-dot.offline{background:#f87171;box-shadow:0 0 8px rgba(248,113,113,.8)}
+#trackerDayKicker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#syncStatus{position:static!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;font-size:11.5px!important;font-weight:650;color:#aebdd4!important;letter-spacing:-.02em;opacity:1!important;pointer-events:none;white-space:nowrap}
+#syncStatus:empty{display:none}
+.tracker-bar .weight-chip{flex:0 0 auto;min-height:36px;height:36px!important;padding:0 10px!important;font-size:13.5px!important;font-weight:750;border-radius:999px;background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.22)!important;color:var(--ink)!important;box-shadow:none!important;font-variant-numeric:tabular-nums}
+.tracker-bar .icon-btn{flex:0 0 auto;width:36px!important;height:36px!important;padding:9px!important;border-radius:50%;background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.2)!important;color:var(--ink);box-shadow:none!important;display:flex;align-items:center;justify-content:center}
+.tracker-bar .icon-btn svg{width:18px!important;height:18px!important;display:block}
+/* Hero */
+#page-tracker .hero-card{border-radius:28px!important;padding:13px 16px!important;gap:16px!important}
+#page-tracker .hero-ring{flex:0 0 122px!important;width:122px!important;height:122px!important}
+#page-tracker .hero-ring svg{width:122px!important;height:122px!important;display:block}
+#calArcEaten{font-size:28px!important;font-variant-numeric:tabular-nums}
+#calArcGoal{font-size:11.5px!important;color:#b4c2da!important;margin-top:4px!important}
+#calArcLeft{font-size:30px!important;font-variant-numeric:tabular-nums}
+.hero-left-label{font-size:13px!important;margin:3px 0 14px!important;color:var(--muted)}
+.protein-row{margin:0 0 6px!important;font-size:13.5px!important}
+.protein-row b{font-size:13.5px!important;font-variant-numeric:tabular-nums}
+.protein-bar{height:7px!important;margin:0!important;background:var(--track)}
+.protein-bar i{background:linear-gradient(90deg,#38bdf8,#5eead4)!important}
+/* Tiles */
+#page-tracker .stat-grid{gap:9px!important}
+#page-tracker .stat-tile{border-radius:22px!important;padding:11px 12px 10px!important;min-height:0!important}
+#page-tracker .stat-icon{width:19px!important;height:19px!important;margin:0!important}
+#page-tracker .stat-icon svg{width:19px!important;height:19px!important}
+#page-tracker .stat-value{font-size:19px!important;font-weight:800;margin-top:5px;line-height:1.15;font-variant-numeric:tabular-nums}
+#page-tracker .stat-label{font-size:12px!important;color:#b4c2da!important;margin-top:2px!important}
+#page-tracker .water-minus{width:36px!important;height:36px!important;top:7px!important;right:7px!important;font-size:18px!important}
+/* Meals */
+#page-tracker .meals-head{padding:3px 4px 0;margin:0!important}
+#page-tracker .meals-head h2{font-size:20px!important}
+#page-tracker .meals-head span{font-size:13px!important;color:#aebdd4!important}
+#page-tracker .meals-card{border-radius:26px!important;padding:4px 16px!important;flex:1 1 auto!important;min-height:0!important}
+#page-tracker .meal-row{flex:1 1 auto!important;min-height:44px!important;padding:9px 0!important;gap:13px!important;border-bottom:1px solid rgba(255,255,255,.1)}
+#page-tracker .meal-row:last-child{border-bottom:0}
+#page-tracker .meal-tick{flex:0 0 34px!important;width:34px!important;height:34px!important}
+#page-tracker .meal-name{font-size:16.5px!important;font-weight:730}
+#page-tracker .meal-time{font-size:12.5px!important;color:#aebdd4!important;margin-top:2px!important}
+#page-tracker .meal-cal{font-size:15px!important;font-weight:730;font-variant-numeric:tabular-nums}
+/* Workout */
+#page-tracker .workout-glass-card{border-radius:24px!important;padding:11px 14px!important;gap:12px!important;min-height:0!important}
+#page-tracker .workout-icon{flex:0 0 42px!important;width:42px!important;height:42px!important}
+#workoutPartLabel{font-size:17px!important;font-weight:780}
+#workoutSubLabel{font-size:12.5px!important;color:#aebdd4!important;margin-top:2px!important}
+.workout-pill{font-size:12.5px!important;font-weight:730;padding:7px 13px!important}
+/* Footer */
+#trackerFoot{margin:0!important;text-align:center;font-size:12px!important;line-height:1.5;color:#93a5c2!important}
+#appVersionFooter{margin:auto 0 0!important;padding:0!important;text-align:center;font-size:12px!important;line-height:1.5;color:#7186a8!important}
+/* Entries dropdown (Weight screen) */
+#rxChangerSheet,#foodCard,#calEditSheet{touch-action:none!important}
+#wvEntriesFold{margin:18px 0 0!important}
+#wvEntriesFold .fold-body{padding:0 16px 8px}
+#wvEntries{margin:0;padding:0;list-style:none}
+#wvEntries li{padding:11px 2px}
+#wvEntries li:last-child{border-bottom:0}
+#weightView .wv-title{font-size:22px;margin:0}
+@media(max-width:380px){
+  #page-tracker .hero-card{gap:12px!important;padding:12px 13px!important}
+  #page-tracker .hero-ring{flex-basis:112px!important;width:112px!important;height:112px!important}
+  #page-tracker .hero-ring svg{width:112px!important;height:112px!important}
+  #page-tracker .stat-value{font-size:17.5px!important}
+}
+</style>
 </head>
 <body data-section="tracker">
 <div id="welcomeOverlay" style="display:flex;position:fixed;inset:0;z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;overflow:hidden">
@@ -1630,11 +1716,11 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.2</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.3</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 13, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:4px"><b style="font-size:16px">Smooth road pins</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Road pins no longer jerk or jump when you tap them, dates fit their boxes, and you can swipe down anywhere on the Change plan sheet to close it.</p></div>
+    <div style="margin-bottom:4px"><b style="font-size:16px">New top bar</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">One clean glass bar up top, everything sized to fit the first screen, weigh-in entries tucked into a dropdown, swipe to go back instead of buttons, and the Change plan sheet now follows your finger when you swipe it down.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
 </div>
@@ -1650,27 +1736,24 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 </div>
 <div class="pager" id="pager">
 <div class="page" id="page-tracker">
-<div id="roadHint" onclick="openRoadDown()" role="button" aria-label="Open The Road Down">
+<div id="roadHint" onclick="openRoadDown()" role="button" aria-label="Open The Road">
   <div class="road-handle"></div>
-  <div class="road-label"><span>The Road Down</span><span class="chev2">&#8964;</span></div>
+  <div class="road-label"><span>The Road</span></div>
 </div>
-<div class="tracker-header">
-  <div>
-    <div class="tracker-kicker" id="trackerDayKicker">Today</div>
+<div class="tracker-bar">
+  <div class="tracker-titles">
     <div class="tracker-today">Today</div>
-    <p id="syncStatus">Sync: …</p>
+    <div class="tracker-dateline"><span class="sync-dot" id="syncDot" aria-hidden="true"></span><span id="trackerDayKicker">Today</span><span id="syncStatus" role="status"></span></div>
   </div>
-  <div class="tracker-tools">
     <button class="weight-chip" id="weightChip" onclick="openWeightView()" aria-label="Open weight">116 lb</button>
     <button class="icon-btn" onclick="showReminders()" aria-label="Reminders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
     <button class="icon-btn" onclick="openProfile()" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
-  </div>
 </div>
 <div class="card hero-card pressable" id="calArcCard" onclick="openFood()" role="button" aria-label="Add food">
   <div class="hero-ring">
-    <svg viewBox="0 0 136 136" aria-hidden="true">
-      <circle cx="68" cy="68" r="61" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="14"/>
-      <circle id="calArcFill" cx="68" cy="68" r="61" fill="none" stroke="#5eead4" stroke-width="14" stroke-linecap="round" stroke-dasharray="383.3" stroke-dashoffset="383.3" transform="rotate(-90 68 68)"/>
+    <svg viewBox="0 0 122 122" aria-hidden="true">
+      <circle cx="61" cy="61" r="52" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="11"/>
+      <circle id="calArcFill" cx="61" cy="61" r="52" fill="none" stroke="#5eead4" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 61 61)"/>
     </svg>
     <div class="hero-ring-center">
       <div id="calArcEaten">0</div>
@@ -1712,7 +1795,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
   </div>
   <span class="workout-pill" id="workoutPill">To do</span>
 </div>
-<p id="trackerFoot" style="text-align:center;font-size:12.5px;color:rgba(255,255,255,.45);margin:2px 0 12px">—</p>
+<p id="trackerFoot">—</p>
 <div id="foodBackdrop" onclick="closeFood()"></div>
 <div id="calEditBackdrop" onclick="closeCalEdit()"></div>
 <div class="card" id="calEditSheet" style="display:none">
@@ -1734,7 +1817,6 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 </div>
 <div class="card" id="foodCard" style="display:none">
   <div class="sheet-handle"></div>
-  <button class="sheet-close" onclick="closeFood()" aria-label="Close">×</button>
   <div class="screen-head" style="margin-bottom:12px">
     <div><div class="kicker" id="foodKicker">— cal left</div><div class="screen-title">Add food</div></div>
   </div>
@@ -1788,7 +1870,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
     <button onclick="addMeal()">Add</button>
   </div>
 </div>
-<p id="appVersionFooter" style="text-align:center;font-size:12px;color:#5b6b8c;margin:18px 0 8px">v3.4.1</p>
+<p id="appVersionFooter">v3.7.3</p>
 </div>
 <div class="page" id="page-calendar">
 <div class="screen-head">
@@ -1933,10 +2015,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 
 
 <div id="weightView" style="display:none;position:fixed;inset:0;z-index:900;background:transparent;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))">
-  <div style="display:flex;align-items:center;gap:10px">
-    <button class="secondary" onclick="closeWeightView()">‹ Back</button>
-    <h1 style="font-size:22px;margin:0">Weight</h1>
-  </div>
+  <h1 class="wv-title">Weight</h1>
   <h1 style="font-size:84px;line-height:1;text-align:center;margin:28px 0 6px"><span id="wvBig">—</span> <span style="font-size:30px;color:var(--accent)">lb</span></h1>
   <p class="sub" id="wvSub" style="text-align:center">—</p>
   <div class="card" style="margin-top:22px">
@@ -1963,8 +2042,10 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
     <p class="small" id="wvTrackPace" style="margin:4px 0 0;color:var(--accent2)">—</p>
     <div id="wvTrackDates" style="margin-top:10px"></div>
   </div>
-  <h2 style="margin-top:18px">Entries</h2>
-  <ul id="wvEntries"></ul>
+  <details class="card prog-fold" id="wvEntriesFold">
+    <summary><span class="fold-title">Entries</span><span class="fold-sub" id="wvEntriesSub">—</span><span class="fold-chev">›</span></summary>
+    <div class="fold-body"><ul id="wvEntries"></ul></div>
+  </details>
 </div>
 
 
@@ -2176,7 +2257,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.7.2';
+var APP_VERSION='3.7.3';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 var LS_KEY = 'lockin_homescreen_v1';
@@ -2246,7 +2327,7 @@ try{
 /* 3.6.9: fresh installs (no saved state) also get calendar defaults */
 if(!state.calEvents){ try{ state.calEvents = buildDefaultCalEvents(); }catch(e){} }
 var __syncTimer=null, __suppressSync=false, __syncPending=false, __syncRetryTimer=null, __syncInFlight=false;
-function setSyncStatus(s){var el=document.getElementById('syncStatus'); if(el) el.textContent='Sync: '+s;}
+function setSyncStatus(s){var el=document.getElementById('syncStatus'); var dot=document.getElementById('syncDot'); var t=(s==='synced')?'':('· '+s); if(el) el.textContent=t; if(dot){ dot.className='sync-dot'+(s==='synced'?'':(String(s).indexOf('syncing')===0?' syncing':' offline')); dot.title='Sync: '+s; } var line=document.querySelector('.tracker-dateline'); if(line) line.title='Sync: '+s; }
 function normalizeDeleted(d){
   var out={meals:[],workouts:[],weights:[],sleep:[]};
   if(d && typeof d==='object'){ for(var k in out){ if(Array.isArray(d[k])) out[k]=d[k].filter(function(x){return typeof x==='string';}).slice(-500); } }
@@ -2382,7 +2463,7 @@ function updateHeader(plan){
     else { t.textContent='Today'; }
   }
   var k=document.getElementById('trackerDayKicker');
-  if(k) k.textContent=DAYNAMES[new Date().getDay()];
+  if(k){ var __now=new Date(); k.textContent=DAYNAMES[__now.getDay()]+', '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][__now.getMonth()]+' '+__now.getDate(); }
   var chip=document.getElementById('weightChip');
   if(chip) chip.textContent=currentWeight()+' lb';
   var mk=document.getElementById('calMonthKicker');
@@ -3355,10 +3436,10 @@ function renderCalArc(cal,plan){
   if(window.__motionRing) window.__motionRing.set(pct, cal);
   else if(!window.__openingLanded && document.getElementById('welcomeOverlay') && document.getElementById('welcomeOverlay').style.display!=='none'){
     /* 3.7.1: hold ring/count at 0 behind welcome; sweep only as tracker lands */
-    window.__pendingCal={pct:pct,cal:cal}; arc.style.transition='none'; arc.style.strokeDashoffset='383.3';
+    window.__pendingCal={pct:pct,cal:cal}; arc.style.transition='none'; arc.style.strokeDashoffset='326.7';
     var __ce=document.getElementById('calArcEaten'); if(__ce) __ce.textContent='0'; __calShown=0;
   }
-  else { arc.style.strokeDashoffset=(383.3*(1-pct)).toFixed(1); animateCalNumber(cal); }
+  else { arc.style.strokeDashoffset=(326.7*(1-pct)).toFixed(1); animateCalNumber(cal); }
   var goal=document.getElementById('calArcGoal');
   if(goal) goal.textContent='of '+plan.cal.toLocaleString()+' cal';
   var left=plan.cal-cal;
@@ -3621,6 +3702,9 @@ function renderWeightChart(){
   renderTrack();
   var ent=document.getElementById('wvEntries');
   if(ent) ent.innerHTML=state.weights.slice().reverse().map(function(w){return '<li><div><b>'+w.lbs+' lb</b><small>'+w.date+(w.time?' at '+w.time:'')+'</small></div><button class="danger" onclick="delWeight(\''+w.id+'\')">Delete</button></li>';}).join('')||'<li class="small">No weigh-ins yet.</li>';
+  var entSub=document.getElementById('wvEntriesSub');
+  if(entSub){ var __n=state.weights.length, __last=latestWeight();
+    entSub.textContent=__n?(__n+(__n===1?' entry':' entries')+(__last?(' · latest '+__last.lbs+' lb'):'')):'No weigh-ins yet'; }
 }
 function renderTrack(){
   var cur=currentWeight();
@@ -4453,7 +4537,7 @@ function closeRoadChanger(velPxMs){
     var now=Date.now(); if(now>drag.lastT) drag.vel=(ev.clientY-drag.lastY)/(now-drag.lastT);
     drag.lastY=ev.clientY; drag.lastT=now;
     if(!drag.axis){
-      if(Math.abs(dx)<5&&Math.abs(dy)<5) return;
+      if(Math.abs(dx)<2&&Math.abs(dy)<2) return;
       if(dy>0&&dy>Math.abs(dx)*0.6){
         drag.axis='y'; __rxChanger.dragging=true;
         if(__rxChanger.spring){ __rxChanger.spring.cancel(); __rxChanger.spring=null; drag.startY=__rxChanger.y; drag.sy=ev.clientY; dy=0; }
@@ -4471,8 +4555,8 @@ function closeRoadChanger(velPxMs){
     drag=null; __rxChanger.dragging=false;
     if(!wasY) return;
     if(moved&&typeof suppressNextClick==='function') suppressNextClick();
-    if(!cancelled&&(vel>0.25||__rxChanger.y>60)) closeRoadChanger(Math.max(vel,0));
-    else openRoadChanger(Math.min(vel,0));
+    if(!cancelled&&(__rxChanger.y>70||(vel>0.45&&__rxChanger.y>24))) closeRoadChanger(Math.min(Math.max(vel,0),1.4));
+    else openRoadChanger(Math.max(Math.min(vel,0),-1.4));
   }
   e.sheet.addEventListener('pointerup',function(ev){ endDrag(ev,false); },{passive:true});
   e.sheet.addEventListener('pointercancel',function(ev){ endDrag(ev,true); },{passive:true});
@@ -4513,26 +4597,31 @@ function closeRoadChanger(velPxMs){
       return;
     }
     if(!tdrag.axis){
-      if(Math.abs(dx)<6&&Math.abs(dy)<6){ tdrag.lastY=t.clientY; tdrag.lastT=nowT; return; }
-      if(dy>0&&dy>Math.abs(dx)*0.6){
-        if(tdrag.fromHead||e.sheet.scrollTop<=0){
-          rxStartTouchDrag(t.clientY);
-          if(ev.cancelable) ev.preventDefault();
-          tdrag.moved=true;
-          rxChangerRender();
-        }else tdrag.axis='scroll';
+      if(Math.abs(dx)<2&&Math.abs(dy)<2){ tdrag.lastY=t.clientY; tdrag.lastT=nowT; return; }
+      if(dy>0&&dy>Math.abs(dx)*0.6&&(tdrag.fromHead||e.sheet.scrollTop<=0)){
+        /* follow from the FIRST movement: anchor at touchstart, so the
+           sheet is already dy px down — continuous, no threshold jump */
+        rxStartTouchDrag(tdrag.sy);
+        if(ev.cancelable) ev.preventDefault();
+        tdrag.moved=true;
+        __rxChanger.y=Math.max(0,tdrag.startSheetY+dy);
+        rxChangerRender();
       }else if(Math.abs(dx)>Math.abs(dy)&&!tdrag.fromHead) tdrag.axis='x';
       else tdrag.axis='scroll';
       tdrag.lastY=t.clientY; tdrag.lastT=nowT;
       return;
     }
     if(tdrag.axis==='scroll'){
+      /* JS owns the gesture (touch-action:none): scroll content manually */
+      if(ev.cancelable) ev.preventDefault();
+      var delta=tdrag.lastY-t.clientY;
+      var before=e.sheet.scrollTop;
+      e.sheet.scrollTop=Math.max(0,before+delta);
       if(e.sheet.scrollTop<=0&&t.clientY>tdrag.lastY){
-        if(tdrag.topAnchorY===null) tdrag.topAnchorY=tdrag.lastY;
+        if(tdrag.topAnchorY===null) tdrag.topAnchorY=tdrag.lastY-(before>0?before:0);
         var excess=t.clientY-tdrag.topAnchorY;
-        if(excess>4){
+        if(excess>0){
           rxStartTouchDrag(tdrag.topAnchorY);
-          if(ev.cancelable) ev.preventDefault();
           tdrag.moved=true;
           __rxChanger.y=tdrag.startSheetY+excess;
           rxChangerRender();
@@ -4547,8 +4636,8 @@ function closeRoadChanger(velPxMs){
     tdrag=null; __rxChanger.dragging=false;
     if(!wasSheet) return;
     if(moved&&typeof suppressNextClick==='function') suppressNextClick();
-    if(!cancelled&&(vel>0.25||__rxChanger.y>60)) closeRoadChanger(Math.max(vel,0));
-    else openRoadChanger(Math.min(vel,0));
+    if(!cancelled&&(__rxChanger.y>70||(vel>0.45&&__rxChanger.y>24))) closeRoadChanger(Math.min(Math.max(vel,0),1.4));
+    else openRoadChanger(Math.max(Math.min(vel,0),-1.4));
   }
   e.sheet.addEventListener('touchend',function(){ endTouchDrag(false); },{passive:true});
   e.sheet.addEventListener('touchcancel',function(){ endTouchDrag(true); },{passive:true});
@@ -4566,16 +4655,17 @@ function closeRoadChanger(velPxMs){
       var now=Date.now(); if(now>pd.lastT) pd.vel=(ev.clientY-pd.lastY)/(now-pd.lastT);
       pd.lastY=ev.clientY; pd.lastT=now;
       if(!pd.axis){
-        if(Math.abs(dx)<5&&Math.abs(dy)<5) return;
+        if(Math.abs(dx)<2&&Math.abs(dy)<2) return;
         if(dy<0&&Math.abs(dy)>Math.abs(dx)*0.6){
           pd.axis='y'; __rxChanger.dragging=true;
           var els=rxChangerEls();
           if(__rxChanger.spring){ __rxChanger.spring.cancel(); __rxChanger.spring=null; }
-          __rxChanger.h=els.sheet.offsetHeight||600;
-          __rxChanger.y=__rxChanger.h;
-          __rxChanger.open=true;
-          els.wrap.classList.add('open'); els.wrap.setAttribute('aria-hidden','false');
           renderRoadDown();
+          els.wrap.classList.add('open'); els.wrap.setAttribute('aria-hidden','false');
+          __rxChanger.h=els.sheet.offsetHeight||600;
+          __rxChanger.y=__rxChanger.h+dy;
+          __rxChanger.open=true;
+          rxChangerRender();
           try{ line.setPointerCapture(ev.pointerId); }catch(err){}
         }else{ pd=null; return; }
       }
@@ -5439,7 +5529,8 @@ function initSheetMotion(name){
     motionBusy(false);
     if(moved) suppressNextClick();
     var h = st.h || 500;
-    if(!cancelled && ((vel > 0.25 && st.y > 10) || st.y > 60)){
+    vel = Math.max(-1.4, Math.min(1.4, vel));
+    if(!cancelled && ((vel > 0.45 && st.y > 24) || st.y > 70)){
       if(name === 'food' && typeof closeFood === 'function') closeFood();
       else if(name === 'caledit' && typeof closeCalEdit === 'function') closeCalEdit();
       else sheetSet(name, false, true);
@@ -5497,7 +5588,6 @@ function initSheetMotion(name){
       tdrag.moved = true;
       var raw = tdrag.startSheetY + (t.clientY - tdrag.anchorY);
       if(raw <= 0){
-        /* pushed back past the top: sheet parks, content scrolls instead */
         st.y = 0;
         d.el.scrollTop = -raw;
       } else {
@@ -5509,17 +5599,14 @@ function initSheetMotion(name){
       return;
     }
     if(!tdrag.axis){
-      if(Math.abs(dx) < 6 && Math.abs(dy) < 6) { tdrag.lastY = t.clientY; return; }
-      if(dy > 0 && dy > Math.abs(dx) * 0.6){
-        if(tdrag.fromHandle || d.el.scrollTop <= 0){
-          startSheetTouchDrag(t.clientY);
-          if(ev.cancelable) ev.preventDefault();
-          tdrag.moved = true;
-          st.y = tdrag.startSheetY;
-          sheetRender(name);
-        } else {
-          tdrag.axis = 'scroll'; /* content scrolls first */
-        }
+      if(Math.abs(dx) < 2 && Math.abs(dy) < 2) { tdrag.lastY = t.clientY; return; }
+      if(dy > 0 && dy > Math.abs(dx) * 0.6 && (tdrag.fromHandle || d.el.scrollTop <= 0)){
+        /* anchor at touchstart: sheet follows from first movement */
+        startSheetTouchDrag(tdrag.sy);
+        if(ev.cancelable) ev.preventDefault();
+        tdrag.moved = true;
+        st.y = Math.max(0, tdrag.startSheetY + dy);
+        sheetRender(name);
       } else if(Math.abs(dx) > Math.abs(dy) && !tdrag.fromHandle){
         tdrag.axis = 'x';
       } else {
@@ -5529,14 +5616,15 @@ function initSheetMotion(name){
       return;
     }
     if(tdrag.axis === 'scroll'){
-      /* Overscroll transfer: finger still moving down after content
-         reached the top -> sheet takes over from that exact point. */
+      if(ev.cancelable) ev.preventDefault();
+      var delta = tdrag.lastY - t.clientY;
+      var before = d.el.scrollTop;
+      d.el.scrollTop = Math.max(0, before + delta);
       if(d.el.scrollTop <= 0 && t.clientY > tdrag.lastY){
-        if(tdrag.topAnchorY === null) tdrag.topAnchorY = tdrag.lastY;
+        if(tdrag.topAnchorY === null) tdrag.topAnchorY = tdrag.lastY - (before > 0 ? before : 0);
         var excess = t.clientY - tdrag.topAnchorY;
-        if(excess > 4){
+        if(excess > 0){
           startSheetTouchDrag(tdrag.topAnchorY);
-          if(ev.cancelable) ev.preventDefault();
           tdrag.moved = true;
           st.y = tdrag.startSheetY + excess;
           sheetRender(name);
@@ -5823,7 +5911,7 @@ function ringDraw(pct){
   var arc = _ringArc || (_ringArc = document.getElementById('calArcFill'));
   if(arc){
     arc.style.transition = 'none';
-    arc.style.strokeDashoffset = (383.3 * (1 - clamp(pct, 0, 1))).toFixed(1);
+    arc.style.strokeDashoffset = (326.7 * (1 - clamp(pct, 0, 1))).toFixed(1);
   }
 }
 function ringAnimateTo(pct, cal, dur){
