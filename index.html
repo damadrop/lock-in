@@ -7021,7 +7021,8 @@ if(document.readyState === 'loading'){
     if(saved.calEvents && typeof saved.calEvents==='object'){
       state.calEvents=state.calEvents||saved.calEvents;
     }
-    if(typeof save==='function') save();
+    /* Keep the stored log byte-for-byte. A copy already sits in the backup key.
+       The next real save, when the user logs something, writes the full record. */
   }
   function fillGate(){
     var p=readSaved()||{};
