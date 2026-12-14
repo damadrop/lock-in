@@ -1,30 +1,19 @@
-const CACHE_NAME = 'lock-in-pwa-v2';
-const CORE_URLS = ['./', './index.html'];
+const CACHE_NAME = 'lock-in-pwa-v3';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_URLS)).then(() => self.skipWaiting())
-  );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
+      .then(() => self.registration.unregister())
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  const request = event.request;
-  if (new URL(request.url).origin !== self.location.origin) {
-    return;
-  }
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-  event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request))
-  );
+  // Network only: never serve a stale app version.
+  event.respondWith(fetch(event.request, { cache: 'no-store' }));
 });
