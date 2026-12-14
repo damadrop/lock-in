@@ -1680,7 +1680,12 @@ details.prog-fold>summary{min-height:54px!important}
 #trackerFoot{margin:0!important;text-align:center;font-size:12px!important;line-height:1.5;color:#93a5c2!important}
 #appVersionFooter{margin:auto 0 0!important;padding:0!important;text-align:center;font-size:12px!important;line-height:1.5;color:#7186a8!important}
 /* Entries dropdown (Weight screen) */
-#rxChangerSheet,#foodCard,#calEditSheet{touch-action:none!important}
+/* 3.7.6: native momentum scroll inside sheets. JS manual scroll (3.7.3)
+   killed momentum and felt locked. Sheet drag-close only engages at
+   scrollTop 0 pulling down; normal scrolling is never blocked. */
+#rxChangerSheet,#foodCard,#calEditSheet{touch-action:pan-y!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#rxChangerSheet input[type=range]{touch-action:pan-x!important}
+#rxChangerSheet button,#foodCard button,#calEditSheet button{touch-action:pan-y}
 #wvEntriesFold{margin:18px 0 0!important}
 #wvEntriesFold .fold-body{padding:0 16px 8px}
 #wvEntries{margin:0;padding:0;list-style:none}
@@ -1691,7 +1696,8 @@ details.prog-fold>summary{min-height:54px!important}
    Old sheetUp CSS animation overrode inline transform on food/cal sheets
    (40px fade, then snap) — that read as teleporting. Remove it. */
 #foodCard,#calEditSheet{animation:none!important}
-#rxChangerSheet,#foodCard,#calEditSheet{will-change:transform}
+#rxChangerSheet,#foodCard,#calEditSheet{will-change:transform;transition:none!important}
+.pager{transition:none!important}
 #rxChangerBackdrop,#foodBackdrop,#calEditBackdrop{will-change:opacity}
 @media(max-width:380px){
   #page-tracker .hero-card{gap:12px!important;padding:12px 13px!important}
@@ -1724,11 +1730,11 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.5</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.6</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 13, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:4px"><b style="font-size:16px">Sounds and haptics work</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Tap sounds now actually play, haptics vibrate where your phone supports it, and the reminder toggles really remind you in the app.</p></div>
+    <div style="margin-bottom:4px"><b style="font-size:16px">Sheets fall smoothly</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Swipe Change plan or Add food down and it follows your finger, then falls closed smoothly instead of teleporting. Pages always snap fully into place too.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
 </div>
@@ -2265,7 +2271,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.7.5';
+var APP_VERSION='3.7.6';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 var LS_KEY = 'lockin_homescreen_v1';
@@ -4596,13 +4602,42 @@ function rxChangerRender(){
   e.sheet.style.transform='translate3d(0,'+__rxChanger.y.toFixed(2)+'px,0)';
   if(e.bd) e.bd.style.opacity=p.toFixed(3);
 }
+/* 3.7.6: timed fall, NOT a velocity spring. The old spring (stiffness
+   190 + release velocity up to 1.4px/ms) was front-loaded: most of the
+   ~765px happened in the first frames, so on a real iPhone it read as
+   teleporting closed. Gravity ease-in over 320-420ms instead; a flick
+   is only slightly faster, never instant. Snap-back ~250ms ease-out. */
 function rxChangerSpringTo(target,velPxMs,done){
   if(__rxChanger.spring){ __rxChanger.spring.cancel(); __rxChanger.spring=null; }
-  if(typeof Spring==='function'){
-    __rxChanger.spring=new Spring({from:__rxChanger.y,to:target,velocity:(velPxMs||0)*1000,stiffness:190,dampingRatio:0.94,
-      onUpdate:function(y){ __rxChanger.y=y; rxChangerRender(); },
-      onComplete:function(){ __rxChanger.spring=null; if(done) done(); }});
-  }else{ __rxChanger.y=target; rxChangerRender(); if(done) done(); }
+  var from=__rxChanger.y, dist=target-from;
+  if(Math.abs(dist)<0.5||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    __rxChanger.y=target; rxChangerRender(); if(done) done(); return;
+  }
+  var h=__rxChanger.h||600, dur;
+  if(dist>0){ /* falling closed */
+    dur=Math.round(300+120*Math.min(1,dist/h));
+    if(velPxMs>0.8) dur=Math.round(dur*0.82);
+    else if(velPxMs>0.45) dur=Math.round(dur*0.9);
+    dur=Math.max(320,Math.min(420,dur));
+  }else{ /* snap back up */
+    dur=Math.round(200+90*Math.min(1,-dist/h));
+  }
+  var anim={raf:null,done:false,start:0};
+  anim.cancel=function(){ if(anim.done) return; anim.done=true; if(anim.raf) cancelAnimationFrame(anim.raf); };
+  __rxChanger.spring=anim;
+  var step=function(ts){
+    if(anim.done) return;
+    if(!anim.start) anim.start=ts;
+    var t=Math.min(1,(ts-anim.start)/dur);
+    var ease=dist>0?Math.pow(t,1.8):1-Math.pow(1-t,3);
+    __rxChanger.y=from+dist*ease;
+    rxChangerRender();
+    if(t<1){ anim.raf=requestAnimationFrame(step); return; }
+    anim.done=true; __rxChanger.spring=null;
+    __rxChanger.y=target; rxChangerRender();
+    if(done) done();
+  };
+  anim.raf=requestAnimationFrame(step);
 }
 /* 3.7.4: tap-open slides up smoothly. The old spring (stiffness 190 over
    a ~800px sheet) finished in ~0.3s at very high peak speed — it read as
@@ -4664,7 +4699,7 @@ function closeRoadChanger(velPxMs){
   var drag=null;
   e.sheet.addEventListener('pointerdown',function(ev){
     if(ev.pointerType!=='mouse'||ev.button!==0) return; /* touch handled below */
-    if(ev.target.closest&&ev.target.closest('button,input,select,textarea')) return;
+    if(ev.target.closest&&ev.target.closest('input,select,textarea')) return;
     var fromHead=!!(ev.target.closest&&ev.target.closest('.rx-changer-head,.rx-changer-grab'));
     if(!fromHead&&e.sheet.scrollTop>0) return;
     drag={id:ev.pointerId,sx:ev.clientX,sy:ev.clientY,startY:__rxChanger.y,axis:null,moved:false,lastY:ev.clientY,lastT:Date.now(),vel:0};
@@ -4710,10 +4745,11 @@ function closeRoadChanger(velPxMs){
     if(__rxChanger.spring){ __rxChanger.spring.cancel(); __rxChanger.spring=null; }
     tdrag.startSheetY=__rxChanger.y;
     __rxChanger.h=e.sheet.offsetHeight||__rxChanger.h||600;
+    e.sheet.style.overflowY='hidden'; /* kill rubber-band while sheet follows finger */
   }
   e.sheet.addEventListener('touchstart',function(ev){
     if(ev.touches.length!==1){ tdrag=null; return; }
-    if(ev.target.closest&&ev.target.closest('button,input,select,textarea')){ tdrag=null; return; }
+    if(ev.target.closest&&ev.target.closest('input,select,textarea')){ tdrag=null; return; }
     var t=ev.touches[0];
     tdrag={sx:t.clientX,sy:t.clientY,lastY:t.clientY,lastT:Date.now(),vel:0,axis:null,
       draggingSheet:false,anchorY:0,startSheetY:__rxChanger.y,topAnchorY:null,moved:false,
@@ -4750,16 +4786,15 @@ function closeRoadChanger(velPxMs){
       return;
     }
     if(tdrag.axis==='scroll'){
-      /* JS owns the gesture (touch-action:none): scroll content manually */
-      if(ev.cancelable) ev.preventDefault();
-      var delta=tdrag.lastY-t.clientY;
-      var before=e.sheet.scrollTop;
-      e.sheet.scrollTop=Math.max(0,before+delta);
+      /* 3.7.6: native momentum scroll owns this — never preventDefault.
+         Only if content hits the top mid-gesture and the finger keeps
+         pulling down does the sheet take over (overscroll transfer). */
       if(e.sheet.scrollTop<=0&&t.clientY>tdrag.lastY){
-        if(tdrag.topAnchorY===null) tdrag.topAnchorY=tdrag.lastY-(before>0?before:0);
+        if(tdrag.topAnchorY===null) tdrag.topAnchorY=tdrag.lastY;
         var excess=t.clientY-tdrag.topAnchorY;
-        if(excess>0){
+        if(excess>6){
           rxStartTouchDrag(tdrag.topAnchorY);
+          if(ev.cancelable) ev.preventDefault();
           tdrag.moved=true;
           __rxChanger.y=tdrag.startSheetY+excess;
           rxChangerRender();
@@ -4772,6 +4807,7 @@ function closeRoadChanger(velPxMs){
     if(!tdrag) return;
     var wasSheet=tdrag.draggingSheet, moved=tdrag.moved, vel=tdrag.vel;
     tdrag=null; __rxChanger.dragging=false;
+    e.sheet.style.overflowY='';
     if(!wasSheet) return;
     if(moved&&typeof suppressNextClick==='function') suppressNextClick();
     if(!cancelled&&(__rxChanger.y>70||(vel>0.45&&__rxChanger.y>24))) closeRoadChanger(Math.min(Math.max(vel,0),1.4));
@@ -5198,20 +5234,53 @@ function pagerGoTo(i, animate, velocityPxMs){
     if(typeof render === 'function') render();
     return;
   }
-  pager.spring = new Spring({
-    from: pager.x, to: target,
-    velocity: (velocityPxMs || 0) * 1000,
-    stiffness: 175, dampingRatio: 0.94,
-    onUpdate: function(x){ pager.x = x; renderPagerTransform(); },
-    onComplete: function(){
-      pager.spring = null;
-      pagerEl.classList.remove('motion-active');
-      pagerHideFarPages();
-      if(typeof render === 'function') setTimeout(render, 90);
-    }
-  });
+  /* 3.7.6: timed ease snap ~300ms from wherever the pager is, landing
+     EXACTLY on the page boundary. Springs could be cancelled mid-flight
+     (gesture steal, rapid re-grab) leaving the pager stuck halfway. */
+  var from = pager.x, dist = target - from;
+  if(Math.abs(dist) < 0.5){
+    pager.x = target; renderPagerTransform();
+    pagerEl.classList.remove('motion-active');
+    pagerHideFarPages();
+    return;
+  }
+  var dur = Math.round(220 + 120 * Math.min(1, Math.abs(dist) / pager.width));
+  if(Math.abs(velocityPxMs || 0) > 0.6) dur = Math.round(dur * 0.85);
+  var anim = {raf:null, done:false, start:0};
+  anim.cancel = function(){ if(anim.done) return; anim.done = true; if(anim.raf) cancelAnimationFrame(anim.raf); };
+  pager.spring = anim;
+  var step = function(ts){
+    if(anim.done) return;
+    if(!anim.start) anim.start = ts;
+    var t = Math.min(1, (ts - anim.start) / dur);
+    var ease = 1 - Math.pow(1 - t, 3);
+    pager.x = from + dist * ease;
+    renderPagerTransform();
+    if(t < 1){ anim.raf = requestAnimationFrame(step); return; }
+    anim.done = true; pager.spring = null;
+    pager.x = target; renderPagerTransform();
+    pagerEl.classList.remove('motion-active');
+    pagerHideFarPages();
+    if(typeof render === 'function') setTimeout(render, 90);
+  };
+  anim.raf = requestAnimationFrame(step);
 }
 
+/* 3.7.6 watchdog: if the pager ever rests mid-page with no drag and no
+   animation running (cancel, gesture steal, interrupted snap), snap to
+   the nearest page. Never rest halfway. */
+var __pagerSnapTimer = null;
+function pagerSnapCheck(){
+  if(!pagerEl || pager.spring) return;
+  pager.width = pagerWidth();
+  var nearest = clamp(Math.round(-pager.x / pager.width), 0, ORDER.length - 1);
+  if(Math.abs(pager.x + nearest * pager.width) > 0.5) pagerGoTo(nearest, true, 0);
+  else if(pager.index !== nearest) pagerGoTo(nearest, true, 0);
+}
+function pagerSnapSoon(){
+  if(__pagerSnapTimer) clearTimeout(__pagerSnapTimer);
+  __pagerSnapTimer = setTimeout(function(){ __pagerSnapTimer = null; pagerSnapCheck(); }, 460);
+}
 function initPagerMotion(){
   if(!pagerEl || pager.ready) return;
   pager.ready = true;
@@ -5242,7 +5311,7 @@ function initPagerMotion(){
   }, {passive:true});
 
   pagerEl.addEventListener('pointermove', function(e){
-    if(window.__gestureLock && window.__gestureLock !== 'pager'){ drag = null; return; }
+    if(window.__gestureLock && window.__gestureLock !== 'pager'){ if(drag && drag.axis === 'x'){ drag = null; document.body.classList.remove('motion-lock-scroll'); pagerSnapCheck(); } else drag = null; return; }
     if(!drag || e.pointerId !== drag.id) return;
     var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     drag.tracker.push(e.clientX, e.clientY);
@@ -5283,7 +5352,7 @@ function initPagerMotion(){
     var vel = drag.tracker.velocity().x; /* px/ms */
     drag = null;
     if(window.__gestureLock === 'pager') window.__gestureLock = null;
-    if(!wasX) return;
+    if(!wasX){ pagerSnapCheck(); return; }
     document.body.classList.remove('motion-lock-scroll');
     motionBusy(false);
     if(moved) suppressNextClick();
@@ -5293,16 +5362,25 @@ function initPagerMotion(){
     if(!cancelled && vel < -0.25) target = clamp(Math.floor(-pager.x / pager.width) + 1, 0, ORDER.length - 1);
     if(!cancelled && vel > 0.25) target = clamp(Math.ceil(-pager.x / pager.width) - 1, 0, ORDER.length - 1);
     pagerGoTo(target, true, cancelled ? 0 : vel);
+    pagerSnapSoon();
   }
   pagerEl.addEventListener('pointerup', function(e){ endDrag(e, false); }, {passive:true});
   pagerEl.addEventListener('pointercancel', function(e){ endDrag(e, true); }, {passive:true});
+  pagerEl.addEventListener('lostpointercapture', function(e){ endDrag(e, true); }, {passive:true});
+  /* iOS can deliver the cancel/end to the window, not the pager */
+  window.addEventListener('pointerup', function(e){ endDrag(e, false); }, {passive:true});
+  window.addEventListener('pointercancel', function(e){ endDrag(e, true); }, {passive:true});
+  window.addEventListener('touchend', function(){ pagerSnapSoon(); }, {passive:true});
+  window.addEventListener('touchcancel', function(){ if(drag) endDrag(null, true); pagerSnapSoon(); }, {passive:true});
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) pagerSnapSoon(); });
 
   var resizeT = null;
   window.addEventListener('resize', function(){
     clearTimeout(resizeT);
     resizeT = setTimeout(function(){
       pager.width = pagerWidth();
-      if(!pager.spring){ pager.x = -pager.index * pager.width; renderPagerTransform(); }
+      if(pager.spring){ pager.spring.cancel(); pager.spring = null; }
+      pager.x = -pager.index * pager.width; renderPagerTransform(); pagerHideFarPages();
       if(window.__motionSeg) window.__motionSeg.update();
     }, 60);
   }, {passive:true});
@@ -5555,20 +5633,44 @@ function sheetRender(name){
   if(d.bd) d.bd.style.opacity = p.toFixed(3);
   setUnder(1 - 0.02 * p, 0);
 }
+/* 3.7.6: timed fall like the changer — no velocity spring fling.
+   Close: gravity ease-in 320-420ms. Snap-back: ~250ms ease-out. */
 function sheetSpring(name, target, velocityPxMs, done){
   var st = sheetState(name), d = sheetDef(name);
   if(st.spring){ st.spring.cancel(); st.spring = null; }
+  var from = st.y, dist = target - from;
+  if(Math.abs(dist) < 0.5 || REDUCED){
+    st.y = target; sheetRender(name);
+    if(d.el) d.el.classList.remove('motion-active');
+    if(done) done(); return;
+  }
+  var h = st.h || 500, dur;
+  if(dist > 0){
+    dur = Math.round(300 + 120 * Math.min(1, dist / h));
+    if(velocityPxMs > 0.8) dur = Math.round(dur * 0.82);
+    else if(velocityPxMs > 0.45) dur = Math.round(dur * 0.9);
+    dur = Math.max(320, Math.min(420, dur));
+  } else {
+    dur = Math.round(200 + 90 * Math.min(1, -dist / h));
+  }
   if(d.el) d.el.classList.add('motion-active');
-  st.spring = new Spring({
-    from: st.y, to: target, velocity: (velocityPxMs || 0) * 1000,
-    stiffness: 210, dampingRatio: 0.96,
-    onUpdate: function(y){ st.y = y; sheetRender(name); },
-    onComplete: function(){
-      st.spring = null;
-      if(d.el) d.el.classList.remove('motion-active');
-      if(done) done();
-    }
-  });
+  var anim = {raf:null, done:false, start:0};
+  anim.cancel = function(){ if(anim.done) return; anim.done = true; if(anim.raf) cancelAnimationFrame(anim.raf); };
+  st.spring = anim;
+  var step = function(ts){
+    if(anim.done) return;
+    if(!anim.start) anim.start = ts;
+    var t = Math.min(1, (ts - anim.start) / dur);
+    var ease = dist > 0 ? Math.pow(t, 1.8) : 1 - Math.pow(1 - t, 3);
+    st.y = from + dist * ease;
+    sheetRender(name);
+    if(t < 1){ anim.raf = requestAnimationFrame(step); return; }
+    anim.done = true; st.spring = null;
+    st.y = target; sheetRender(name);
+    if(d.el) d.el.classList.remove('motion-active');
+    if(done) done();
+  };
+  anim.raf = requestAnimationFrame(step);
 }
 /* 3.7.4: same smooth slide-up as the changer (timed ease, ~0.5s from
    below screen, backdrop in sync). Close/drag springs unchanged. */
@@ -5653,7 +5755,7 @@ function initSheetMotion(name){
   d.el.addEventListener('pointerdown', function(ev){
     if(ev.pointerType === 'touch') return; /* touch: handlers below */
     if(ev.pointerType === 'mouse' && ev.button !== 0) return;
-    if(ev.target.closest && ev.target.closest('input,select,textarea,button')) return;
+    if(ev.target.closest && ev.target.closest('input,select,textarea')) return;
     drag = {id:ev.pointerId, sx:ev.clientX, sy:ev.clientY, startY:st.y,
             axis:null, moved:false, tracker:new Tracker(),
             fromHandle: !!(ev.target.closest && ev.target.closest('.sheet-handle,.screen-head,.sheet-drag-zone')) || ev.clientY < window.innerHeight * 0.62};
@@ -5702,8 +5804,8 @@ function initSheetMotion(name){
       if(name === 'food' && typeof closeFood === 'function') closeFood();
       else if(name === 'caledit' && typeof closeCalEdit === 'function') closeCalEdit();
       else sheetSet(name, false, true);
-      /* close fns spring from current y with their own velocity 0;
-         retarget with flick velocity for a continuous feel */
+      /* 3.7.6: close fn timed-falls from current y; pass flick speed
+         by retargeting the same timed fall (never a spring fling) */
       if(st.spring){ var curY = st.y; st.spring.cancel(); st.y = curY;
         sheetSpring(name, h + 24, vel, function(){
           d.el.style.display = 'none';
@@ -5735,6 +5837,7 @@ function initSheetMotion(name){
     st.h = d.el.offsetHeight || st.h || 500;
     d.el.classList.add('motion-active');
     motionBusy(true);
+    d.el.style.overflowY = 'hidden'; /* kill rubber-band while sheet follows finger */
   }
   d.el.addEventListener('touchstart', function(ev){
     if(ev.touches.length !== 1) { tdrag = null; return; }
@@ -5784,15 +5887,14 @@ function initSheetMotion(name){
       return;
     }
     if(tdrag.axis === 'scroll'){
-      if(ev.cancelable) ev.preventDefault();
-      var delta = tdrag.lastY - t.clientY;
-      var before = d.el.scrollTop;
-      d.el.scrollTop = Math.max(0, before + delta);
+      /* 3.7.6: native momentum scroll owns this — never preventDefault.
+         Overscroll transfer only at the top, finger still pulling down. */
       if(d.el.scrollTop <= 0 && t.clientY > tdrag.lastY){
-        if(tdrag.topAnchorY === null) tdrag.topAnchorY = tdrag.lastY - (before > 0 ? before : 0);
+        if(tdrag.topAnchorY === null) tdrag.topAnchorY = tdrag.lastY;
         var excess = t.clientY - tdrag.topAnchorY;
-        if(excess > 0){
+        if(excess > 6){
           startSheetTouchDrag(tdrag.topAnchorY);
+          if(ev.cancelable) ev.preventDefault();
           tdrag.moved = true;
           st.y = tdrag.startSheetY + excess;
           sheetRender(name);
@@ -5808,6 +5910,7 @@ function initSheetMotion(name){
     var wasSheet = tdrag.draggingSheet, moved = tdrag.moved;
     var vel = tdrag.tracker.velocity().y;
     tdrag = null;
+    d.el.style.overflowY = '';
     if(!wasSheet) return;
     finishSheetDrag(vel, cancelled, moved);
   }
