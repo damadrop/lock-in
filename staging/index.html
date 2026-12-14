@@ -1449,6 +1449,23 @@ details.prog-fold>summary{min-height:54px!important}
 .overlay-drag-edge{position:fixed;top:0;bottom:0;left:0;width:30px;touch-action:none;z-index:6}
 #roadBackdrop{touch-action:none!important}
 @media(min-height:780px){#page-calendar,#page-calendar .tlcard{touch-action:none!important}}
+/* 3.6.9: calendar timeline fills the screen — rows distribute evenly,
+   Add/Change-times anchored below; many blocks still scroll naturally. */
+#timelineList{display:flex;flex-direction:column;flex:1 0 auto!important}
+#timelineList .tlrow{flex:1 1 0;min-height:58px;align-items:center}
+#page-calendar #calDetailList li{padding:4px 2px}
+#page-calendar>div:has(>.cal-add-btn){margin-top:8px!important}
+#page-calendar #scheduleTimes{margin-top:10px!important}
+#timelineList .tlcard{align-self:center}
+#timelineList .tltime{align-self:center;padding-top:0}
+#timelineList .nowrow{flex:0 0 auto}
+/* Hold-to-delete armed state: clear lift so Jacob knows it grabbed */
+.tlcard.pickup{transform:scale(1.03);border-color:rgba(255,90,90,.75)!important;box-shadow:0 14px 34px rgba(2,6,23,.5),0 0 0 1px rgba(255,90,90,.35)!important;z-index:3;position:relative}
+/* Undo toast */
+#undoToast{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1200;display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:20px;background:rgba(16,30,66,.94);border:1px solid rgba(255,255,255,.22);box-shadow:0 16px 44px rgba(2,6,23,.55);color:#fff;font-size:15px;font-weight:650;transform:translateY(140%);opacity:0;transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3s ease;pointer-events:none}
+#undoToast.show{transform:translateY(0);opacity:1;pointer-events:auto}
+#undoToast span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#undoToast button{flex:0 0 auto;background:rgba(94,234,212,.18);border:1px solid rgba(94,234,212,.55);color:#5eead4;font-weight:800;font-size:15px;border-radius:999px;padding:8px 18px}
 </style>
 </head>
 <body data-section="tracker">
@@ -1470,11 +1487,11 @@ details.prog-fold>summary{min-height:54px!important}
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.6.8</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.6.9</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 13, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:4px"><b style="font-size:16px">Glass design</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Bug fixes: Progress rows fixed, sleep average fixed, no empty gap, and swipes are forgiving — diagonal and imperfect swipes work.</p></div>
+    <div style="margin-bottom:4px"><b style="font-size:16px">Glass design</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Pull the Add Food sheet down from anywhere to close it. Calendar blocks now need a hold first, then swipe to delete — no more accidental deletes, and you can undo.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
 </div>
@@ -1976,7 +1993,7 @@ details.prog-fold>summary{min-height:54px!important}
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.6.8';
+var APP_VERSION='3.6.9';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 var LS_KEY = 'lockin_homescreen_v1';
@@ -2043,6 +2060,8 @@ try{
     applyTombstonesTo(state);
   }}
 }catch(e){}
+/* 3.6.9: fresh installs (no saved state) also get calendar defaults */
+if(!state.calEvents){ try{ state.calEvents = buildDefaultCalEvents(); }catch(e){} }
 var __syncTimer=null, __suppressSync=false, __syncPending=false, __syncRetryTimer=null, __syncInFlight=false;
 function setSyncStatus(s){var el=document.getElementById('syncStatus'); if(el) el.textContent='Sync: '+s;}
 function normalizeDeleted(d){
@@ -2508,12 +2527,15 @@ function renderDragCalendar(){
       el.setPointerCapture(e.pointerId);
       clearHold();
       holdTimer=setTimeout(function(){
-        if(!dragging) return;
+        if(!dragging || mode) return;
         armed=true;
+        window.__gestureLock='calcard';
         el.classList.add('pickup');
         el.style.touchAction='none';
+        var sub=el.querySelector('small');
+        if(sub && el._origSub===undefined){ el._origSub=sub.textContent; sub.textContent='Swipe left to delete · drag to move'; }
         if(navigator.vibrate){ try{ navigator.vibrate(10); }catch(err){} }
-      }, 450);
+      }, 400);
     });
     el.addEventListener('pointermove', function(e){
       if(e.pointerType==='touch') return;
@@ -2521,9 +2543,11 @@ function renderDragCalendar(){
       var dx=e.clientX-startX, dy=e.clientY-startY;
       if(!mode){
         if(Math.abs(dx)>10 || Math.abs(dy)>10){
-          if(Math.abs(dx)>Math.abs(dy)*0.6){ mode='x'; }
-          else if(armed){ mode='y'; }
-          else { mode='scroll'; clearHold(); }
+          /* 3.6.9: plain swipe NEVER deletes/moves a block. Only after a
+             hold arms the card does swipe-left delete / drag move it. */
+          if(!armed){ mode='scroll'; clearHold(); }
+          else if(Math.abs(dx)>Math.abs(dy)*0.6){ mode='x'; }
+          else { mode='y'; }
         }
         else return;
       }
@@ -2545,8 +2569,10 @@ function renderDragCalendar(){
       if(e.pointerType==='touch') return;
       if(!dragging) return; dragging=false;
       clearHold();
+      if(window.__gestureLock==='calcard') window.__gestureLock=null;
       var dx=e.clientX-startX, dy=e.clientY-startY;
       el.classList.remove('pickup','tl-dragging');
+      if(el._origSub!==undefined){ var _s=el.querySelector('small'); if(_s && mode!=='y') _s.textContent=el._origSub; el._origSub=undefined; }
       el.style.touchAction='';
       var ev = state.calEvents[day].find(function(x){return x.id===el.getAttribute('data-id');});
       if(mode==='x' && el._swipeX<-55 && ev && !ev.fixed){
@@ -2573,8 +2599,10 @@ function renderDragCalendar(){
     el.addEventListener('pointercancel', function(e){
       if(e.pointerType==='touch') return;
       dragging=false; clearHold();
+      if(window.__gestureLock==='calcard') window.__gestureLock=null;
       el.style.transform=''; el.style.opacity='';
       el.classList.remove('pickup','tl-dragging');
+      if(el._origSub!==undefined){ var _s=el.querySelector('small'); if(_s) _s.textContent=el._origSub; el._origSub=undefined; }
       el.style.touchAction='';
       el._newStart=undefined; el._swipeX=undefined;
     });
@@ -2590,12 +2618,15 @@ function renderDragCalendar(){
       origStart = ev ? ev.start : 0;
       clearHold();
       holdTimer=setTimeout(function(){
-        if(!dragging) return;
+        if(!dragging || mode) return;
         armed=true;
+        window.__gestureLock='calcard';
         el.classList.add('pickup');
         el.style.touchAction='none';
+        var sub=el.querySelector('small');
+        if(sub && el._origSub===undefined){ el._origSub=sub.textContent; sub.textContent='Swipe left to delete · drag to move'; }
         if(navigator.vibrate){ try{ navigator.vibrate(10); }catch(err){} }
-      }, 450);
+      }, 400);
     }, {passive:true});
     el.addEventListener('touchmove', function(e){
       if(!dragging || e.touches.length!==1) return;
@@ -2603,9 +2634,11 @@ function renderDragCalendar(){
       var dx=t.clientX-startX, dy=t.clientY-startY;
       if(!mode){
         if(Math.abs(dx)>10 || Math.abs(dy)>10){
-          if(Math.abs(dx)>Math.abs(dy)*0.6){ mode='x'; }
-          else if(armed){ mode='y'; }
-          else { mode='scroll'; clearHold(); }
+          /* 3.6.9: plain swipe NEVER deletes/moves a block. Only after a
+             hold arms the card does swipe-left delete / drag move it. */
+          if(!armed){ mode='scroll'; clearHold(); }
+          else if(Math.abs(dx)>Math.abs(dy)*0.6){ mode='x'; }
+          else { mode='y'; }
         }
         else return;
       }
@@ -2628,9 +2661,11 @@ function renderDragCalendar(){
     el.addEventListener('touchend', function(e){
       if(!dragging) return; dragging=false;
       clearHold();
+      if(window.__gestureLock==='calcard') window.__gestureLock=null;
       var t=(e.changedTouches && e.changedTouches[0]) || null;
       var dx=t?t.clientX-startX:0, dy=t?t.clientY-startY:0;
       el.classList.remove('pickup','tl-dragging');
+      if(el._origSub!==undefined){ var _s=el.querySelector('small'); if(_s && mode!=='y') _s.textContent=el._origSub; el._origSub=undefined; }
       el.style.touchAction='';
       var ev = state.calEvents[day].find(function(x){return x.id===el.getAttribute('data-id');});
       if(mode==='x' && el._swipeX<-55 && ev && !ev.fixed){
@@ -2656,6 +2691,8 @@ function renderDragCalendar(){
     }, {passive:true});
     el.addEventListener('touchcancel', function(){
       dragging=false; clearHold();
+      if(window.__gestureLock==='calcard') window.__gestureLock=null;
+      if(el._origSub!==undefined){ var _s=el.querySelector('small'); if(_s) _s.textContent=el._origSub; el._origSub=undefined; }
       el.style.transform=''; el.style.opacity='';
       el.classList.remove('pickup','tl-dragging');
       el.style.touchAction='';
@@ -2830,13 +2867,51 @@ function addCalEvent(){
   document.getElementById('newBlockTitle').value='';
   __calDirty=true; save(); render();
 }
+var __undoCal=null, __undoTimer=null;
+function showUndoToast(day, ev, idx, overrideVal){
+  __undoCal={day:day, ev:ev, idx:idx, overrideVal:overrideVal};
+  var toast=document.getElementById('undoToast');
+  if(!toast){
+    toast=document.createElement('div'); toast.id='undoToast';
+    toast.innerHTML='<span></span><button type="button">Undo</button>';
+    document.body.appendChild(toast);
+    toast.querySelector('button').addEventListener('click', function(){
+      if(!__undoCal) return;
+      var u=__undoCal; __undoCal=null;
+      if(!state.calEvents[u.day]) state.calEvents[u.day]=[];
+      var at=Math.min(u.idx, state.calEvents[u.day].length);
+      state.calEvents[u.day].splice(at,0,u.ev);
+      if(u.overrideVal!==undefined){
+        if(!state.mealOverrides[u.day]) state.mealOverrides[u.day]={};
+        state.mealOverrides[u.day][u.ev.title]=u.overrideVal;
+      }
+      __calDirty=true; save(); render();
+      hideUndoToast();
+    });
+  }
+  toast.querySelector('span').textContent='Deleted '+ev.title;
+  requestAnimationFrame(function(){ toast.classList.add('show'); });
+  if(__undoTimer) clearTimeout(__undoTimer);
+  __undoTimer=setTimeout(hideUndoToast, 5000);
+}
+function hideUndoToast(){
+  var toast=document.getElementById('undoToast');
+  if(toast) toast.classList.remove('show');
+  __undoCal=null;
+  if(__undoTimer){ clearTimeout(__undoTimer); __undoTimer=null; }
+}
 function deleteCalEvent(day, id){
   var evs=state.calEvents[day]||[];
-  var ev=null;
-  for(var i=0;i<evs.length;i++){ if(evs[i].id===id){ ev=evs[i]; break; } }
-  if(ev && ev.id.indexOf('meal')===0 && state.mealOverrides && state.mealOverrides[day]) delete state.mealOverrides[day][ev.title];
+  var ev=null, idx=-1;
+  for(var i=0;i<evs.length;i++){ if(evs[i].id===id){ ev=evs[i]; idx=i; break; } }
+  var overrideVal=undefined;
+  if(ev && ev.id.indexOf('meal')===0 && state.mealOverrides && state.mealOverrides[day]){
+    overrideVal=state.mealOverrides[day][ev.title];
+    delete state.mealOverrides[day][ev.title];
+  }
   state.calEvents[day]=evs.filter(function(x){return x.id!==id;});
   __calDirty=true; save(); render();
+  if(ev) showUndoToast(day, ev, idx, overrideVal);
 }
 function saveTimes(){
   state.mealOverrides = {};
@@ -4378,17 +4453,15 @@ function initPagerMotion(){
   }, {passive:true});
 
   pagerEl.addEventListener('pointermove', function(e){
-    if(window.__gestureLock === 'road'){ drag = null; return; }
+    if(window.__gestureLock && window.__gestureLock !== 'pager'){ drag = null; return; }
     if(!drag || e.pointerId !== drag.id) return;
     var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     drag.tracker.push(e.clientX, e.clientY);
     if(!drag.axis){
       if(Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
       if(Math.abs(dx) > Math.abs(dy) * 0.6){
-        /* Calendar card left-swipe deletes; don't steal it for paging */
-        if(dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.6 && drag.target.closest && drag.target.closest('.tlcard')){
-          drag = null; return;
-        }
+        /* 3.6.9: plain swipe on a calendar card pages (delete needs hold
+           first, which sets __gestureLock='calcard' and blocks us above) */
         drag.axis = 'x';
         window.__gestureLock = 'pager';
         if(pager.spring){ pager.spring.cancel(); pager.spring = null; drag.startX = pager.x; drag.sx = e.clientX; dx = 0; }
@@ -4758,6 +4831,7 @@ function initSheetMotion(name){
   }
   var drag = null;
   d.el.addEventListener('pointerdown', function(ev){
+    if(ev.pointerType === 'touch') return; /* touch: handlers below */
     if(ev.pointerType === 'mouse' && ev.button !== 0) return;
     if(ev.target.closest && ev.target.closest('input,select,textarea,button')) return;
     drag = {id:ev.pointerId, sx:ev.clientX, sy:ev.clientY, startY:st.y,
@@ -4766,6 +4840,7 @@ function initSheetMotion(name){
     drag.tracker.reset(ev.clientX, ev.clientY);
   }, {passive:true});
   d.el.addEventListener('pointermove', function(ev){
+    if(ev.pointerType === 'touch') return;
     if(!drag || ev.pointerId !== drag.id) return;
     var dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
     drag.tracker.push(ev.clientX, ev.clientY);
@@ -4789,11 +4864,15 @@ function initSheetMotion(name){
     sheetRender(name);
   }, {passive:false});
   function endDrag(ev, cancelled){
+    if(ev && ev.pointerType === 'touch') return;
     if(!drag || (ev && ev.pointerId !== undefined && ev.pointerId !== drag.id)) return;
     var wasY = drag.axis === 'y', moved = drag.moved;
     var vel = drag.tracker.velocity().y;
     drag = null;
     if(!wasY) return;
+    finishSheetDrag(vel, cancelled, moved);
+  }
+  function finishSheetDrag(vel, cancelled, moved){
     st.dragging = false;
     motionBusy(false);
     if(moved) suppressNextClick();
@@ -4818,6 +4897,104 @@ function initSheetMotion(name){
   }
   d.el.addEventListener('pointerup', function(ev){ endDrag(ev, false); }, {passive:true});
   d.el.addEventListener('pointercancel', function(ev){ endDrag(ev, true); }, {passive:true});
+
+  /* 3.6.9 iOS-style pull-down-to-close from ANYWHERE on the sheet.
+     Native scroll owns the gesture while content can scroll; the moment
+     content is at the top and the finger keeps pulling down, the sheet
+     itself follows the finger (overscroll transfer, no jump). Dragging
+     back up past the top hands back into content scroll manually. */
+  var tdrag = null;
+  function startSheetTouchDrag(anchorClientY){
+    tdrag.axis = 'y';
+    tdrag.draggingSheet = true;
+    tdrag.anchorY = anchorClientY;
+    tdrag.startSheetY = st.y;
+    st.dragging = true;
+    if(st.spring){ st.spring.cancel(); st.spring = null; tdrag.startSheetY = st.y; }
+    st.h = d.el.offsetHeight || st.h || 500;
+    d.el.classList.add('motion-active');
+    motionBusy(true);
+  }
+  d.el.addEventListener('touchstart', function(ev){
+    if(ev.touches.length !== 1) { tdrag = null; return; }
+    if(ev.target.closest && ev.target.closest('input,select,textarea')) { tdrag = null; return; }
+    var t = ev.touches[0];
+    tdrag = {sx:t.clientX, sy:t.clientY, lastY:t.clientY, axis:null,
+             draggingSheet:false, anchorY:0, startSheetY:st.y,
+             topAnchorY:null, moved:false, tracker:new Tracker(),
+             fromHandle: !!(ev.target.closest && ev.target.closest('.sheet-handle,.screen-head,.sheet-drag-zone'))};
+    tdrag.tracker.reset(t.clientX, t.clientY);
+  }, {passive:true});
+  d.el.addEventListener('touchmove', function(ev){
+    if(!tdrag || ev.touches.length !== 1) return;
+    var t = ev.touches[0];
+    var dx = t.clientX - tdrag.sx, dy = t.clientY - tdrag.sy;
+    tdrag.tracker.push(t.clientX, t.clientY);
+    if(tdrag.draggingSheet){
+      if(ev.cancelable) ev.preventDefault();
+      tdrag.moved = true;
+      var raw = tdrag.startSheetY + (t.clientY - tdrag.anchorY);
+      if(raw <= 0){
+        /* pushed back past the top: sheet parks, content scrolls instead */
+        st.y = 0;
+        d.el.scrollTop = -raw;
+      } else {
+        if(d.el.scrollTop !== 0) d.el.scrollTop = 0;
+        st.y = raw;
+      }
+      sheetRender(name);
+      tdrag.lastY = t.clientY;
+      return;
+    }
+    if(!tdrag.axis){
+      if(Math.abs(dx) < 6 && Math.abs(dy) < 6) { tdrag.lastY = t.clientY; return; }
+      if(dy > 0 && dy > Math.abs(dx) * 0.6){
+        if(tdrag.fromHandle || d.el.scrollTop <= 0){
+          startSheetTouchDrag(t.clientY);
+          if(ev.cancelable) ev.preventDefault();
+          tdrag.moved = true;
+          st.y = tdrag.startSheetY;
+          sheetRender(name);
+        } else {
+          tdrag.axis = 'scroll'; /* content scrolls first */
+        }
+      } else if(Math.abs(dx) > Math.abs(dy) && !tdrag.fromHandle){
+        tdrag.axis = 'x';
+      } else {
+        tdrag.axis = 'scroll';
+      }
+      tdrag.lastY = t.clientY;
+      return;
+    }
+    if(tdrag.axis === 'scroll'){
+      /* Overscroll transfer: finger still moving down after content
+         reached the top -> sheet takes over from that exact point. */
+      if(d.el.scrollTop <= 0 && t.clientY > tdrag.lastY){
+        if(tdrag.topAnchorY === null) tdrag.topAnchorY = tdrag.lastY;
+        var excess = t.clientY - tdrag.topAnchorY;
+        if(excess > 4){
+          startSheetTouchDrag(tdrag.topAnchorY);
+          if(ev.cancelable) ev.preventDefault();
+          tdrag.moved = true;
+          st.y = tdrag.startSheetY + excess;
+          sheetRender(name);
+        }
+      } else {
+        tdrag.topAnchorY = null;
+      }
+    }
+    tdrag.lastY = t.clientY;
+  }, {passive:false});
+  function endTouchDrag(cancelled){
+    if(!tdrag) return;
+    var wasSheet = tdrag.draggingSheet, moved = tdrag.moved;
+    var vel = tdrag.tracker.velocity().y;
+    tdrag = null;
+    if(!wasSheet) return;
+    finishSheetDrag(vel, cancelled, moved);
+  }
+  d.el.addEventListener('touchend', function(){ endTouchDrag(false); }, {passive:true});
+  d.el.addEventListener('touchcancel', function(){ endTouchDrag(true); }, {passive:true});
 }
 window.__motionSheet = {
   set: sheetSet,
