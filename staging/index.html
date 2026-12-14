@@ -1711,6 +1711,58 @@ details.prog-fold>summary{min-height:54px!important}
   #page-tracker .hero-ring svg{width:112px!important;height:112px!important}
   #page-tracker .stat-value{font-size:17.5px!important}
 }
+
+/* ===== 3.7.9 native iOS paging =====
+   Jacob: JS transform pager still felt bad after repeated rebuilds.
+   Page swipes are now the browser's own horizontal scroll + snap
+   (native momentum, rubber-band, axis lock). JS only tracks which
+   page settled and scrolls programmatically. No transform on pager. */
+.pager{
+  position:fixed!important;inset:0!important;height:auto!important;
+  min-height:100lvh;display:flex!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  scroll-snap-type:x mandatory!important;scroll-behavior:auto!important;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;overscroll-behavior-y:none;
+  touch-action:pan-x pan-y!important;
+  transform:none!important;will-change:auto!important;
+  backface-visibility:visible!important;-webkit-backface-visibility:visible!important;
+  transition:none!important;
+}
+.pager::-webkit-scrollbar{display:none}
+body.lockpager .pager{overflow-x:hidden!important}
+body.lockpager .page{overflow-y:auto!important;overflow-x:hidden!important}
+body.lockpager #page-tracker{overflow:hidden!important}
+.page{
+  flex:0 0 100%!important;width:100%!important;min-width:0;max-width:100%!important;
+  height:100%!important;scroll-snap-align:start!important;scroll-snap-stop:always;
+  overflow-y:auto;overflow-x:hidden;
+  touch-action:pan-x pan-y!important;-webkit-overflow-scrolling:touch;
+  /* contain ONLY vertically: overscroll-behavior:contain on the page
+     blocks horizontal scroll chaining to the pager, so page swipes
+     never reach it (verified in headless Chrome). */
+  overscroll-behavior-x:auto!important;overscroll-behavior-y:contain;
+  scrollbar-width:none;
+  backface-visibility:visible!important;-webkit-backface-visibility:visible!important;
+}
+.page::-webkit-scrollbar{display:none}
+.page.page-hidden{visibility:visible!important}
+/* Tracker fits one screen (no vertical scroll): allow ONLY horizontal
+   native paging, vertical drags stay with JS so Road pull-down follows
+   the finger. touch-action intersects ancestors, so buttons/cards on
+   Tracker inherit this too. */
+#page-tracker{touch-action:pan-x!important;overflow:hidden!important}
+/* Calendar cards: plain swipe pages/scrolls natively; hold-then-drag
+   arms the card and touchmove preventDefault takes over (3.6.9). */
+.tlcard,#page-calendar .tlcard{touch-action:pan-x pan-y!important}
+@media(min-height:780px){
+  #page-calendar{touch-action:pan-x pan-y!important}
+  #page-calendar .tlcard{touch-action:pan-x pan-y!important}
+}
+/* Road pull locks only Tracker scroll (already hidden); toggling
+   overflow on Calendar/Progress could disturb their scrollTop. */
+body.motion-lock-scroll .page{overflow-y:auto!important}
+body.motion-lock-scroll #page-tracker{overflow:hidden!important}
 </style>
 </head>
 <body data-section="tracker">
@@ -1736,11 +1788,11 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.8</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.9</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 13, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:4px"><b style="font-size:16px">Smoother page swipes, auto-updates</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Swiping between Tracker, Calendar, and Progress follows your finger and settles smoothly. The app now checks for a newer version when you open it and updates itself, so you do not need a new link.</p></div>
+    <div style="margin-bottom:4px"><b style="font-size:16px">Real iPhone page swipes</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Swiping between Tracker, Calendar, and Progress now uses the iPhone's own paging, so it moves and settles like a native app.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
 </div>
@@ -2277,7 +2329,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.7.8';
+var APP_VERSION='3.7.9';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -3008,7 +3060,7 @@ function renderDragCalendar(){
         else return;
       }
       if(mode==='x'){
-        if(dx<0){ e.preventDefault(); }
+        e.preventDefault(); /* armed card owns the gesture, either direction */
         var cdx=Math.min(0,dx);
         el.classList.add('tl-dragging'); el.style.transform='translate3d('+cdx+'px,0,0)';
         el.style.opacity = cdx<-40 ? '0.55' : '1';
@@ -5154,7 +5206,7 @@ syncPullAndMerge();
 /* ===== 3.6.5 motion engine =====
    iOS-feel physics for every switch: finger-following drags, velocity
    springs, rubber-banding, interruptible animations. Transform/opacity
-   only. One rAF spring integrator drives pager, Road Down, sheets and
+   only. One rAF spring integrator drives Road Down, sheets and
    overlays so everything moves with the same hand. */
 (function(){
 'use strict';
@@ -5263,44 +5315,31 @@ function suppressNextClick(){
   setTimeout(function(){ document.removeEventListener('click', kill, true); }, 350);
 }
 
-/* ================= Pager ================= */
+/* ================= Pager (native iOS paging) =================
+   3.7.9: Jacob said JS transform paging still felt bad after repeated
+   rebuilds. The pager is now a native horizontal scroll container
+   with scroll-snap (see CSS): the browser owns finger tracking,
+   momentum, rubber-banding and axis lock, exactly like a native app.
+   JS only: tracks the settled page from scrollLeft, updates
+   section/header, and scrolls programmatically for switchSection. */
 var pagerEl = document.getElementById('pager');
 var pages = pagerEl ? Array.prototype.slice.call(pagerEl.querySelectorAll('.page')) : [];
 var ORDER = ['tracker','calendar','progress'];
 var pager = {
-  index: 0, x: 0, width: 0, spring: null, dragging: false,
-  underScale: 1, underX: 0, /* parallax/scale when sheet/road/overlay is up */
-  ready: false
+  index: 0, width: 0, ready: false,
+  target: -1, /* programmatic destination, -1 = user swipe */
+  settleTimer: null
 };
 function pagerWidth(){
   return pagerEl ? (pagerEl.clientWidth || window.innerWidth || 390) : 390;
 }
-function renderPagerTransform(){
-  if(!pagerEl) return;
-  /* translate only: a scale(1) in the string still cost a matrix
-     recompose every frame on iOS */
-  pagerEl.style.transform =
-    'translate3d(' + Math.round((pager.x + pager.underX) * 100) / 100 + 'px,0,0)';
-}
-/* Velocity-matched snap curve: cubic Hermite whose starting slope
-   equals the finger's release velocity, ending slope 0. The old
-   cubic ease-out (and iOS sheet bezier) start far faster than a slow
-   finger, so the page lurched then crept — the jerk Jacob felt. */
-function pagerEase(t, slope){
-  if(t<=0) return 0; if(t>=1) return 1;
-  var c = clamp(slope || 0.6, 0.3, 2.2);
-  return (c - 2) * t * t * t + (3 - 2 * c) * t * t + c * t;
-}
 function setUnder(scale, x){
-  /* 3.6.6: no pager under-scale/parallax — repainting the full pager
+  /* no pager under-scale/parallax (3.6.6): repainting the full pager
      layer every frame was a major iOS jank source. Backdrop fade stays. */
 }
-function pagerShowPages(){
-  pages.forEach(function(p){ p.classList.remove('page-hidden'); });
-}
-function pagerHideFarPages(){
+function pagerAria(){
   pages.forEach(function(p, i){
-    p.classList.toggle('page-hidden', i !== pager.index);
+    p.classList.remove('page-hidden');
     p.setAttribute('aria-hidden', i === pager.index ? 'false' : 'true');
   });
 }
@@ -5315,80 +5354,56 @@ function pagerSetSection(i, renderIt){
     if(renderIt && typeof render === 'function') render();
   }
 }
-function pagerGoTo(i, animate, velocityPxMs){
+function pagerNearest(){
+  var w = pagerWidth();
+  return clamp(Math.round(pagerEl.scrollLeft / w), 0, ORDER.length - 1);
+}
+function pagerSettle(){
   if(!pagerEl) return;
+  if(pager.settleTimer){ clearTimeout(pager.settleTimer); pager.settleTimer = null; }
+  var i = pagerNearest();
+  var changed = i !== pager.index;
+  var wasTarget = pager.target;
+  pager.target = -1;
+  pager.index = i;
+  pagerAria();
+  if(changed){
+    pagerSetSection(i, false);
+    /* switchSection already rendered for a programmatic goTo that
+       landed where aimed; a user swipe (or interrupted goTo) renders
+       once, idled so it never hitches the settle. */
+    if(wasTarget !== i && typeof render === 'function'){
+      if(window.requestIdleCallback) requestIdleCallback(function(){ render(); }, {timeout:900});
+      else setTimeout(render, 300);
+    }
+  }
+}
+function pagerScheduleSettle(){
+  if(pager.settleTimer) clearTimeout(pager.settleTimer);
+  pager.settleTimer = setTimeout(pagerSettle, 90);
+}
+function pagerGoTo(i, animate){
+  if(!pagerEl) return;
+  initPagerMotion();
   i = clamp(i, 0, ORDER.length - 1);
   pager.index = i;
-  if(!pager.width) pager.width = pagerWidth(); /* cached; no layout read per snap */
-  var target = -i * pager.width;
-  if(pager.spring){ pager.spring.cancel(); pager.spring = null; }
-  pagerShowPages();
   pagerSetSection(i, false);
-  if(!animate || REDUCED){
-    pager.x = target; renderPagerTransform();
-    pagerHideFarPages();
-    if(typeof render === 'function') render();
-    return;
-  }
-  /* 3.7.6: timed ease snap ~300ms from wherever the pager is, landing
-     EXACTLY on the page boundary. Springs could be cancelled mid-flight
-     (gesture steal, rapid re-grab) leaving the pager stuck halfway. */
-  var from = pager.x, dist = target - from;
-  if(Math.abs(dist) < 0.5){
-    pager.x = target; renderPagerTransform();
-    pagerHideFarPages();
-    return;
-  }
-  /* velocity-aware: flicks settle a touch faster, never instant */
-  var dur = Math.round(280 + 80 * Math.min(1, Math.abs(dist) / pager.width));
-  if(Math.abs(velocityPxMs || 0) > 0.6) dur = Math.max(260, dur - 60);
-  dur = clamp(dur, 260, 360);
-  var vel = velocityPxMs || 0;
-  var slope = (vel * dist > 0) ? Math.abs(vel) * dur / Math.abs(dist) : 0.45;
-  var anim = {raf:null, done:false, start:0};
-  anim.cancel = function(){ if(anim.done) return; anim.done = true; if(anim.raf) cancelAnimationFrame(anim.raf); };
-  pager.spring = anim;
-  var step = function(ts){
-    if(anim.done) return;
-    if(!anim.start) anim.start = ts;
-    var t = Math.min(1, (ts - anim.start) / dur);
-    pager.x = from + dist * pagerEase(t, slope);
-    renderPagerTransform();
-    if(t < 1){ anim.raf = requestAnimationFrame(step); return; }
-    anim.done = true; pager.spring = null;
-    pager.x = target; renderPagerTransform();
-    pagerHideFarPages();
-    /* full render right after settle was a visible hitch; idle it */
-    if(typeof render === 'function'){
-      if(window.requestIdleCallback) requestIdleCallback(function(){ render(); }, {timeout:900});
-      else setTimeout(render, 500);
-    }
-  };
-  anim.raf = requestAnimationFrame(step);
-}
-
-/* 3.7.6 watchdog: if the pager ever rests mid-page with no drag and no
-   animation running (cancel, gesture steal, interrupted snap), snap to
-   the nearest page. Never rest halfway. */
-var __pagerSnapTimer = null;
-function pagerSnapCheck(){
-  /* never fight a live drag or a running snap (3.7.6 watchdog could
-     fire mid-drag from a previous touchend and yank the pager) */
-  if(!pagerEl || pager.spring || pager.dragging) return;
-  if(!pager.width) pager.width = pagerWidth();
-  var nearest = clamp(Math.round(-pager.x / pager.width), 0, ORDER.length - 1);
-  if(Math.abs(pager.x + nearest * pager.width) > 0.5) pagerGoTo(nearest, true, 0);
-  else if(pager.index !== nearest) pagerGoTo(nearest, true, 0);
-}
-function pagerSnapSoon(){
-  if(__pagerSnapTimer) clearTimeout(__pagerSnapTimer);
-  __pagerSnapTimer = setTimeout(function(){ __pagerSnapTimer = null; pagerSnapCheck(); }, 720);
+  pagerAria();
+  var left = i * pagerWidth();
+  if(Math.abs(pagerEl.scrollLeft - left) < 0.5){ pager.target = -1; return; }
+  pager.target = i;
+  try{
+    pagerEl.scrollTo({left:left, behavior:(animate && !REDUCED) ? 'smooth' : 'auto'});
+  }catch(e){ pagerEl.scrollLeft = left; }
+  /* scroll events keep pushing this out while it moves; if the browser
+     fires none (already there / instant), settle still runs. */
+  pagerScheduleSettle();
 }
 function initPagerMotion(){
   if(!pagerEl || pager.ready) return;
   pager.ready = true;
-  /* Fixed sheets lived inside the tracker page; a transformed pager
-     would become their containing block and break them. Move to body. */
+  /* Fixed sheets lived inside a page; keep them on body so no scroll
+     container can clip or offset them. */
   ['foodBackdrop','calEditBackdrop','foodCard','calEditSheet'].forEach(function(id){
     var el = document.getElementById(id);
     if(el && el.parentNode !== document.body) document.body.appendChild(el);
@@ -5396,100 +5411,11 @@ function initPagerMotion(){
   pager.width = pagerWidth();
   var startIdx = Math.max(0, ORDER.indexOf(window.__section || 'tracker'));
   pager.index = startIdx;
-  pager.x = -startIdx * pager.width;
-  renderPagerTransform();
-  pagerHideFarPages();
-
-  var drag = null;
-  pagerEl.addEventListener('pointerdown', function(e){
-    if(e.pointerType === 'mouse' && e.button !== 0) return;
-    if(document.body.classList.contains('lockpager')) return;
-    if(e.target.closest && e.target.closest('input,select,textarea')) return;
-    if(__pagerSnapTimer){ clearTimeout(__pagerSnapTimer); __pagerSnapTimer = null; }
-    if(pager.spring){ pager.spring.cancel(); pager.spring = null; }
-    drag = {
-      id: e.pointerId, sx: e.clientX, sy: e.clientY,
-      startX: pager.x, axis: null, moved: false, lockOff: 0,
-      pendingX: null, raf: null,
-      tracker: new Tracker(), target: e.target
-    };
-    drag.tracker.reset(e.clientX, e.clientY);
-  }, {passive:true});
-
-  pagerEl.addEventListener('pointermove', function(e){
-    if(window.__gestureLock && window.__gestureLock !== 'pager'){ if(drag && drag.axis === 'x'){ if(drag.raf) cancelAnimationFrame(drag.raf); drag = null; pager.dragging = false; document.body.classList.remove('motion-lock-scroll'); pagerSnapCheck(); } else drag = null; return; }
-    if(!drag || e.pointerId !== drag.id) return;
-    /* freshest coalesced point: pointermove can lag the finger on iOS */
-    var cx = e.clientX, cy = e.clientY;
-    if(e.getCoalescedEvents){ var co = e.getCoalescedEvents(); if(co && co.length){ cx = co[co.length-1].clientX; cy = co[co.length-1].clientY; } }
-    var dx = cx - drag.sx, dy = cy - drag.sy;
-    drag.tracker.push(cx, cy);
-    if(!drag.axis){
-      if(Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
-      if(Math.abs(dx) > Math.abs(dy) * 0.6){
-        /* 3.6.9: plain swipe on a calendar card pages (delete needs hold
-           first, which sets __gestureLock='calcard' and blocks us above) */
-        drag.axis = 'x';
-        drag.lockOff = (dx > 0 ? 5 : -5); /* no 5px jump at lock */
-        pager.dragging = true;
-        window.__gestureLock = 'pager';
-        pagerShowPages();
-        document.body.classList.add('motion-lock-scroll');
-        try{ pagerEl.setPointerCapture(e.pointerId); }catch(err){}
-      } else {
-        drag.axis = 'y'; /* vertical: native page scroll owns it */
-        return;
-      }
-    }
-    if(drag.axis !== 'x') return;
-    e.preventDefault();
-    drag.moved = true;
-    var raw = drag.startX + (dx - drag.lockOff);
-    var min = -(ORDER.length - 1) * pager.width, max = 0;
-    if(raw > max) raw = max + rubber(raw - max, pager.width);
-    else if(raw < min) raw = min + rubber(raw - min, pager.width);
-    /* rAF-coalesce: one transform write per frame, 1:1 with finger.
-       No section/header/render work during the swipe. */
-    drag.pendingX = raw;
-    if(!drag.raf){
-      var d = drag;
-      d.raf = requestAnimationFrame(function(){
-        d.raf = null;
-        if(d.pendingX !== null){ pager.x = d.pendingX; d.pendingX = null; renderPagerTransform(); }
-      });
-    }
-  }, {passive:false});
-
-  function endDrag(e, cancelled){
-    if(!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
-    var wasX = drag.axis === 'x', moved = drag.moved;
-    var vel = drag.tracker.velocity().x; /* px/ms */
-    if(drag.raf) cancelAnimationFrame(drag.raf);
-    if(drag.pendingX !== null){ pager.x = drag.pendingX; renderPagerTransform(); }
-    drag = null;
-    pager.dragging = false;
-    if(window.__gestureLock === 'pager') window.__gestureLock = null;
-    if(!wasX){ pagerSnapCheck(); return; }
-    document.body.classList.remove('motion-lock-scroll');
-    motionBusy(false);
-    if(moved) suppressNextClick();
-    if(!pager.width) pager.width = pagerWidth();
-    var projected = pager.x + vel * 240; /* momentum projection */
-    var target = clamp(Math.round(-projected / pager.width), 0, ORDER.length - 1);
-    if(!cancelled && vel < -0.25) target = clamp(Math.floor(-pager.x / pager.width) + 1, 0, ORDER.length - 1);
-    if(!cancelled && vel > 0.25) target = clamp(Math.ceil(-pager.x / pager.width) - 1, 0, ORDER.length - 1);
-    pagerGoTo(target, true, cancelled ? 0 : vel);
-    pagerSnapSoon();
-  }
-  pagerEl.addEventListener('pointerup', function(e){ endDrag(e, false); }, {passive:true});
-  pagerEl.addEventListener('pointercancel', function(e){ endDrag(e, true); }, {passive:true});
-  pagerEl.addEventListener('lostpointercapture', function(e){ endDrag(e, true); }, {passive:true});
-  /* iOS can deliver the cancel/end to the window, not the pager */
-  window.addEventListener('pointerup', function(e){ endDrag(e, false); }, {passive:true});
-  window.addEventListener('pointercancel', function(e){ endDrag(e, true); }, {passive:true});
-  window.addEventListener('touchcancel', function(){ if(drag) endDrag(null, true); pagerSnapSoon(); }, {passive:true});
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden) pagerSnapSoon(); });
-
+  /* restore page instantly, no animation on load */
+  pagerEl.scrollLeft = startIdx * pager.width;
+  pagerAria();
+  pagerEl.addEventListener('scroll', pagerScheduleSettle, {passive:true});
+  pagerEl.addEventListener('scrollend', pagerSettle, {passive:true});
   var resizeT = null;
   window.addEventListener('resize', function(){
     clearTimeout(resizeT);
@@ -5497,17 +5423,18 @@ function initPagerMotion(){
       var w = pagerWidth();
       if(w === pager.width) return; /* height-only (toolbar): ignore */
       pager.width = w;
-      if(pager.dragging || pager.spring){ pagerSnapSoon(); return; }
-      pager.x = -pager.index * pager.width; renderPagerTransform(); pagerHideFarPages();
+      pagerEl.scrollLeft = pager.index * w;
       if(window.__motionSeg) window.__motionSeg.update();
-    }, 60);
+    }, 80);
   }, {passive:true});
 }
 window.__motionPager = {
   init: initPagerMotion,
-  goTo: function(i, animate){ initPagerMotion(); pagerGoTo(i, animate !== false, 0); },
+  goTo: function(i, animate){ pagerGoTo(i, animate !== false); },
   index: function(){ return pager.index; },
-  x: function(){ return pager.x; },
+  x: function(){ return pagerEl ? -pagerEl.scrollLeft : 0; },
+  settle: pagerSettle,
+  nearest: function(){ return pagerEl ? pagerNearest() : 0; },
   setUnder: setUnder
 };
 
@@ -5605,7 +5532,6 @@ function initRoadMotion(){
       pull.tracker.reset(ev.clientX, ev.clientY);
     }, {passive:true});
     page.addEventListener('pointermove', function(ev){
-      if(window.__gestureLock === 'pager'){ pull = null; return; }
       if(!pull || ev.pointerId !== pull.id) return;
       var dx = ev.clientX - pull.sx, dy = ev.clientY - pull.sy;
       pull.tracker.push(ev.clientX, ev.clientY);
