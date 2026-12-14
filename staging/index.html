@@ -1781,6 +1781,57 @@ body.motion-lock-scroll #page-tracker{overflow:hidden!important}
 #scanRating:empty,#addBarBadge:empty{display:none}
 #addBarBadge .gain-badge,#scanRating .gain-badge{display:inline-flex!important}
 </style>
+
+<style>
+/* ===== 3.8.3 native feel everywhere (Jacob: page swipe good, same for all) =====
+   Every scroll surface: native momentum, contained overscroll, no scrollbar,
+   no JS scroll-behavior fighting the finger (smooth only when asked in JS). */
+.page,#foodCard,#calEditSheet,#rxChangerSheet,#roadScroll,
+#profileOverlay,#settingsOverlay,#weightView,#updatesOverlay,
+#mealList,#workoutList,#weightList{
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+  scroll-behavior:auto;
+}
+#foodCard::-webkit-scrollbar,#calEditSheet::-webkit-scrollbar,
+#rxChangerSheet::-webkit-scrollbar,#roadScroll::-webkit-scrollbar,
+#profileOverlay::-webkit-scrollbar,#settingsOverlay::-webkit-scrollbar,
+#weightView::-webkit-scrollbar,#updatesOverlay::-webkit-scrollbar{display:none}
+/* Vertical sheets/overlays: browser owns vertical scroll + axis lock;
+   JS drag-close only takes over at scrollTop 0 (overscroll transfer). */
+#profileOverlay,#settingsOverlay,#weightView,#updatesOverlay{touch-action:pan-y}
+/* will-change ONLY while a surface is actually moving */
+#rxChangerSheet,#foodCard,#calEditSheet,#roadSheet{will-change:auto!important}
+#rxChangerSheet.motion-active,#foodCard.motion-active,#calEditSheet.motion-active,
+#roadSheet.motion-active,#profileOverlay.motion-active,
+#settingsOverlay.motion-active,#weightView.motion-active{will-change:transform!important}
+#rxChangerBackdrop,#foodBackdrop,#calEditBackdrop,#roadBackdrop{will-change:auto!important}
+/* No backdrop blur anywhere (3.6.6 rule kept); moving surfaces are opaque */
+#rxChangerSheet{background:radial-gradient(300px 260px at 92% 0%,rgba(56,189,248,.55),transparent 68%),linear-gradient(170deg,#123a6e,#071636 85%)!important}
+/* Bars/markers: transform only, never width/left/height transitions */
+.protein-bar i,.bar i,#weightBar,#wvGoalBar,#foodBar,.goal-track i{
+  transition:transform .65s var(--spring)!important;will-change:auto!important}
+.week-bar-fill,.recent-fill,.goal-track b{transition:none!important}
+/* Toggles/seg/ticks: spring transform, no permanent layers */
+.toggle::after{transition:transform .42s var(--spring-pop)!important;will-change:auto!important}
+.seg-indicator{transition:transform .45s var(--spring)!important;will-change:auto!important}
+.fold-chev{transition:transform .4s var(--spring)!important}
+.fold-body{overflow:hidden}
+/* Calendar card: snap-back spring, delete slide; drag itself transition-free */
+.tlcard{transition:transform .42s var(--spring),opacity .28s ease,border-color .25s ease!important;will-change:auto}
+.tlcard.tl-dragging{transition:none!important;will-change:transform}
+.tlcard.tl-deleting{transition:transform .3s cubic-bezier(.5,0,.8,.4),opacity .24s ease!important;will-change:transform,opacity}
+.tlcard.pickup{will-change:transform}
+/* Toasts + welcome: transform/opacity only */
+#undoToast,#reminderToast{transition:transform .45s var(--spring),opacity .3s ease!important;will-change:auto}
+#welcomeOverlay,#welcomeOverlay .opening-inner,#welcomeOverlay .opening-tap{
+  transition:opacity .65s ease!important;will-change:auto!important;filter:none!important}
+@media (prefers-reduced-motion:reduce){
+  #rxChangerSheet.motion-active,#foodCard.motion-active,#calEditSheet.motion-active,
+  #roadSheet.motion-active{will-change:auto!important}
+}
+</style>
 </head>
 <body data-section="tracker">
 <div id="welcomeOverlay" style="display:flex;position:fixed;inset:0;z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;overflow:hidden">
@@ -1805,11 +1856,11 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.8.2</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.8.3</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 13, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:14px"><b style="font-size:16px">Faster scanner + label scan</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Barcode scanning is quicker, and you can scan the Nutrition Facts label to fill in calories and protein for you.</p></div>
+    <div style="margin-bottom:14px"><b style="font-size:16px">Native feel everywhere</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Sheets, Road, profile, folds and drags now move like the page swipe: finger-following, velocity-matched, native momentum scrolling inside everything.</p></div>
     <div style="margin-bottom:4px"><b style="font-size:16px">Meal picker follows your day</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Add Food now opens on the current or next meal for the time of day. Tap it to change meals anytime.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
@@ -2354,7 +2405,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.8.2';
+var APP_VERSION='3.8.3';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -2958,11 +3009,11 @@ function renderDragCalendar(){
   if(__tl.__lastHTML===html) return;
   __tl.__lastHTML=html; __tl.innerHTML = html;
   document.querySelectorAll('#timelineList .tlcard').forEach(function(el){
-    var startX=0, startY=0, origStart=0, dragging=false, mode=null, armed=false, holdTimer=null;
+    var startX=0, startY=0, origStart=0, dragging=false, mode=null, armed=false, holdTimer=null, lastX=0, lastT=0, velX=0;
     function clearHold(){ if(holdTimer){ clearTimeout(holdTimer); holdTimer=null; } }
     el.addEventListener('pointerdown', function(e){
       if(e.pointerType==='touch') return;
-      dragging=true; mode=null; armed=false; startX=e.clientX; startY=e.clientY;
+      dragging=true; mode=null; armed=false; startX=e.clientX; startY=e.clientY; lastX=e.clientX; lastT=Date.now(); velX=0;
       var ev = state.calEvents[day].find(function(x){return x.id===el.getAttribute('data-id');});
       if(ev && ev.fixed) { dragging=false; return; }
       origStart = ev ? ev.start : 0;
@@ -2983,6 +3034,7 @@ function renderDragCalendar(){
       if(e.pointerType==='touch') return;
       if(!dragging) return;
       var dx=e.clientX-startX, dy=e.clientY-startY;
+      var _now=Date.now(); if(_now>lastT) velX=(e.clientX-lastX)/(_now-lastT); lastX=e.clientX; lastT=_now;
       if(!mode){
         if(Math.abs(dx)>10 || Math.abs(dy)>10){
           /* 3.6.9: plain swipe NEVER deletes/moves a block. Only after a
@@ -3017,10 +3069,10 @@ function renderDragCalendar(){
       if(el._origSub!==undefined){ var _s=el.querySelector('small'); if(_s && mode!=='y') _s.textContent=el._origSub; el._origSub=undefined; }
       el.style.touchAction='';
       var ev = state.calEvents[day].find(function(x){return x.id===el.getAttribute('data-id');});
-      if(mode==='x' && el._swipeX<-55 && ev && !ev.fixed){
+      if(mode==='x' && (el._swipeX<-55 || (velX<-0.45 && el._swipeX<-24)) && ev && !ev.fixed){
         el.classList.add('tl-deleting');
         el.style.transform='translate3d(-110%,0,0)'; el.style.opacity='0';
-        setTimeout(function(){ deleteCalEvent(day, ev.id); }, window.__reducedMotion?0:240);
+        setTimeout(function(){ deleteCalEvent(day, ev.id); }, window.__reducedMotion?0:260);
         return;
       }
       el.style.transform=''; el.style.opacity='';
@@ -3054,7 +3106,7 @@ function renderDragCalendar(){
     el.addEventListener('touchstart', function(e){
       if(e.touches.length!==1) return;
       var t=e.touches[0];
-      dragging=true; mode=null; armed=false; startX=t.clientX; startY=t.clientY;
+      dragging=true; mode=null; armed=false; startX=t.clientX; startY=t.clientY; lastX=t.clientX; lastT=Date.now(); velX=0;
       var ev = state.calEvents[day].find(function(x){return x.id===el.getAttribute('data-id');});
       if(ev && ev.fixed) { dragging=false; return; }
       origStart = ev ? ev.start : 0;
@@ -3074,6 +3126,7 @@ function renderDragCalendar(){
       if(!dragging || e.touches.length!==1) return;
       var t=e.touches[0];
       var dx=t.clientX-startX, dy=t.clientY-startY;
+      var _now=Date.now(); if(_now>lastT) velX=(t.clientX-lastX)/(_now-lastT); lastX=t.clientX; lastT=_now;
       if(!mode){
         if(Math.abs(dx)>10 || Math.abs(dy)>10){
           /* 3.6.9: plain swipe NEVER deletes/moves a block. Only after a
@@ -3110,10 +3163,10 @@ function renderDragCalendar(){
       if(el._origSub!==undefined){ var _s=el.querySelector('small'); if(_s && mode!=='y') _s.textContent=el._origSub; el._origSub=undefined; }
       el.style.touchAction='';
       var ev = state.calEvents[day].find(function(x){return x.id===el.getAttribute('data-id');});
-      if(mode==='x' && el._swipeX<-55 && ev && !ev.fixed){
+      if(mode==='x' && (el._swipeX<-55 || (velX<-0.45 && el._swipeX<-24)) && ev && !ev.fixed){
         el.classList.add('tl-deleting');
         el.style.transform='translate3d(-110%,0,0)'; el.style.opacity='0';
-        setTimeout(function(){ deleteCalEvent(day, ev.id); }, window.__reducedMotion?0:240);
+        setTimeout(function(){ deleteCalEvent(day, ev.id); }, window.__reducedMotion?0:260);
         return;
       }
       el.style.transform=''; el.style.opacity='';
@@ -5007,7 +5060,51 @@ function roadLogWeight(){
   if(scroller) scroller.scrollTop=keepScroll;
   if(msg) msg.textContent='Saved '+fmtLb(w)+' lb — road updated.';
 }
-/* --- changer sheet: spring slide, drag down to close, drag up on plan line to open --- */
+/* ===== 3.8.3 native slide: WAAPI transform/opacity, velocity-matched =====
+   Replaces JS rAF springs/timers for sheets, changer, Road, overlays.
+   Duration comes from distance + release velocity, so a flick continues
+   at finger speed and a slow drag settles gently — no lurch, no teleport.
+   Interruptible: cancel() reads the live computed transform back into
+   state so a grab mid-flight continues from exactly where it is. */
+function nativeSlideTo(el,axis,from,to,velPxMs,bd,fromP,toP,onSync,done){
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dist=Math.abs(to-from);
+  function commit(v){ if(el) el.style.transform='translate3d('+(axis==='x'?v:0)+'px,'+(axis==='y'?v:0)+'px,0)';
+    if(bd&&toP!==null&&toP!==undefined) bd.style.opacity=String(toP); if(onSync) onSync(v); }
+  if(!el||!el.animate||reduced||dist<0.5){ commit(to); if(done) done(); return {cancel:function(){}}; }
+  var speed=0.95+Math.min(1.6,Math.abs(velPxMs||0))*0.85; /* px/ms average */
+  var dur=Math.max(170,Math.min(540,Math.round(dist/speed)));
+  var closing=(axis==='y'&&to>from)||(axis==='x'&&to>from);
+  var ease=closing?'cubic-bezier(.45,.05,.65,1)':'cubic-bezier(.32,.72,0,1)';
+  el.classList.add('motion-active');
+  var anim=el.animate([
+    {transform:'translate3d('+(axis==='x'?from:0)+'px,'+(axis==='y'?from:0)+'px,0)'},
+    {transform:'translate3d('+(axis==='x'?to:0)+'px,'+(axis==='y'?to:0)+'px,0)'}
+  ],{duration:dur,easing:ease,fill:'forwards'});
+  var bdAnim=null;
+  if(bd&&bd.animate&&fromP!==null&&fromP!==undefined&&toP!==null&&toP!==undefined&&Math.abs(toP-fromP)>0.01){
+    bdAnim=bd.animate([{opacity:fromP},{opacity:toP}],{duration:dur,easing:'ease',fill:'forwards'});
+  }
+  var finished=false;
+  function cleanup(){ el.classList.remove('motion-active'); }
+  var guard=setTimeout(function(){ anim.onfinish&&anim.onfinish(); },dur+160);
+  anim.onfinish=function(){ if(finished) return; finished=true; clearTimeout(guard); commit(to);
+    try{anim.cancel();}catch(e){} if(bdAnim) try{bdAnim.cancel();}catch(e){}
+    cleanup(); if(done) done(); };
+  anim.oncancel=function(){ if(finished) return; finished=true; clearTimeout(guard); commit(to);
+    cleanup(); if(done) done(); };
+  return {cancel:function(){
+    if(finished) return; finished=true; clearTimeout(guard);
+    var cur=to;
+    try{ var m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
+      cur=(axis==='x'?m.m41:m.m42); }catch(e){}
+    try{anim.cancel();}catch(e){} if(bdAnim) try{bdAnim.cancel();}catch(e){}
+    if(el) el.style.transform='translate3d('+(axis==='x'?cur:0)+'px,'+(axis==='y'?cur:0)+'px,0)';
+    if(onSync) onSync(cur);
+    cleanup();
+  }};
+}
+/* --- changer sheet: native slide, drag down to close, drag up on plan line to open --- */
 var __rxChanger={open:false,y:0,h:0,spring:null,dragging:false,suppressClickUntil:0};
 function rxChangerEls(){ return {wrap:document.getElementById('rxChangerWrap'),sheet:document.getElementById('rxChangerSheet'),bd:document.getElementById('rxChangerBackdrop')}; }
 function rxChangerRender(){
@@ -5024,35 +5121,12 @@ function rxChangerRender(){
    is only slightly faster, never instant. Snap-back ~250ms ease-out. */
 function rxChangerSpringTo(target,velPxMs,done){
   if(__rxChanger.spring){ __rxChanger.spring.cancel(); __rxChanger.spring=null; }
-  var from=__rxChanger.y, dist=target-from;
-  if(Math.abs(dist)<0.5||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
-    __rxChanger.y=target; rxChangerRender(); if(done) done(); return;
-  }
-  var h=__rxChanger.h||600, dur;
-  if(dist>0){ /* falling closed */
-    dur=Math.round(300+120*Math.min(1,dist/h));
-    if(velPxMs>0.8) dur=Math.round(dur*0.82);
-    else if(velPxMs>0.45) dur=Math.round(dur*0.9);
-    dur=Math.max(320,Math.min(420,dur));
-  }else{ /* snap back up */
-    dur=Math.round(200+90*Math.min(1,-dist/h));
-  }
-  var anim={raf:null,done:false,start:0};
-  anim.cancel=function(){ if(anim.done) return; anim.done=true; if(anim.raf) cancelAnimationFrame(anim.raf); };
-  __rxChanger.spring=anim;
-  var step=function(ts){
-    if(anim.done) return;
-    if(!anim.start) anim.start=ts;
-    var t=Math.min(1,(ts-anim.start)/dur);
-    var ease=dist>0?Math.pow(t,1.8):1-Math.pow(1-t,3);
-    __rxChanger.y=from+dist*ease;
-    rxChangerRender();
-    if(t<1){ anim.raf=requestAnimationFrame(step); return; }
-    anim.done=true; __rxChanger.spring=null;
-    __rxChanger.y=target; rxChangerRender();
-    if(done) done();
-  };
-  anim.raf=requestAnimationFrame(step);
+  var e=rxChangerEls(), h=__rxChanger.h||600;
+  var fromP=Math.max(0,Math.min(1,1-__rxChanger.y/h));
+  var toP=Math.max(0,Math.min(1,1-target/h));
+  __rxChanger.spring=nativeSlideTo(e.sheet,'y',__rxChanger.y,target,velPxMs||0,e.bd,fromP,toP,
+    function(v){ __rxChanger.y=v; },
+    function(){ __rxChanger.spring=null; __rxChanger.y=target; rxChangerRender(); if(done) done(); });
 }
 /* 3.7.4: tap-open slides up smoothly. The old spring (stiffness 190 over
    a ~800px sheet) finished in ~0.3s at very high peak speed — it read as
@@ -5060,29 +5134,11 @@ function rxChangerSpringTo(target,velPxMs,done){
    fully below the screen, backdrop fading in sync via rxChangerRender. */
 function rxChangerAnimateOpen(velPxMs){
   if(__rxChanger.spring){ __rxChanger.spring.cancel(); __rxChanger.spring=null; }
-  var from=__rxChanger.y;
-  if(from<=0.5||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){ __rxChanger.y=0; rxChangerRender(); return; }
-  var h=__rxChanger.h||600;
-  var frac=Math.max(0,Math.min(1,from/h));
-  var dur=Math.round(240+300*frac);
-  if(velPxMs&&velPxMs<-0.25) dur=Math.round(dur*0.75);
-  var anim={raf:null,done:false,start:0};
-  anim.cancel=function(){ if(anim.done) return; anim.done=true; if(anim.raf) cancelAnimationFrame(anim.raf); };
-  __rxChanger.spring=anim;
-  var step=function(ts){
-    if(anim.done) return;
-    if(!anim.start) anim.start=ts;
-    var t=Math.min(1,(ts-anim.start)/dur);
-    var ease=1-Math.pow(1-t,4); /* easeOutQuart: gentle landing */
-    __rxChanger.y=from*(1-ease);
-    rxChangerRender();
-    if(t<1){ anim.raf=requestAnimationFrame(step); return; }
-    anim.done=true; __rxChanger.spring=null;
-    __rxChanger.y=0; rxChangerRender();
-  };
-  /* one frame at the below-screen start position before moving, so the
-     first painted frame is never the finished sheet */
-  anim.raf=requestAnimationFrame(function(){ if(!anim.done) anim.raf=requestAnimationFrame(step); });
+  var e=rxChangerEls(), h=__rxChanger.h||600;
+  var fromP=Math.max(0,Math.min(1,1-__rxChanger.y/h));
+  __rxChanger.spring=nativeSlideTo(e.sheet,'y',__rxChanger.y,0,velPxMs||0,e.bd,fromP,1,
+    function(v){ __rxChanger.y=v; },
+    function(){ __rxChanger.spring=null; __rxChanger.y=0; rxChangerRender(); });
 }
 function openRoadChanger(velPxMs){
   if(Date.now()<__rxChanger.suppressClickUntil&&!velPxMs) return;
@@ -5387,6 +5443,11 @@ function cycleMealPick(){
   __mealPickIdx=(__mealPickIdx+1)%meals.length;
   __mealPickManual=true;
   render();
+  var mn=document.getElementById('mealPickName'), ms=document.getElementById('mealPickSub');
+  [mn,ms].forEach(function(el){ if(el&&el.animate&&!window.__reducedMotion){
+    if(el.__mpAnim) el.__mpAnim.cancel();
+    el.__mpAnim=el.animate([{opacity:.25,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],
+      {duration:260,easing:'cubic-bezier(.32,.72,0,1)'}); } });
 }
 /* while the sheet stays open, follow the clock unless Jacob picked manually */
 setInterval(function(){
@@ -5735,7 +5796,16 @@ function initPagerMotion(){
   /* restore page instantly, no animation on load */
   pagerEl.scrollLeft = startIdx * pager.width;
   pagerAria();
-  pagerEl.addEventListener('scroll', pagerScheduleSettle, {passive:true});
+  var scrollTick = false;
+  pagerEl.addEventListener('scroll', function(){
+    pagerScheduleSettle();
+    if(scrollTick) return; scrollTick = true;
+    requestAnimationFrame(function(){
+      scrollTick = false;
+      var i = pagerNearest();
+      if(i !== pager.index && pager.target === -1) pagerSetSection(i, false);
+    });
+  }, {passive:true});
   pagerEl.addEventListener('scrollend', pagerSettle, {passive:true});
   var resizeT = null;
   window.addEventListener('resize', function(){
@@ -5787,17 +5857,12 @@ function roadRender(){
 function roadSpringTo(target, velocityPxMs, done){
   var e = roadEls();
   if(road.spring){ road.spring.cancel(); road.spring = null; }
-  if(e.sheet) e.sheet.classList.add('motion-active');
-  road.spring = new Spring({
-    from: road.y, to: target, velocity: (velocityPxMs || 0) * 1000,
-    stiffness: 165, dampingRatio: 0.96,
-    onUpdate: function(y){ road.y = y; roadRender(); },
-    onComplete: function(){
-      road.spring = null;
-      if(e.sheet) e.sheet.classList.remove('motion-active');
-      if(done) done();
-    }
-  });
+  var h = road.h || roadHeight();
+  var fromP = clamp(1 + road.y / (h * 1.03), 0, 1);
+  var toP = clamp(1 + target / (h * 1.03), 0, 1);
+  road.spring = window.nativeSlideTo(e.sheet,'y',road.y,target,velocityPxMs||0,e.bd,fromP,toP,
+    function(v){ road.y = v; },
+    function(){ road.spring = null; road.y = target; roadRender(); if(done) done(); });
 }
 function roadOpen(velocityPxMs){
   var e = roadEls(); if(!e.ov || !e.sheet) return;
@@ -6003,68 +6068,22 @@ function sheetRender(name){
 function sheetSpring(name, target, velocityPxMs, done){
   var st = sheetState(name), d = sheetDef(name);
   if(st.spring){ st.spring.cancel(); st.spring = null; }
-  var from = st.y, dist = target - from;
-  if(Math.abs(dist) < 0.5 || REDUCED){
-    st.y = target; sheetRender(name);
-    if(d.el) d.el.classList.remove('motion-active');
-    if(done) done(); return;
-  }
-  var h = st.h || 500, dur;
-  if(dist > 0){
-    dur = Math.round(300 + 120 * Math.min(1, dist / h));
-    if(velocityPxMs > 0.8) dur = Math.round(dur * 0.82);
-    else if(velocityPxMs > 0.45) dur = Math.round(dur * 0.9);
-    dur = Math.max(320, Math.min(420, dur));
-  } else {
-    dur = Math.round(200 + 90 * Math.min(1, -dist / h));
-  }
-  if(d.el) d.el.classList.add('motion-active');
-  var anim = {raf:null, done:false, start:0};
-  anim.cancel = function(){ if(anim.done) return; anim.done = true; if(anim.raf) cancelAnimationFrame(anim.raf); };
-  st.spring = anim;
-  var step = function(ts){
-    if(anim.done) return;
-    if(!anim.start) anim.start = ts;
-    var t = Math.min(1, (ts - anim.start) / dur);
-    var ease = dist > 0 ? Math.pow(t, 1.8) : 1 - Math.pow(1 - t, 3);
-    st.y = from + dist * ease;
-    sheetRender(name);
-    if(t < 1){ anim.raf = requestAnimationFrame(step); return; }
-    anim.done = true; st.spring = null;
-    st.y = target; sheetRender(name);
-    if(d.el) d.el.classList.remove('motion-active');
-    if(done) done();
-  };
-  anim.raf = requestAnimationFrame(step);
+  var h = st.h || 500;
+  var fromP = clamp(1 - st.y / h, 0, 1), toP = clamp(1 - target / h, 0, 1);
+  st.spring = window.nativeSlideTo(d.el,'y',st.y,target,velocityPxMs||0,d.bd,fromP,toP,
+    function(v){ st.y = v; },
+    function(){ st.spring = null; st.y = target; sheetRender(name); if(done) done(); });
 }
 /* 3.7.4: same smooth slide-up as the changer (timed ease, ~0.5s from
    below screen, backdrop in sync). Close/drag springs unchanged. */
 function sheetAnimateOpen(name, done){
   var st = sheetState(name), d = sheetDef(name);
   if(st.spring){ st.spring.cancel(); st.spring = null; }
-  var from = st.y;
-  if(from <= 0.5){ st.y = 0; sheetRender(name); if(done) done(); return; }
   var h = st.h || 500;
-  var frac = Math.max(0, Math.min(1, from / h));
-  var dur = Math.round(240 + 300 * frac);
-  if(d.el) d.el.classList.add('motion-active');
-  var anim = {raf:null, done:false, start:0};
-  anim.cancel = function(){ if(anim.done) return; anim.done = true; if(anim.raf) cancelAnimationFrame(anim.raf); };
-  st.spring = anim;
-  var step = function(ts){
-    if(anim.done) return;
-    if(!anim.start) anim.start = ts;
-    var t = Math.min(1, (ts - anim.start) / dur);
-    var ease = 1 - Math.pow(1 - t, 4);
-    st.y = from * (1 - ease);
-    sheetRender(name);
-    if(t < 1){ anim.raf = requestAnimationFrame(step); return; }
-    anim.done = true; st.spring = null;
-    st.y = 0; sheetRender(name);
-    if(d.el) d.el.classList.remove('motion-active');
-    if(done) done();
-  };
-  anim.raf = requestAnimationFrame(function(){ if(!anim.done) anim.raf = requestAnimationFrame(step); });
+  var fromP = clamp(1 - st.y / h, 0, 1);
+  st.spring = window.nativeSlideTo(d.el,'y',st.y,0,0,d.bd,fromP,1,
+    function(v){ st.y = v; },
+    function(){ st.spring = null; st.y = 0; sheetRender(name); if(done) done(); });
 }
 function sheetSet(name, open, animate, done){
   var st = sheetState(name), d = sheetDef(name);
@@ -6305,23 +6324,23 @@ function overlayRender(name){
   var p = clamp(1 - st.x / w, 0, 1);
   el.style.transform = 'translate3d(' + st.x.toFixed(2) + 'px,0,0)';
   el.style.opacity = (0.35 + 0.65 * p).toFixed(3);
-  el.style.boxShadow = '-24px 0 60px rgba(2,6,23,' + (0.35 * p).toFixed(3) + ')';
+  if(el.__shadowSet !== true){ el.__shadowSet = true; el.style.boxShadow = '-24px 0 60px rgba(2,6,23,.30)'; }
   if(name !== 'settings') setUnder(1 - 0.02 * p, -26 * p);
 }
 function overlaySpring(name, target, velocityPxMs, done){
   var st = overlayState(name), el = overlayEl(name);
   if(st.spring){ st.spring.cancel(); st.spring = null; }
-  if(el) el.classList.add('motion-active');
-  st.spring = new Spring({
-    from: st.x, to: target, velocity: (velocityPxMs || 0) * 1000,
-    stiffness: 200, dampingRatio: 0.97,
-    onUpdate: function(x){ st.x = x; overlayRender(name); },
-    onComplete: function(){
-      st.spring = null;
-      if(el) el.classList.remove('motion-active');
-      if(done) done();
-    }
-  });
+  var w = (el && el.clientWidth) || window.innerWidth || 390;
+  var fromP = clamp(1 - st.x / w, 0, 1), toP = clamp(1 - target / w, 0, 1);
+  if(el) el.style.boxShadow = '-24px 0 60px rgba(2,6,23,.30)';
+  st.spring = window.nativeSlideTo(el,'x',st.x,target,velocityPxMs||0,null,null,null,
+    function(v){ st.x = v; },
+    function(){ st.spring = null; st.x = target; overlayRender(name); if(done) done(); });
+  /* opacity rides the same timing via WAAPI, transform stays primary */
+  if(el && el.animate && Math.abs(toP-fromP)>0.01 && !REDUCED){
+    el.animate([{opacity:0.35+0.65*fromP},{opacity:0.35+0.65*toP}],
+      {duration:340,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'});
+  }
 }
 function overlaySet(name, open, done){
   var st = overlayState(name), el = overlayEl(name);
@@ -6434,43 +6453,38 @@ window.__motionOverlay = {
 function animateHeight(el, open, done){
   if(!el){ if(done) done(); return; }
   if(el.__heightAnim){ el.__heightAnim.cancel(); el.__heightAnim = null; }
-  if(REDUCED){
+  if(REDUCED || !el.animate){
     el.style.display = open ? '' : 'none';
-    el.style.height = ''; el.style.opacity = ''; el.style.transform = '';
+    el.style.height = ''; el.style.opacity = ''; el.style.transform = ''; el.style.clipPath = '';
     if(done) done(); return;
   }
-  motionBusy(true);
+  /* 3.8.3: layout once, then clip-path + transform + opacity only.
+     Animating height reflowed the whole page every frame. */
   if(open){
     el.style.display = '';
-    el.style.height = 'auto';
-    var target = el.scrollHeight;
-    el.style.height = '0px'; el.style.opacity = '0';
-    el.style.transform = 'translateY(-6px)';
-    el.style.overflow = 'hidden';
+    el.style.clipPath = 'inset(0 0 100% 0)';
+    el.style.opacity = '0';
     void el.offsetHeight;
     el.__heightAnim = el.animate([
-      {height:'0px', opacity:0, transform:'translateY(-6px)'},
-      {height:target + 'px', opacity:1, transform:'translateY(0)'}
-    ], {duration:460, easing:SPRING, fill:'forwards'});
-  } else {
-    var start = el.scrollHeight;
-    el.style.height = start + 'px'; el.style.overflow = 'hidden';
-    void el.offsetHeight;
-    el.__heightAnim = el.animate([
-      {height:start + 'px', opacity:1, transform:'translateY(0)'},
-      {height:'0px', opacity:0, transform:'translateY(-6px)'}
+      {clipPath:'inset(0 0 100% 0)', opacity:0, transform:'translateY(-6px)'},
+      {clipPath:'inset(0 0 0% 0)', opacity:1, transform:'translateY(0)'}
     ], {duration:380, easing:SPRING, fill:'forwards'});
+  } else {
+    el.__heightAnim = el.animate([
+      {clipPath:'inset(0 0 0% 0)', opacity:1, transform:'translateY(0)'},
+      {clipPath:'inset(0 0 100% 0)', opacity:0, transform:'translateY(-6px)'}
+    ], {duration:300, easing:'cubic-bezier(.45,.05,.65,1)', fill:'forwards'});
   }
   var anim = el.__heightAnim;
   anim.onfinish = function(){
     el.__heightAnim = null;
     el.style.height = ''; el.style.opacity = '';
-    el.style.transform = ''; el.style.overflow = '';
+    el.style.transform = ''; el.style.overflow = ''; el.style.clipPath = '';
+    try{ anim.cancel(); }catch(e){}
     if(!open) el.style.display = 'none';
-    motionBusy(false);
     if(done) done();
   };
-  anim.oncancel = function(){ motionBusy(false); };
+  anim.oncancel = function(){ el.style.clipPath = ''; };
 }
 window.__motionExpand = function(el, open){ animateHeight(el, open); };
 
@@ -6565,12 +6579,13 @@ function ringAnimateTo(pct, cal, dur){
   }
   if(ring.anim) cancelAnimationFrame(ring.anim);
   var fromPct = ring.pct, fromCal = ring.cal, start = null;
-  var duration = dur || 850;
+  var duration = dur || 700;
+  if(duration <= 0){ ring.pct = pct; ring.cal = cal; ringDraw(pct); var elI=document.getElementById('calArcEaten'); if(elI) elI.textContent=cal.toLocaleString(); return; }
   motionBusy(true);
   var step = function(ts){
     if(!start) start = ts;
     var p = Math.min(1, (ts - start) / duration);
-    var e = 1 - Math.pow(2, -10 * p); if(p >= 1) e = 1; /* easeOutExpo */
+    var e = 1 - Math.pow(1 - p, 3); if(p >= 1) e = 1; /* easeOutCubic, matches sheet spring */
     ring.pct = fromPct + (pct - fromPct) * e;
     ring.cal = Math.round(fromCal + (cal - fromCal) * e);
     ringDraw(ring.pct);
@@ -6596,7 +6611,7 @@ window.__motionRing = {
       if(el0) el0.textContent = '0';
       return;
     }
-    ringAnimateTo(pct, cal, 850);
+    ringAnimateTo(pct, cal, Math.abs(cal - ring.cal) < 3 ? 0 : 700);
   },
   holdForUpdates: function(){
     if(window.__openingLanded){
