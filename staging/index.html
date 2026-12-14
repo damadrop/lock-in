@@ -1571,6 +1571,41 @@ details.prog-fold>summary{min-height:54px!important}
 </style>
 
 
+
+<style>
+/* ===== 3.7.2 road pin jerk fix: stable transforms, fixed sizes, dates fit ===== */
+.rx-pin{width:98px;height:56px;box-sizing:border-box;transform:translate(-50%,-50%) scale(1);transform-origin:center center;font-variant-numeric:tabular-nums;transition:transform .28s cubic-bezier(.34,1.35,.64,1),background-color .2s ease,border-color .2s ease,color .2s ease}
+.rx-pin.sel{transform:translate(-50%,-50%) scale(1.07)}
+.rx-pin:active,.rx-pin.is-pressed{transform:translate(-50%,-50%) scale(.95)!important;opacity:1!important;transition-duration:.12s!important}
+.rx-pin.sel:active,.rx-pin.sel.is-pressed{transform:translate(-50%,-50%) scale(1)!important}
+.rx-nowchip b,.rx-nowchip span,#rxPlanLine,.rx-cell b,.rx-ctl-label b{font-variant-numeric:tabular-nums}
+.rx-planline{min-height:40px}
+.rx-changechip{transition:transform .18s cubic-bezier(.32,.72,0,1)}
+.rx-detail-inner{will-change:opacity,transform}
+.rx-meaning{min-height:39px}
+.rx-grid{grid-template-columns:1.28fr 1fr 1fr}
+.rx-cell{min-height:60px;box-sizing:border-box;padding:10px 9px}
+.rx-cell label{font-size:9.5px;letter-spacing:.02em;white-space:nowrap;line-height:1.3}
+.rx-cell b{font-size:14.5px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
+.rx-cell.rx-datecell b{font-size:14px}
+.rx-detail-foot{min-height:37px}
+.rx-stats{grid-template-columns:.95fr 1.28fr .95fr}
+.rx-stats .rx-cell b{font-size:14px;white-space:nowrap}
+.rx-done,.rx-logrow button{transition:transform .18s cubic-bezier(.32,.72,0,1),opacity .18s ease}
+#rxChangerSheet{touch-action:pan-y}
+/* fit one screen: flexible stage absorbs height, footer+handle always visible */
+#roadScroll{display:flex;flex-direction:column;height:100%;box-sizing:border-box;overflow:hidden;padding:calc(16px + env(safe-area-inset-top)) 20px calc(8px + env(safe-area-inset-bottom))}
+.road-head,.rx-planline,.rx-detail,#roadCloseHandle{flex:0 0 auto}
+.rx-planline{margin-top:8px;min-height:34px}
+.rx-stage{flex:1 1 auto;min-height:230px;height:auto;margin-top:4px}
+.rx-detail{margin-top:10px;padding:13px 15px}
+.rx-meaning{font-size:13.5px;line-height:1.35;height:37px;overflow:hidden;margin-top:4px}
+.rx-grid{margin-top:10px;gap:7px}
+.rx-cell{min-height:54px;padding:8px 9px}
+.rx-detail-foot{font-size:12px;line-height:1.4;margin-top:10px;height:34px;overflow:hidden}
+#roadCloseHandle{padding:8px 0 2px}
+.road-close-handle .grab{margin-bottom:5px}
+</style>
 </head>
 <body data-section="tracker">
 <div id="welcomeOverlay" style="display:flex;position:fixed;inset:0;z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;overflow:hidden">
@@ -1595,11 +1630,11 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.1</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.2</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 13, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:4px"><b style="font-size:16px">One opening screen</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">No more double logo when you open the app — just the lock, Lock In, and the verse, once. Calorie ring now sweeps in as the tracker lands instead of loading early behind the opening.</p></div>
+    <div style="margin-bottom:4px"><b style="font-size:16px">Smooth road pins</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Road pins no longer jerk or jump when you tap them, dates fit their boxes, and you can swipe down anywhere on the Change plan sheet to close it.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
 </div>
@@ -1941,7 +1976,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
         <div style="flex:1;min-width:0"><div class="rx-kicker">114 → 130 lb</div><h1 class="rx-title">The Road</h1></div>
         <div class="rx-nowchip" id="rxNowChip"><b>— lb</b><span>—% done</span></div>
       </div>
-      <div class="rx-planline" id="rxPlanLineWrap" role="button" aria-label="Change plan" onclick="openRoadChanger()"><span id="rxPlanLine"></span><span class="rx-changechip">Change plan &rsaquo;</span></div>
+      <div class="rx-planline" id="rxPlanLineWrap" role="button" aria-label="Change plan" onclick="openRoadChanger()"><span id="rxPlanLine"><b id="rxLineCal">2,900 cal</b> a day &middot; <b id="rxLineWo">4 workouts</b> a week &middot; <b id="rxLinePace">0.50 lb</b> a week</span><span class="rx-changechip">Change plan &rsaquo;</span></div>
       <div class="rx-stage" id="rxStage"></div>
       <div class="rx-detail" id="rxDetail"></div>
       <div class="road-close-handle" id="roadCloseHandle" role="button" aria-label="Close The Road" onclick="closeRoadDown()">
@@ -1954,7 +1989,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
     <div id="rxChangerBackdrop" onclick="closeRoadChanger()"></div>
     <div id="rxChangerSheet" role="dialog" aria-label="Change plan">
       <div class="rx-changer-grab"></div>
-      <div class="rx-changer-head"><h2>Change plan</h2><button type="button" class="rx-done" onclick="closeRoadChanger()">Done</button></div>
+      <div class="rx-changer-head"><h2>Change plan</h2></div>
       <div class="rx-logweight">
         <h3>Log weight</h3>
         <p>Check in here — it syncs with your weigh-ins and moves your road.</p>
@@ -2141,7 +2176,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.7.1';
+var APP_VERSION='3.7.2';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 var LS_KEY = 'lockin_homescreen_v1';
@@ -4178,6 +4213,8 @@ function roadReach(lb,now,pace){
 }
 var ROAD_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function roadFmtDate(d,withYear){ return ROAD_MONTHS[d.getMonth()]+' '+d.getDate()+(withYear?', '+d.getFullYear():''); }
+function roadFmtDateShort(d){ return ROAD_MONTHS[d.getMonth()]+' '+d.getDate()+" '"+String(d.getFullYear()).slice(2); }
+function rxSetText(el,txt){ if(el&&el.textContent!==txt) el.textContent=txt; }
 function roadMilestones(now){
   return [
     {key:'114',lb:114,title:'Start',meaning:'Where the journey started. Already behind you.'},
@@ -4192,100 +4229,160 @@ function roadPinSub(m,now,pace){
   if(m.key==='now') return 'Now';
   return roadFmtDate(roadReach(m.lb,now,pace).date,false);
 }
-function updateRoadDynamic(){
+function updateRoadDynamic(animateDetail){
   var plan=roadPlanLoad();
   var now=roadNowLb();
   var pace=roadPace(plan.cal,plan.workouts);
   var pct=Math.round(Math.max(0,Math.min(1,(now-114)/16))*100);
   var chip=document.getElementById('rxNowChip');
-  if(chip) chip.innerHTML='<b>'+fmtLb(now)+' lb</b><span>'+pct+'% done</span>';
-  var line=document.getElementById('rxPlanLine');
-  if(line) line.innerHTML='<b>'+plan.cal.toLocaleString()+' cal</b> a day &middot; <b>'+plan.workouts+' workouts</b> a week &middot; <b>'+pace.toFixed(2)+' lb</b> a week';
-  /* stage: winding road + pins */
+  if(chip){ rxSetText(chip.querySelector('b'),fmtLb(now)+' lb'); rxSetText(chip.querySelector('span'),pct+'% done'); }
+  rxSetText(document.getElementById('rxLineCal'),plan.cal.toLocaleString()+' cal');
+  rxSetText(document.getElementById('rxLineWo'),plan.workouts+' workouts');
+  rxSetText(document.getElementById('rxLinePace'),pace.toFixed(2)+' lb');
+  /* stage: build ONCE, then update pins in place — a tap must never
+     rebuild the road or re-place pins after paint (that was the jerk). */
   var stage=document.getElementById('rxStage');
   var ms=roadMilestones(now);
   if(stage){
-    var d='M62,38 C150,14 262,44 258,116 C254,188 74,182 66,254 C58,326 168,322 232,362 C282,393 282,428 240,448';
-    var pins=ms.map(function(m){
-      var cls='rx-pin'+((m.key==='114'||(m.lb<=now&&m.key!=='now'))?' done':'')+(m.key==='130'?' goal':'')+(__roadSelected===m.key?' sel':'');
-      return '<button type="button" class="'+cls+'" data-rx-pin="'+m.key+'" aria-pressed="'+(__roadSelected===m.key)+'" onclick="roadSelectPin(\''+m.key+'\')"><b>'+fmtLb(m.lb)+' lb</b><span>'+roadPinSub(m,now,pace)+'</span></button>';
-    }).join('');
-    stage.innerHTML='<svg class="rx-svg" viewBox="0 0 320 478" preserveAspectRatio="none" aria-hidden="true">'+
-      '<path id="rxBasePath" d="'+d+'" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="19" stroke-linecap="round"/>'+
-      '<path id="rxDonePath" d="'+d+'" fill="none" stroke="#5eead4" stroke-width="19" stroke-linecap="round"/>'+
-      '<path d="'+d+'" fill="none" stroke="rgba(7,22,54,.55)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 11"/>'+
-      '</svg>'+pins;
+    if(!stage.querySelector('.rx-pin')){
+      var d='M62,38 C150,14 262,44 258,116 C254,188 74,182 66,254 C58,326 168,322 232,362 C282,393 282,428 240,448';
+      stage.innerHTML='<svg class="rx-svg" viewBox="0 0 320 478" preserveAspectRatio="none" aria-hidden="true">'+
+        '<path id="rxBasePath" d="'+d+'" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="19" stroke-linecap="round"/>'+
+        '<path id="rxDonePath" d="'+d+'" fill="none" stroke="#5eead4" stroke-width="19" stroke-linecap="round"/>'+
+        '<path d="'+d+'" fill="none" stroke="rgba(7,22,54,.55)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 11"/>'+
+        '</svg>'+ms.map(function(m){
+          return '<button type="button" class="rx-pin" data-rx-pin="'+m.key+'" aria-pressed="false" onclick="roadSelectPin(\''+m.key+'\')"><b></b><span></span></button>';
+        }).join('');
+    }
     var base=document.getElementById('rxBasePath');
     var done=document.getElementById('rxDonePath');
+    var pts={};
     if(base&&base.getTotalLength){
       var len=base.getTotalLength();
       var doneLen=len*Math.max(0,Math.min(1,(now-114)/16));
-      if(done) done.setAttribute('stroke-dasharray',doneLen+' '+len);
+      var dash=doneLen.toFixed(2)+' '+len.toFixed(2);
+      if(done&&done.getAttribute('stroke-dasharray')!==dash) done.setAttribute('stroke-dasharray',dash);
       ms.forEach(function(m){
         var frac=Math.max(0,Math.min(1,(m.lb-114)/16));
-        var pt=base.getPointAtLength(len*frac);
-        var el=stage.querySelector('[data-rx-pin="'+m.key+'"]');
-        if(el){ el.style.left=(pt.x/320*100)+'%'; el.style.top=(pt.y/478*100)+'%'; }
+        pts[m.key]=base.getPointAtLength(len*frac);
       });
     }
+    /* Now pin overlap: at/below start (or on a milestone) it would hide
+       that pin — offset Now sideways/down, deterministically, so both show. */
+    var stageW=stage.clientWidth||350, stageH=stage.clientHeight||478;
+    var nowOff={x:0,y:0};
+    if(pts.now){
+      ms.forEach(function(m){
+        if(m.key==='now'||!pts[m.key]) return;
+        var dxPx=Math.abs(pts.now.x-pts[m.key].x)/320*stageW;
+        var dyPx=Math.abs(pts.now.y-pts[m.key].y)/478*stageH;
+        if(dxPx<92&&dyPx<52){
+          nowOff.x=(pts.now.x>200?-64:64);
+          nowOff.y=46;
+        }
+      });
+    }
+    ms.forEach(function(m){
+      var el=stage.querySelector('[data-rx-pin="'+m.key+'"]');
+      if(!el) return;
+      var cls='rx-pin'+((m.key==='114'||(m.lb<=now&&m.key!=='now'))?' done':'')+(m.key==='130'?' goal':'')+(__roadSelected===m.key?' sel':'');
+      if(el.className!==cls) el.className=cls;
+      var pressed=String(__roadSelected===m.key);
+      if(el.getAttribute('aria-pressed')!==pressed) el.setAttribute('aria-pressed',pressed);
+      rxSetText(el.querySelector('b'),fmtLb(m.lb)+' lb');
+      rxSetText(el.querySelector('span'),roadPinSub(m,now,pace));
+      if(pts[m.key]){
+        var left=(pts[m.key].x/320*100).toFixed(3)+'%', top=(pts[m.key].y/478*100).toFixed(3)+'%';
+        if(el.style.left!==left) el.style.left=left;
+        if(el.style.top!==top) el.style.top=top;
+      }
+      var ml=(m.key==='now'?nowOff.x:0)+'px', mt=(m.key==='now'?nowOff.y:0)+'px';
+      if(el.style.marginLeft!==ml) el.style.marginLeft=ml;
+      if(el.style.marginTop!==mt) el.style.marginTop=mt;
+    });
   }
-  /* detail card */
+  /* detail card: skeleton once, text updates in place, fixed heights */
   var sel=ms.filter(function(m){return m.key===__roadSelected;})[0]||ms[2];
   var reach=roadReach(sel.lb,now,pace);
   var left=Math.max(0,sel.lb-now);
-  var reachTxt,timeTxt;
+  var reachTxt,timeTxt,fullTxt='';
   if(sel.key==='now'){ reachTxt='Today'; timeTxt='Now'; }
-  else if(sel.lb<=now){ reachTxt='Done'; timeTxt='Done'; }
+  else if(sel.key==='114'||sel.lb<=now){ reachTxt='Done'; timeTxt='Done'; }
   else{
-    reachTxt=roadFmtDate(reach.date,true);
+    reachTxt=roadFmtDateShort(reach.date);
+    fullTxt='You reach '+fmtLb(sel.lb)+' lb on '+roadFmtDate(reach.date,true)+'. ';
     timeTxt=reach.weeks<1.5?Math.max(1,Math.round(reach.weeks*7))+' days':Math.round(reach.weeks)+' weeks';
   }
   var detail=document.getElementById('rxDetail');
   if(detail){
-    detail.innerHTML=
-      '<div class="rx-detail-head"><div class="rx-detail-lb">'+fmtLb(sel.lb)+' lb</div><div class="rx-detail-title">'+sel.title+'</div></div>'+
-      '<p class="rx-meaning">'+sel.meaning+'</p>'+
-      '<div class="rx-grid">'+
-        '<div class="rx-cell"><label>You reach it</label><b>'+reachTxt+'</b></div>'+
-        '<div class="rx-cell"><label>Left to gain</label><b>'+fmtLb(left)+' lb</b></div>'+
-        '<div class="rx-cell"><label>Time left</label><b>'+timeTxt+'</b></div>'+
-        '<div class="rx-cell"><label>Of the trip</label><b>'+Math.round(Math.max(0,Math.min(1,(sel.lb-114)/16))*100)+'%</b></div>'+
-        '<div class="rx-cell"><label>From start</label><b>+'+fmtLb(Math.max(0,sel.lb-114))+' lb</b></div>'+
-        '<div class="rx-cell"><label>Your pace</label><b>'+pace.toFixed(2)+' lb/wk</b></div>'+
-      '</div>'+
-      '<p class="rx-detail-foot">At '+plan.cal.toLocaleString()+' cal a day and '+plan.workouts+' workouts a week. Tap another pin to compare.</p>';
+    if(!detail.querySelector('.rx-detail-inner')){
+      detail.innerHTML='<div class="rx-detail-inner">'+
+        '<div class="rx-detail-head"><div class="rx-detail-lb" id="rxDLb"></div><div class="rx-detail-title" id="rxDTitle"></div></div>'+
+        '<p class="rx-meaning" id="rxDMeaning"></p>'+
+        '<div class="rx-grid">'+
+          '<div class="rx-cell rx-datecell"><label>You reach it</label><b id="rxDReach"></b></div>'+
+          '<div class="rx-cell"><label>Left to gain</label><b id="rxDLeft"></b></div>'+
+          '<div class="rx-cell"><label>Time left</label><b id="rxDTime"></b></div>'+
+          '<div class="rx-cell"><label>Of the trip</label><b id="rxDTrip"></b></div>'+
+          '<div class="rx-cell"><label>From start</label><b id="rxDFrom"></b></div>'+
+          '<div class="rx-cell"><label>Your pace</label><b id="rxDPace"></b></div>'+
+        '</div>'+
+        '<p class="rx-detail-foot" id="rxDFoot"></p></div>';
+    }
+    rxSetText(document.getElementById('rxDLb'),fmtLb(sel.lb)+' lb');
+    rxSetText(document.getElementById('rxDTitle'),sel.title);
+    rxSetText(document.getElementById('rxDMeaning'),sel.meaning);
+    rxSetText(document.getElementById('rxDReach'),reachTxt);
+    rxSetText(document.getElementById('rxDLeft'),fmtLb(left)+' lb');
+    rxSetText(document.getElementById('rxDTime'),timeTxt);
+    rxSetText(document.getElementById('rxDTrip'),Math.round(Math.max(0,Math.min(1,(sel.lb-114)/16))*100)+'%');
+    rxSetText(document.getElementById('rxDFrom'),'+'+fmtLb(Math.max(0,sel.lb-114))+' lb');
+    rxSetText(document.getElementById('rxDPace'),pace.toFixed(2)+' lb/wk');
+    rxSetText(document.getElementById('rxDFoot'),fullTxt+'At '+plan.cal.toLocaleString()+' cal a day and '+plan.workouts+' workouts a week.'+(fullTxt?'':' Tap another pin to compare.'));
+    if(animateDetail){
+      var inner=detail.querySelector('.rx-detail-inner');
+      if(inner&&inner.animate){
+        if(inner.__rxAnim) inner.__rxAnim.cancel();
+        inner.__rxAnim=inner.animate(
+          [{opacity:.35,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],
+          {duration:220,easing:'cubic-bezier(.32,.72,0,1)'});
+      }
+    }
   }
   /* controls state */
   var presets=[[2650,3,'rxPresetSlow'],[2900,4,'rxPresetSteady'],[3250,5,'rxPresetFast']];
   presets.forEach(function(pr){
     var el=document.getElementById(pr[2]);
-    if(el) el.setAttribute('aria-pressed',String(plan.cal===pr[0]&&plan.workouts===pr[1]));
+    if(el){ var v=String(plan.cal===pr[0]&&plan.workouts===pr[1]); if(el.getAttribute('aria-pressed')!==v) el.setAttribute('aria-pressed',v); }
   });
-  var calVal=document.getElementById('rxCalVal');
-  if(calVal) calVal.textContent=plan.cal.toLocaleString()+' cal';
+  rxSetText(document.getElementById('rxCalVal'),plan.cal.toLocaleString()+' cal');
   var slider=document.getElementById('rxCalSlider');
   if(slider){
     if(Number(slider.value)!==plan.cal) slider.value=plan.cal;
     var fillPct=((plan.cal-2400)/1200*100).toFixed(1);
     slider.style.setProperty('--rxfill','linear-gradient(90deg,#5eead4 '+fillPct+'%,rgba(255,255,255,.18) '+fillPct+'%)');
   }
-  var woVal=document.getElementById('rxWoVal');
-  if(woVal) woVal.textContent=plan.workouts+(plan.workouts===1?' day':' days');
+  rxSetText(document.getElementById('rxWoVal'),plan.workouts+(plan.workouts===1?' day':' days'));
   var dots=document.getElementById('rxWoDots');
-  if(dots){ var kids=dots.children; for(var i=0;i<kids.length;i++) kids[i].className=i<plan.workouts?'on':''; }
+  if(dots){ var kids=dots.children; for(var i=0;i<kids.length;i++){ var dc=i<plan.workouts?'on':''; if(kids[i].className!==dc) kids[i].className=dc; } }
   var minus=document.getElementById('rxWoMinus'); if(minus) minus.disabled=plan.workouts<=0;
   var plus=document.getElementById('rxWoPlus'); if(plus) plus.disabled=plan.workouts>=6;
   var goal=roadReach(130,now,pace);
   var stats=document.getElementById('rxStats');
   if(stats){
-    stats.innerHTML=
-      '<div class="rx-cell"><label>Your pace</label><b class="mint">'+pace.toFixed(2)+' lb/wk</b></div>'+
-      '<div class="rx-cell"><label>130 lb on</label><b>'+(now>=130?'Done':roadFmtDate(goal.date,true))+'</b></div>'+
-      '<div class="rx-cell"><label>Time left</label><b>'+(now>=130?'Done':(goal.weeks<1.5?Math.max(1,Math.round(goal.weeks*7))+' days':Math.round(goal.weeks)+' weeks'))+'</b></div>';
+    if(!stats.querySelector('.rx-cell')){
+      stats.innerHTML=
+        '<div class="rx-cell"><label>Your pace</label><b class="mint" id="rxSPace"></b></div>'+
+        '<div class="rx-cell rx-datecell"><label>130 lb on</label><b id="rxSGoal"></b></div>'+
+        '<div class="rx-cell"><label>Time left</label><b id="rxSTime"></b></div>';
+    }
+    rxSetText(document.getElementById('rxSPace'),pace.toFixed(2)+' lb/wk');
+    rxSetText(document.getElementById('rxSGoal'),now>=130?'Done':roadFmtDateShort(goal.date));
+    rxSetText(document.getElementById('rxSTime'),now>=130?'Done':(goal.weeks<1.5?Math.max(1,Math.round(goal.weeks*7))+' days':Math.round(goal.weeks)+' weeks'));
   }
 }
 function renderRoadDown(){ roadPlanLoad(); updateRoadDynamic(); }
-function roadSelectPin(key){ __roadSelected=key; updateRoadDynamic(); }
+function roadSelectPin(key){ if(__roadSelected===key) return; __roadSelected=key; updateRoadDynamic(true); }
 function roadCalInput(v){ var plan=roadPlanLoad(); plan.cal=Math.min(3600,Math.max(2400,Number(v)||2900)); roadPlanSave(); updateRoadDynamic(); }
 function roadWorkouts(delta){ var plan=roadPlanLoad(); plan.workouts=Math.min(6,Math.max(0,plan.workouts+delta)); roadPlanSave(); updateRoadDynamic(); }
 function roadPreset(cal,workouts){ var plan=roadPlanLoad(); plan.cal=cal; plan.workouts=workouts; roadPlanSave(); updateRoadDynamic(); }
@@ -4344,9 +4441,10 @@ function closeRoadChanger(velPxMs){
   /* drag down to close from grab/head (generous zone), forgiving diagonal */
   var drag=null;
   e.sheet.addEventListener('pointerdown',function(ev){
-    if(ev.pointerType==='mouse'&&ev.button!==0) return;
-    if(!ev.target.closest||!ev.target.closest('.rx-changer-head,.rx-changer-grab')) return;
-    if(ev.target.closest('button,input')) return;
+    if(ev.pointerType!=='mouse'||ev.button!==0) return; /* touch handled below */
+    if(ev.target.closest&&ev.target.closest('button,input,select,textarea')) return;
+    var fromHead=!!(ev.target.closest&&ev.target.closest('.rx-changer-head,.rx-changer-grab'));
+    if(!fromHead&&e.sheet.scrollTop>0) return;
     drag={id:ev.pointerId,sx:ev.clientX,sy:ev.clientY,startY:__rxChanger.y,axis:null,moved:false,lastY:ev.clientY,lastT:Date.now(),vel:0};
   },{passive:true});
   e.sheet.addEventListener('pointermove',function(ev){
@@ -4373,11 +4471,87 @@ function closeRoadChanger(velPxMs){
     drag=null; __rxChanger.dragging=false;
     if(!wasY) return;
     if(moved&&typeof suppressNextClick==='function') suppressNextClick();
-    if(!cancelled&&(vel>0.25||__rxChanger.y>90)) closeRoadChanger(Math.max(vel,0));
+    if(!cancelled&&(vel>0.25||__rxChanger.y>60)) closeRoadChanger(Math.max(vel,0));
     else openRoadChanger(Math.min(vel,0));
   }
   e.sheet.addEventListener('pointerup',function(ev){ endDrag(ev,false); },{passive:true});
   e.sheet.addEventListener('pointercancel',function(ev){ endDrag(ev,true); },{passive:true});
+
+  /* 3.7.2 swipe down from ANYWHERE on the changer to close.
+     At scroll top, drag down anywhere (except slider/input/buttons)
+     pulls the sheet with the finger; scrolled content scrolls normally
+     and overscroll at the top transfers to the sheet, no jump. */
+  var tdrag=null;
+  function rxStartTouchDrag(anchorY){
+    tdrag.axis='y'; tdrag.draggingSheet=true; tdrag.anchorY=anchorY;
+    __rxChanger.dragging=true;
+    if(__rxChanger.spring){ __rxChanger.spring.cancel(); __rxChanger.spring=null; }
+    tdrag.startSheetY=__rxChanger.y;
+    __rxChanger.h=e.sheet.offsetHeight||__rxChanger.h||600;
+  }
+  e.sheet.addEventListener('touchstart',function(ev){
+    if(ev.touches.length!==1){ tdrag=null; return; }
+    if(ev.target.closest&&ev.target.closest('button,input,select,textarea')){ tdrag=null; return; }
+    var t=ev.touches[0];
+    tdrag={sx:t.clientX,sy:t.clientY,lastY:t.clientY,lastT:Date.now(),vel:0,axis:null,
+      draggingSheet:false,anchorY:0,startSheetY:__rxChanger.y,topAnchorY:null,moved:false,
+      fromHead:!!(ev.target.closest&&ev.target.closest('.rx-changer-head,.rx-changer-grab'))};
+  },{passive:true});
+  e.sheet.addEventListener('touchmove',function(ev){
+    if(!tdrag||ev.touches.length!==1) return;
+    var t=ev.touches[0];
+    var dx=t.clientX-tdrag.sx, dy=t.clientY-tdrag.sy;
+    var nowT=Date.now(); if(nowT>tdrag.lastT) tdrag.vel=(t.clientY-tdrag.lastY)/(nowT-tdrag.lastT);
+    if(tdrag.draggingSheet){
+      if(ev.cancelable) ev.preventDefault();
+      tdrag.moved=true;
+      var raw=tdrag.startSheetY+(t.clientY-tdrag.anchorY);
+      if(raw<=0){ __rxChanger.y=0; e.sheet.scrollTop=-raw; }
+      else{ if(e.sheet.scrollTop!==0) e.sheet.scrollTop=0; __rxChanger.y=raw; }
+      rxChangerRender();
+      tdrag.lastY=t.clientY; tdrag.lastT=nowT;
+      return;
+    }
+    if(!tdrag.axis){
+      if(Math.abs(dx)<6&&Math.abs(dy)<6){ tdrag.lastY=t.clientY; tdrag.lastT=nowT; return; }
+      if(dy>0&&dy>Math.abs(dx)*0.6){
+        if(tdrag.fromHead||e.sheet.scrollTop<=0){
+          rxStartTouchDrag(t.clientY);
+          if(ev.cancelable) ev.preventDefault();
+          tdrag.moved=true;
+          rxChangerRender();
+        }else tdrag.axis='scroll';
+      }else if(Math.abs(dx)>Math.abs(dy)&&!tdrag.fromHead) tdrag.axis='x';
+      else tdrag.axis='scroll';
+      tdrag.lastY=t.clientY; tdrag.lastT=nowT;
+      return;
+    }
+    if(tdrag.axis==='scroll'){
+      if(e.sheet.scrollTop<=0&&t.clientY>tdrag.lastY){
+        if(tdrag.topAnchorY===null) tdrag.topAnchorY=tdrag.lastY;
+        var excess=t.clientY-tdrag.topAnchorY;
+        if(excess>4){
+          rxStartTouchDrag(tdrag.topAnchorY);
+          if(ev.cancelable) ev.preventDefault();
+          tdrag.moved=true;
+          __rxChanger.y=tdrag.startSheetY+excess;
+          rxChangerRender();
+        }
+      }else tdrag.topAnchorY=null;
+    }
+    tdrag.lastY=t.clientY; tdrag.lastT=nowT;
+  },{passive:false});
+  function endTouchDrag(cancelled){
+    if(!tdrag) return;
+    var wasSheet=tdrag.draggingSheet, moved=tdrag.moved, vel=tdrag.vel;
+    tdrag=null; __rxChanger.dragging=false;
+    if(!wasSheet) return;
+    if(moved&&typeof suppressNextClick==='function') suppressNextClick();
+    if(!cancelled&&(vel>0.25||__rxChanger.y>60)) closeRoadChanger(Math.max(vel,0));
+    else openRoadChanger(Math.min(vel,0));
+  }
+  e.sheet.addEventListener('touchend',function(){ endTouchDrag(false); },{passive:true});
+  e.sheet.addEventListener('touchcancel',function(){ endTouchDrag(true); },{passive:true});
   /* drag up on plan line: changer follows finger open */
   var line=document.getElementById('rxPlanLineWrap');
   if(line){
