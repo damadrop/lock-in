@@ -1,10 +1,49 @@
 <!doctype html>
-<html lang="en" style="background:#123a6e">
+<html lang="en" style="background-color:#0a2150">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#123a6e">
-<style>html{background:linear-gradient(168deg,#123a6e,#0a2150 52%,#071636)}body{background:#071636}
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+/* Staging-only Update 4.0 gate. Keys are not the live app's, so trying the
+   demo does not mark Update 4.0 seen on the root app or rewrite its markers. */
+(function(){
+  try{
+    var done=localStorage.getItem('lockin_staging_update_done')==='1';
+    var pending=localStorage.getItem('lockin_staging_update_pending')==='1';
+    if(!done && !pending){
+      var used=!!(
+        localStorage.getItem('lockin_homescreen_v1') ||
+        localStorage.getItem('lockin_seen_version') ||
+        localStorage.getItem('lockin_cache_cleared_for') ||
+        localStorage.getItem('lockin_settings_v1') ||
+        localStorage.getItem('lockin_streaks_v1') ||
+        localStorage.getItem('lockin_staging_seen_version') ||
+        localStorage.getItem('lockin_staging_cache_cleared_for')
+      );
+      if(used) localStorage.setItem('lockin_staging_update_pending','1');
+    }
+    if(!done && localStorage.getItem('lockin_staging_update_pending')==='1'){
+      var raw=localStorage.getItem('lockin_staging_homescreen_v1');
+      if(raw && !localStorage.getItem('lockin_staging_homescreen_premigrate')) localStorage.setItem('lockin_staging_homescreen_premigrate', raw);
+      var st=localStorage.getItem('lockin_staging_settings_v1');
+      if(st && !localStorage.getItem('lockin_staging_settings_premigrate')) localStorage.setItem('lockin_staging_settings_premigrate', st);
+      var sk=localStorage.getItem('lockin_staging_streaks_v1');
+      if(sk && !localStorage.getItem('lockin_staging_streaks_premigrate')) localStorage.setItem('lockin_staging_streaks_premigrate', sk);
+      document.documentElement.classList.add('live-gate');
+      document.documentElement.classList.add('live-flow');
+      window.__needsLiveUpdate=true;
+    } else window.__needsLiveUpdate=false;
+    window.__offerWalkthrough=localStorage.getItem('lockin_staging_walkthrough_done')!=='1';
+  }catch(e){
+    window.__needsLiveUpdate=false;
+    window.__offerWalkthrough=true;
+  }
+})();
+</script>
+<style>html,body{background-color:#0a2150}html{background-image:linear-gradient(168deg,#123a6e,#0a2150 52%,#071636)}body{margin:0;background-color:#0a2150}
 #welcomeOverlay{background:linear-gradient(168deg,#123a6e,#0a2150 52%,#071636);color:#fff;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 .opening-inner{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 28px;max-width:390px;width:100%}
 .opening-badge{width:104px;height:104px;border-radius:34px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;margin-bottom:28px}
@@ -66,12 +105,26 @@ li{border-bottom:1px solid rgba(255,255,255,.10)}
 <meta name="color-scheme" content="dark">
 <link rel="icon" type="image/jpeg" href="/lock-in/icon.jpg">
 <link rel="apple-touch-icon" href="/lock-in/apple-touch-icon.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-1080x2340.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/lock-in/staging/launch/apple-splash-640x1136.png">
 <title>Lock In</title>
 <style>
   *{box-sizing:border-box}
-  html{background:transparent}
+  html{background-color:#0a2150}
   html,body{height:100%}
-  html{background:transparent}
+  html{background-color:#0a2150}
   body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);color:#fff;font-family:'SF Pro Text','SF Pro Display',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;padding:0;max-width:560px;margin-left:auto;margin-right:auto;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
   input,textarea,select{-webkit-user-select:text;user-select:text}
   .pager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;will-change:scroll-position}
@@ -1832,8 +1885,162 @@ body.motion-lock-scroll #page-tracker{overflow:hidden!important}
   #roadSheet.motion-active{will-change:auto!important}
 }
 </style>
+<style>
+/* Launch: the glass gradient is a background-image, so the shorthand left
+   background-color transparent and iOS painted its white web view behind it.
+   The same gradient stays on top of the app blue. */
+html{
+  background-color:#0a2150!important;
+  background-image:var(--glass-bg)!important;
+  background-attachment:scroll!important;
+}
+/* Page swipe: snap, but don't hard-stop the finger. One page per flick
+   still happens from mandatory snap; the finger tracks the whole way. */
+.page{scroll-snap-stop:normal!important}
+/* Promoting a layer at the moment a drag starts costs a frame. translate3d
+   already composites the moving surface. */
+#rxChangerSheet.motion-active,#foodCard.motion-active,#calEditSheet.motion-active,
+#roadSheet.motion-active,#profileOverlay.motion-active,
+#settingsOverlay.motion-active,#weightView.motion-active,
+.pager.motion-active{will-change:auto!important}
+/* One-time update from the live app. Transform and opacity only. */
+html.live-gate #welcomeOverlay,html.live-gate .apphead,html.live-gate .pager,
+html.live-gate #updatesOverlay,html.live-gate #sleepScreen,html.live-gate #wakeSeq,
+html.live-gate #foodCard,html.live-gate #foodBackdrop{
+  visibility:hidden!important;pointer-events:none!important;
+}
+html.live-flow #liveFlow{display:flex!important}
+#liveFlow{
+  display:none;position:fixed;inset:0;z-index:12000;background:#0a1128;color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+.live-screen{display:none;flex:1;flex-direction:column;min-height:100%;box-sizing:border-box;
+  padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));}
+.live-screen.on{display:flex}
+#liveGate{background:linear-gradient(180deg,#0d1530 0%,#0a1128 100%)}
+.live-kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc}
+.live-title{margin:10px 0 0;font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
+.live-clock{margin:8px 0 0;font-size:15px;font-weight:650;color:#8ea3c8;font-variant-numeric:tabular-nums}
+.live-card{margin-top:22px;background:#111c3a;border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:16px 16px 14px}
+.live-card b{display:block;font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.live-card span{display:block;margin-top:2px;font-size:13px;color:#8ea3c8}
+.live-stats{display:flex;gap:8px;margin-top:10px}
+.live-stats div{flex:1;background:rgba(255,255,255,.05);border-radius:14px;padding:10px}
+.live-stats b{font-size:16px}
+.live-note{margin:16px 2px 0;font-size:15px;line-height:1.45;color:#c5d4ea}
+#liveUpdateBtn{
+  margin-top:auto;height:58px;border:0;border-radius:16px;background:#38bdf8;color:#082f49;
+  font-size:18px;font-weight:800;font-family:inherit;cursor:pointer;touch-action:manipulation;
+}
+#liveUpdateBtn:active{transform:scale(.98)}
+#liveUpdating{align-items:center;justify-content:center;text-align:center;background:#0a1128}
+.upd-spin{width:56px;height:56px;border-radius:50%;border:3px solid rgba(255,255,255,.16);border-top-color:#38bdf8;animation:updspin .9s linear infinite}
+@keyframes updspin{to{transform:rotate(360deg)}}
+.upd-track{width:min(280px,78vw);height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:28px}
+#updFill{height:100%;width:100%;background:#38bdf8;transform:scaleX(0);transform-origin:left center}
+#updPct{margin:12px 0 0;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#updStatus{margin:8px 0 0;font-size:15px;color:#8ea3c8;min-height:22px}
+#liveCinema{padding:0;background:#07101f;position:relative;overflow:hidden}
+.cine-scene{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:0 32px;opacity:0;transform:translateY(16px);pointer-events:none;
+  transition:opacity .7s ease,transform .7s cubic-bezier(.32,.72,0,1);
+}
+.cine-scene.on{opacity:1;transform:none}
+.cine-scene .ey{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#5eead4;margin:0 0 14px}
+.cine-scene h2{margin:0;font-size:42px;font-weight:800;letter-spacing:-.045em;line-height:1.02}
+.cine-scene p{margin:14px 0 0;font-size:18px;line-height:1.4;color:rgba(255,255,255,.78);max-width:340px}
+#liveWhatsNew{background:linear-gradient(180deg,#0d1530,#0a1128);overflow:auto}
+#liveWhatsNew h2{margin:8px 0 0;font-size:32px;font-weight:800;letter-spacing:-.04em}
+.wn-item{margin-top:16px}
+.wn-item b{display:block;font-size:16px}
+.wn-item p{margin:4px 0 0;font-size:14.5px;line-height:1.45;color:#c5d4ea}
+#liveWhatsNext{
+  margin-top:22px;height:54px;border:0;border-radius:16px;background:#5eead4;color:#06302a;
+  font-size:17px;font-weight:800;font-family:inherit;touch-action:manipulation;
+}
+#liveSpot{position:fixed;inset:0;z-index:13000;display:none}
+#liveSpot.on{display:block}
+#liveSpotHole{
+  position:absolute;border-radius:22px;box-shadow:0 0 0 100vmax rgba(2,6,23,.72);pointer-events:none;
+}
+#liveTip{
+  position:absolute;left:16px;right:16px;background:#111c3a;border:1px solid rgba(125,211,252,.35);
+  border-radius:22px;padding:16px 16px 14px;color:#fff;
+  box-shadow:0 16px 40px rgba(0,0,0,.4);
+}
+#liveTip b{display:block;font-size:18px;letter-spacing:-.03em}
+#liveTip p{margin:6px 0 0;font-size:15px;line-height:1.45;color:#c5d4ea}
+.live-tip-row{display:flex;gap:10px;margin-top:14px}
+.live-tip-row button{flex:1;height:46px;border-radius:14px;font-size:16px;font-weight:800;font-family:inherit;touch-action:manipulation}
+#liveTipSkip{background:transparent;color:#8ea3c8;border:1px solid rgba(255,255,255,.18)}
+#liveTipNext{background:#38bdf8;color:#082f49;border:0}
+html.live-reveal .pager{animation:liveAppIn .85s cubic-bezier(.32,.72,0,1) both}
+@keyframes liveAppIn{from{opacity:.55;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .upd-spin{animation:none}
+  .cine-scene,.cine-scene.on{transition:none}
+  html.live-reveal .pager{animation:none}
+}
+</style>
 </head>
 <body data-section="tracker">
+<div id="liveFlow" aria-hidden="true">
+  <section id="liveGate" class="live-screen on">
+    <p class="live-kicker">Lock In</p>
+    <h1 class="live-title">Your tracker</h1>
+    <p class="live-clock" id="liveGateClock">--:--</p>
+    <div class="live-card">
+      <b id="liveGateCal">0</b>
+      <span>calories logged today</span>
+      <div class="live-stats">
+        <div><b id="liveGateWt">—</b><span>weight</span></div>
+        <div><b id="liveGateSleep">—</b><span>sleep logs</span></div>
+        <div><b id="liveGateMeals">—</b><span>foods</span></div>
+      </div>
+    </div>
+    <p class="live-note" id="liveGateVerse"></p>
+    <p class="live-note">Update 4.0 is ready. Your food, calories, sleep, water, and weight stay with you.</p>
+    <button id="liveUpdateBtn" type="button">Update 4.0</button>
+  </section>
+  <section id="liveUpdating" class="live-screen">
+    <div class="upd-spin" aria-hidden="true"></div>
+    <p class="live-kicker" style="margin-top:22px">Update 4.0</p>
+    <h1 class="live-title">Updating</h1>
+    <div class="upd-track" aria-hidden="true"><div id="updFill"></div></div>
+    <p id="updPct">0%</p>
+    <p id="updStatus">Keeping your logs</p>
+  </section>
+  <section id="liveCinema" class="live-screen">
+    <div class="cine-scene on"><p class="ey">Lock In</p><h2>Update 4.0</h2><p>Same you. A calmer way to lock in.</p></div>
+    <div class="cine-scene"><p class="ey">Today</p><h2>One screen</h2><p>Calories, meals, and water, together.</p></div>
+    <div class="cine-scene"><p class="ey">The Road</p><h2>To 130</h2><p>Pull down and see the path from here.</p></div>
+    <div class="cine-scene"><p class="ey">Your logs</p><h2>They came with you</h2><p>Every meal, night of sleep, and weigh&#8209;in.</p></div>
+    <div class="cine-scene"><p class="ey">Ready</p><h2>Let’s go</h2></div>
+  </section>
+  <section id="liveWhatsNew" class="live-screen">
+    <p class="live-kicker">Update 4.0</p>
+    <h2>What’s new</h2>
+    <div class="wn-item"><b>A glass tracker</b><p>Today is one calm screen. It opens in the app’s blue instead of flashing white.</p></div>
+    <div class="wn-item"><b>The Road</b><p>Pull down from Today to see the path from your weight to 130 lb, and change the plan.</p></div>
+    <div class="wn-item"><b>Ratings and the label scan</b><p>Foods get a gain rating. You can scan a nutrition label as well as a barcode.</p></div>
+    <div class="wn-item"><b>The meal that matches the time</b><p>Add Food opens on the meal you’re in, or the next one.</p></div>
+    <div class="wn-item"><b>Smoother movement</b><p>Swipes follow your finger. Sheets and screens ease to a stop.</p></div>
+    <div class="wn-item"><b>Your logs</b><p>Meals, calories, sleep, water, weight, and streaks are the same ones you already saved.</p></div>
+    <button id="liveWhatsNext" type="button">Continue</button>
+  </section>
+</div>
+<div id="liveSpot" aria-hidden="true">
+  <div id="liveSpotHole"></div>
+  <div id="liveTip" role="dialog" aria-live="polite">
+    <b id="liveTipTitle"></b>
+    <p id="liveTipText"></p>
+    <div class="live-tip-row">
+      <button id="liveTipSkip" type="button">Skip</button>
+      <button id="liveTipNext" type="button">Next</button>
+    </div>
+  </div>
+</div>
 <div id="welcomeOverlay" style="display:flex;position:fixed;inset:0;z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;overflow:hidden">
   <div class="opening-inner">
     <div class="opening-badge" aria-hidden="true"><svg width="62" height="62" viewBox="0 0 62 62" fill="none"><circle cx="31" cy="31" r="26" stroke="rgba(255,255,255,.18)" stroke-width="5"/><path d="M31 5a26 26 0 0 1 22.5 13" stroke="#5eead4" stroke-width="5" stroke-linecap="round"/><rect x="21" y="28" width="20" height="16" rx="4" fill="#ffffff"/><path d="M25 28v-4a6 6 0 0 1 12 0v4" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="36" r="2.6" fill="#0a2150"/></svg></div>
@@ -1856,11 +2063,11 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.8.3</p>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 13, 2026</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.8.4</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 14, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:14px"><b style="font-size:16px">Native feel everywhere</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Sheets, Road, profile, folds and drags now move like the page swipe: finger-following, velocity-matched, native momentum scrolling inside everything.</p></div>
+    <div style="margin-bottom:14px"><b style="font-size:16px">Smoother motion</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Swipes follow your finger and settle with a soft ease. Opening from the home screen stays on the app blue instead of flashing white.</p></div>
     <div style="margin-bottom:4px"><b style="font-size:16px">Meal picker follows your day</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Add Food now opens on the current or next meal for the time of day. Tap it to change meals anytime.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
@@ -2405,9 +2612,9 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.8.3';
-var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
-if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
+var APP_VERSION='4.0.1';
+var _needClear=true; try{_needClear=localStorage.getItem('lockin_staging_cache_cleared_for')!==APP_VERSION;}catch(e){}
+if(_needClear){try{localStorage.setItem('lockin_staging_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
    load and when returning to the app, then reloads itself once.
    No more adding a new link for every demo update. */
@@ -2443,9 +2650,9 @@ if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);
         var m=html && html.match(/APP_VERSION='([0-9]+\.[0-9]+\.[0-9]+)'/);
         if(!m || !newer(m[1],APP_VERSION)) return;
         var guard=null;
-        try{ guard=JSON.parse(sessionStorage.getItem('lockin_update_reload')||'null'); }catch(e){}
+        try{ guard=JSON.parse(sessionStorage.getItem('lockin_staging_update_reload')||'null'); }catch(e){}
         if(guard && guard.v===m[1] && now-guard.t<600000) return; /* already tried: no loop */
-        try{ sessionStorage.setItem('lockin_update_reload',JSON.stringify({v:m[1],t:now})); }catch(e){}
+        try{ sessionStorage.setItem('lockin_staging_update_reload',JSON.stringify({v:m[1],t:now})); }catch(e){}
         clearCaches().then(function(){
           location.replace(location.pathname+'?v='+m[1]);
         });
@@ -2456,11 +2663,11 @@ if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(false); });
   window.addEventListener('pageshow',function(e){ if(e.persisted) check(false); });
 })();
-var LS_KEY = 'lockin_homescreen_v1';
+var LS_KEY = 'lockin_staging_homescreen_v1';
 var GOAL_WT = 130, START_WT = 114, HEIGHT_CM = 152.4, AGE = 18;
 var SCHEDULE = ['Legs','Upper Body','Rest','Legs','Upper Body','Rest','Rest'];
 var DAYNAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-var SYNC_URL = 'https://api.npoint.io/4416b01def12620146c0';
+var SYNC_URL = '';
 var SCHOOL_BELLS = {3:{recess:'9:20 AM', recessHour:9.33, lunch:'11:50 AM', lunchHour:11.83}, 4:{recess:'9:35 AM', recessHour:9.58, lunch:'12:25 PM', lunchHour:12.42}, 5:{recess:'9:35 AM', recessHour:9.58, lunch:'12:25 PM', lunchHour:12.42}};
 function fmtTime(hhmm){var parts=hhmm.split(':'); var h=parseInt(parts[0],10), m=parts[1]; var ap=h>=12?'PM':'AM'; var h12=h%12; if(h12===0) h12=12; return h12+':'+m+' '+ap;}
 function timeHour(hhmm){var parts=hhmm.split(':'); return parseInt(parts[0],10)+parseInt(parts[1],10)/60;}
@@ -3117,34 +3324,37 @@ function renderDragCalendar(){
         window.__gestureLock='calcard';
         el.classList.add('pickup');
         el.style.touchAction='none';
+        el.addEventListener('touchmove', onCardDragMove, {passive:false});
         var sub=el.querySelector('small');
         if(sub && el._origSub===undefined){ el._origSub=sub.textContent; sub.textContent='Swipe left to delete · drag to move'; }
         tapHaptic(10);
       }, 400);
     }, {passive:true});
+    /* Passive until a hold arms the card. A non-passive listener on every
+       block made the calendar wait on JS for every scroll and page swipe. */
     el.addEventListener('touchmove', function(e){
-      if(!dragging || e.touches.length!==1) return;
+      if(!dragging || armed || e.touches.length!==1) return;
+      var t=e.touches[0];
+      var dx=t.clientX-startX, dy=t.clientY-startY;
+      if(Math.abs(dx)>10 || Math.abs(dy)>10){ mode='scroll'; clearHold(); }
+    }, {passive:true});
+    function onCardDragMove(e){
+      if(!dragging || !armed || e.touches.length!==1) return;
+      if(e.cancelable) e.preventDefault();
       var t=e.touches[0];
       var dx=t.clientX-startX, dy=t.clientY-startY;
       var _now=Date.now(); if(_now>lastT) velX=(t.clientX-lastX)/(_now-lastT); lastX=t.clientX; lastT=_now;
       if(!mode){
-        if(Math.abs(dx)>10 || Math.abs(dy)>10){
-          /* 3.6.9: plain swipe NEVER deletes/moves a block. Only after a
-             hold arms the card does swipe-left delete / drag move it. */
-          if(!armed){ mode='scroll'; clearHold(); }
-          else if(Math.abs(dx)>Math.abs(dy)*0.6){ mode='x'; }
-          else { mode='y'; }
-        }
-        else return;
+        if(Math.abs(dx)<8 && Math.abs(dy)<8) return;
+        if(Math.abs(dx)>Math.abs(dy)*0.6) mode='x';
+        else mode='y';
       }
       if(mode==='x'){
-        e.preventDefault(); /* armed card owns the gesture, either direction */
         var cdx=Math.min(0,dx);
         el.classList.add('tl-dragging'); el.style.transform='translate3d('+cdx+'px,0,0)';
         el.style.opacity = cdx<-40 ? '0.55' : '1';
         el._swipeX = cdx;
       } else if(mode==='y'){
-        e.preventDefault();
         var deltaHours = dy/45;
         var newStart = Math.round((origStart+deltaHours)*2)/2;
         if(newStart<6) newStart=6; if(newStart>21.5) newStart=21.5;
@@ -3152,8 +3362,9 @@ function renderDragCalendar(){
         el.querySelector('small').textContent = fmtHour(newStart)+' — drag to move';
         el._newStart = newStart;
       }
-    }, {passive:false});
+    }
     el.addEventListener('touchend', function(e){
+      el.removeEventListener('touchmove', onCardDragMove);
       if(!dragging) return; dragging=false;
       clearHold();
       if(window.__gestureLock==='calcard') window.__gestureLock=null;
@@ -3185,6 +3396,7 @@ function renderDragCalendar(){
       el._newStart=undefined; el._swipeX=undefined;
     }, {passive:true});
     el.addEventListener('touchcancel', function(){
+      el.removeEventListener('touchmove', onCardDragMove);
       dragging=false; clearHold();
       if(window.__gestureLock==='calcard') window.__gestureLock=null;
       if(el._origSub!==undefined){ var _s=el.querySelector('small'); if(_s) _s.textContent=el._origSub; el._origSub=undefined; }
@@ -3974,7 +4186,7 @@ function fmtMonDay(ds){
 }
 function openWeightView(){ setOverlayOpen('weight', true);var v=document.getElementById('weightView'); if(!v) return; renderWeightChart(); if(window.__motionOverlay) window.__motionOverlay.set('weight',true); else { v.style.display='block'; v.scrollTop=0; } }
 function closeWeightView(){ if(window.__motionOverlay && window.__motionOverlay.isOpen('weight')){ window.__motionOverlay.set('weight',false,function(){ setOverlayOpen('weight', false); }); return; } setOverlayOpen('weight', false);var v=document.getElementById('weightView'); if(v) v.style.display='none';}
-var SET_KEY='lockin_settings_v1';
+var SET_KEY='lockin_staging_settings_v1';
 var THEMES=[['sky','#38bdf8','Sky blue'],['green','#34d399','Green'],['purple','#a78bfa','Purple'],['pink','#f472b6','Pink'],['orange','#fb923c','Orange'],['red','#f87171','Red']];
 var THEME_PACKS=[['splash','#0d1530','#38bdf8','Splash'],['sunset','#2b1030','#fb923c','Sunset'],['volt','#0a1f14','#a3e635','Volt'],['ocean','#082a33','#22d3ee','Ocean'],['bubblegum','#2b0f2e','#ff5db1','Bubblegum'],['sunshine','#2a1c08','#fbbf24','Sunshine'],['tropical','#062b22','#2dd4bf','Tropical'],['christmas','#0a2e1a','#ef4444','Christmas']];
 function defaultSettings(){return {pack:'splash',theme:'sky',eatRem:true,woRem:true,weighRem:false,sound:true,haptic:true,mealNotify:false,bedRem:false,glassDefault:false,glassExact361:false};}
@@ -4042,12 +4254,12 @@ function showReminderToast(msg){
 }
 function reminderOnce(key,msg){
   var seen={};
-  try{ seen=JSON.parse(localStorage.getItem('lockin_reminders_seen')||'{}')||{}; }catch(e){}
+  try{ seen=JSON.parse(localStorage.getItem('lockin_staging_reminders_seen')||'{}')||{}; }catch(e){}
   if(seen[key]) return false;
   seen[key]=1;
   var keys=Object.keys(seen).sort();
   while(keys.length>60){ delete seen[keys.shift()]; }
-  try{ localStorage.setItem('lockin_reminders_seen', JSON.stringify(seen)); }catch(e){}
+  try{ localStorage.setItem('lockin_staging_reminders_seen', JSON.stringify(seen)); }catch(e){}
   showReminderToast(msg);
   return true;
 }
@@ -4189,14 +4401,14 @@ function checkMealReminders(){
   if(info.state!=='now' || !info.meal) return;
   var key=todayKey()+'|'+info.meal.name;
   var seen={};
-  try{ seen=JSON.parse(localStorage.getItem('lockin_meal_notified')||'{}')||{}; }catch(e){}
+  try{ seen=JSON.parse(localStorage.getItem('lockin_staging_meal_notified')||'{}')||{}; }catch(e){}
   if(seen[key]) return;
   try{
     new Notification(info.meal.name+' time', {body:'Aim for about '+info.cal+' cal. Tap Lock In to log it.'});
     seen[key]=1;
     var keys=Object.keys(seen).sort();
     while(keys.length>30){ delete seen[keys.shift()]; }
-    localStorage.setItem('lockin_meal_notified', JSON.stringify(seen));
+    localStorage.setItem('lockin_staging_meal_notified', JSON.stringify(seen));
   }catch(e){}
 }
 function exportBackup(){
@@ -4362,7 +4574,7 @@ function saveOther(){
   save(); render(); if(typeof renderRoadDown==='function') renderRoadDown();
 }
 
-var STREAK_KEY='lockin_streaks_v1', STREAK_PW_KEY='lockin_streaks_pw_v1';
+var STREAK_KEY='lockin_staging_streaks_v1', STREAK_PW_KEY='lockin_staging_streaks_pw_v1';
 function hashPw(s){var h=0; for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;} return 'h'+h;}
 function dateKeyOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function loadStreaks(){
@@ -4438,11 +4650,11 @@ function pressDigit(d){
     var pin=streakPin; streakPin=''; updateDots();
     var stored=null; try{stored=localStorage.getItem(STREAK_PW_KEY);}catch(e){}
     if(!stored){
-      try{localStorage.setItem(STREAK_PW_KEY, hashPw(pin)); sessionStorage.setItem('streaks-unlocked','1');}catch(e){}
+      try{localStorage.setItem(STREAK_PW_KEY, hashPw(pin)); sessionStorage.setItem('lockin-staging-streaks-unlocked','1');}catch(e){}
       streakFails=0; renderStreaks(); return;
     }
     if(hashPw(pin)===stored){
-      try{sessionStorage.setItem('streaks-unlocked','1');}catch(e){}
+      try{sessionStorage.setItem('lockin-staging-streaks-unlocked','1');}catch(e){}
       streakFails=0; renderStreaks(); return;
     }
     streakFails++;
@@ -4452,13 +4664,13 @@ function pressDigit(d){
 }
 function changeStreakCode(){
   if(!confirm('Change your code? You will set a new one next time you open Streaks.')) return;
-  try{localStorage.removeItem(STREAK_PW_KEY); sessionStorage.removeItem('streaks-unlocked');}catch(e){}
+  try{localStorage.removeItem(STREAK_PW_KEY); sessionStorage.removeItem('lockin-staging-streaks-unlocked');}catch(e){}
   streakPin=''; updateDots(); renderStreaks();
 }
 
 function renderStreaks(){
   if(window.__section!=='streaks') return;
-  var unlocked=false; try{unlocked=sessionStorage.getItem('streaks-unlocked')==='1';}catch(e){}
+  var unlocked=false; try{unlocked=sessionStorage.getItem('lockin-staging-streaks-unlocked')==='1';}catch(e){}
   var hasPw=false; try{hasPw=!!localStorage.getItem(STREAK_PW_KEY);}catch(e){}
   document.getElementById('streakLockText').textContent = hasPw ? '' : 'Set a 4-digit code';
   buildKeypad();
@@ -4478,11 +4690,11 @@ function unlockStreaks(){
   var pw=document.getElementById('streakPw').value||'';
   if(!pw){document.getElementById('streakLockMsg').textContent='Type a password first.'; return;}
   var stored=null; try{stored=localStorage.getItem(STREAK_PW_KEY);}catch(e){}
-  if(!stored){try{localStorage.setItem(STREAK_PW_KEY, hashPw(pw)); sessionStorage.setItem('streaks-unlocked','1');}catch(e){} document.getElementById('streakPw').value=''; document.getElementById('streakLockMsg').textContent=''; renderStreaks(); return;}
-  if(hashPw(pw)===stored){try{sessionStorage.setItem('streaks-unlocked','1');}catch(e){} document.getElementById('streakPw').value=''; document.getElementById('streakLockMsg').textContent=''; renderStreaks();}
+  if(!stored){try{localStorage.setItem(STREAK_PW_KEY, hashPw(pw)); sessionStorage.setItem('lockin-staging-streaks-unlocked','1');}catch(e){} document.getElementById('streakPw').value=''; document.getElementById('streakLockMsg').textContent=''; renderStreaks(); return;}
+  if(hashPw(pw)===stored){try{sessionStorage.setItem('lockin-staging-streaks-unlocked','1');}catch(e){} document.getElementById('streakPw').value=''; document.getElementById('streakLockMsg').textContent=''; renderStreaks();}
   else {document.getElementById('streakLockMsg').textContent='Wrong password, try again.'; document.getElementById('streakPw').value='';}
 }
-function lockStreaks(){try{sessionStorage.removeItem('streaks-unlocked');}catch(e){} renderStreaks();}
+function lockStreaks(){try{sessionStorage.removeItem('lockin-staging-streaks-unlocked');}catch(e){} renderStreaks();}
 function checkInStreak(id){var s=streaks.find(function(x){return x.id===id;}); if(!s) return; var t=todayKey(); if(s.dates.indexOf(t)<0) s.dates.push(t); saveStreaks(); renderStreaks();}
 function resetStreak(id){if(!confirm('Reset this streak to 0?')) return; var s=streaks.find(function(x){return x.id===id;}); if(s) s.dates=[]; saveStreaks(); renderStreaks();}
 function delStreak(id){if(!confirm('Delete this goal?')) return; streaks=streaks.filter(function(x){return x.id!==id;}); saveStreaks(); renderStreaks();}
@@ -4575,15 +4787,17 @@ function dismissWelcome(instant){
   }, window.__reducedMotion?30:680);
 }
 function afterWelcomeDismiss(){
-  var seen=null; try{seen=localStorage.getItem('lockin_seen_version');}catch(e){}
-  if(seen!==APP_VERSION){document.getElementById('updatesOverlay').style.display='flex'; setOverlayOpen('updates', true);
-    /* hold calorie sweep until What's New is dismissed too */
-    if(window.__motionRing && window.__motionRing.holdForUpdates) window.__motionRing.holdForUpdates();}
-  else if(__tourPending){ __tourPending=false; setTimeout(startTour, 400); }
+  if(window.__needsLiveUpdate || window.__liveUpdateRunning) return;
+  try{ localStorage.setItem('lockin_staging_seen_version', APP_VERSION); }catch(e){}
+  if(window.__offerWalkthrough && localStorage.getItem('lockin_staging_walkthrough_done')!=='1'){
+    setTimeout(function(){ if(window.startLiveWalkthrough) window.startLiveWalkthrough(); }, 450);
+    return;
+  }
+  if(__tourPending){ __tourPending=false; setTimeout(startTour, 400); }
 }
 function dismissUpdates(){ window.__tapGuardUntil=Date.now()+900; setOverlayOpen('updates', false);
   if(window.__motionRing && window.__motionRing.land) window.__motionRing.land(window.__reducedMotion?0:250);
-  try{localStorage.setItem('lockin_seen_version',APP_VERSION);}catch(e){}
+  try{localStorage.setItem('lockin_staging_seen_version',APP_VERSION);}catch(e){}
   var __uo=document.getElementById('updatesOverlay');
   if(__uo && !window.__reducedMotion && __uo.animate){
     var __ua=__uo.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.97)'}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'});
@@ -4847,7 +5061,7 @@ function fmtLb(v){
   var r=Math.round(v*10)/10;
   return (r%1===0)?String(Math.round(r)):String(r);
 }
-var ROAD_PLAN_KEY='lockin_road_plan_v1';
+var ROAD_PLAN_KEY='lockin_staging_road_plan_v1';
 var __roadPlan=null;
 var __roadSelected='120';
 function roadPlanLoad(){
@@ -5066,42 +5280,74 @@ function roadLogWeight(){
    at finger speed and a slow drag settles gently — no lurch, no teleport.
    Interruptible: cancel() reads the live computed transform back into
    state so a grab mid-flight continues from exactly where it is. */
-function nativeSlideTo(el,axis,from,to,velPxMs,bd,fromP,toP,onSync,done){
+function nativeSlideTo(el,axis,from,to,velPxMs,bd,fromP,toP,onSync,done,opacity){
   var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var dist=Math.abs(to-from);
-  function commit(v){ if(el) el.style.transform='translate3d('+(axis==='x'?v:0)+'px,'+(axis==='y'?v:0)+'px,0)';
-    if(bd&&toP!==null&&toP!==undefined) bd.style.opacity=String(toP); if(onSync) onSync(v); }
-  if(!el||!el.animate||reduced||dist<0.5){ commit(to); if(done) done(); return {cancel:function(){}}; }
-  var speed=0.95+Math.min(1.6,Math.abs(velPxMs||0))*0.85; /* px/ms average */
-  var dur=Math.max(170,Math.min(540,Math.round(dist/speed)));
-  var closing=(axis==='y'&&to>from)||(axis==='x'&&to>from);
-  var ease=closing?'cubic-bezier(.45,.05,.65,1)':'cubic-bezier(.32,.72,0,1)';
-  el.classList.add('motion-active');
-  var anim=el.animate([
-    {transform:'translate3d('+(axis==='x'?from:0)+'px,'+(axis==='y'?from:0)+'px,0)'},
-    {transform:'translate3d('+(axis==='x'?to:0)+'px,'+(axis==='y'?to:0)+'px,0)'}
-  ],{duration:dur,easing:ease,fill:'forwards'});
+  var D=to-from;
+  function xlat(v){ return 'translate3d('+(axis==='x'?v:0)+'px,'+(axis==='y'?v:0)+'px,0)'; }
+  function mix(a,b,p){ return a+(b-a)*p; }
+  function commit(v,op,p){
+    if(el){ el.style.transform=xlat(v); if(op!=null&&!isNaN(op)) el.style.opacity=String(op); }
+    if(bd&&p!=null&&!isNaN(p)) bd.style.opacity=String(p);
+    if(onSync) onSync(v);
+  }
+  if(!el||!el.animate||reduced||Math.abs(D)<0.5){
+    commit(to, opacity?opacity.to:null, toP); if(done) done(); return {cancel:function(){}};
+  }
+  /* Cubic that starts at the finger's speed and arrives at rest.
+     A tap (no flick) eases out. Samples are linear in WAAPI so the
+     curve itself is the motion — it does not jump ahead of the finger. */
+  var v0=velPxMs||0;
+  var toward=v0*(D<0?-1:1);
+  var flick=toward>0.2;
+  var T;
+  if(flick){ T=Math.abs(D)/Math.max(0.42, toward*0.58); T=Math.max(190, Math.min(620, T)); }
+  else { T=Math.max(210, Math.min(460, 180+Math.abs(D)*0.38)); }
+  var n=Math.max(2, Math.round(T/(1000/60)));
+  var slope=(flick?v0:0)*T;
+  var a=slope-2*D, b=(D-slope)-a;
+  var samples=[];
+  for(var i=0;i<n;i++){
+    var u=i/(n-1);
+    samples.push(from+a*u*u*u+b*u*u+slope*u);
+  }
+  samples[n-1]=to;
+  function prog(i){
+    if(!D) return 1;
+    var p=(samples[i]-from)/D;
+    return p<0?0:p>1?1:p;
+  }
+  var frames=[];
+  for(var j=0;j<n;j++){
+    var fr={transform:xlat(samples[j]), offset:j/(n-1)};
+    if(opacity) fr.opacity=mix(opacity.from, opacity.to, prog(j));
+    frames.push(fr);
+  }
+  var dur=Math.max(16, Math.round(T));
+  var anim=el.animate(frames,{duration:dur,easing:'linear',fill:'forwards'});
   var bdAnim=null;
-  if(bd&&bd.animate&&fromP!==null&&fromP!==undefined&&toP!==null&&toP!==undefined&&Math.abs(toP-fromP)>0.01){
-    bdAnim=bd.animate([{opacity:fromP},{opacity:toP}],{duration:dur,easing:'ease',fill:'forwards'});
+  if(bd&&bd.animate&&fromP!=null&&toP!=null&&Math.abs(toP-fromP)>0.01){
+    var bf=[];
+    for(var k=0;k<n;k++) bf.push({opacity:mix(fromP,toP,prog(k)), offset:k/(n-1)});
+    bdAnim=bd.animate(bf,{duration:dur,easing:'linear',fill:'forwards'});
   }
   var finished=false;
-  function cleanup(){ el.classList.remove('motion-active'); }
-  var guard=setTimeout(function(){ anim.onfinish&&anim.onfinish(); },dur+160);
-  anim.onfinish=function(){ if(finished) return; finished=true; clearTimeout(guard); commit(to);
+  var guard=setTimeout(function(){ if(anim.onfinish) anim.onfinish(); }, dur+180);
+  anim.onfinish=function(){
+    if(finished) return; finished=true; clearTimeout(guard);
     try{anim.cancel();}catch(e){} if(bdAnim) try{bdAnim.cancel();}catch(e){}
-    cleanup(); if(done) done(); };
-  anim.oncancel=function(){ if(finished) return; finished=true; clearTimeout(guard); commit(to);
-    cleanup(); if(done) done(); };
+    commit(to, opacity?opacity.to:null, toP);
+    if(done) done();
+  };
+  anim.oncancel=function(){ if(finished) return; finished=true; clearTimeout(guard); };
   return {cancel:function(){
     if(finished) return; finished=true; clearTimeout(guard);
-    var cur=to;
+    var cur=to, curOp=opacity?opacity.to:null, curP=toP;
     try{ var m=new DOMMatrixReadOnly(getComputedStyle(el).transform);
       cur=(axis==='x'?m.m41:m.m42); }catch(e){}
+    if(opacity){ try{ curOp=parseFloat(getComputedStyle(el).opacity); }catch(e){} }
+    if(bd&&fromP!=null){ try{ curP=parseFloat(getComputedStyle(bd).opacity); }catch(e){} }
     try{anim.cancel();}catch(e){} if(bdAnim) try{bdAnim.cancel();}catch(e){}
-    if(el) el.style.transform='translate3d('+(axis==='x'?cur:0)+'px,'+(axis==='y'?cur:0)+'px,0)';
-    if(onSync) onSync(cur);
-    cleanup();
+    commit(cur, curOp, curP);
   }};
 }
 /* --- changer sheet: native slide, drag down to close, drag up on plan line to open --- */
@@ -5210,6 +5456,18 @@ function closeRoadChanger(velPxMs){
      pulls the sheet with the finger; scrolled content scrolls normally
      and overscroll at the top transfers to the sheet, no jump. */
   var tdrag=null;
+  function rxFollowMove(ev){
+    if(!tdrag||!tdrag.draggingSheet||ev.touches.length!==1) return;
+    if(ev.cancelable) ev.preventDefault();
+    var t=ev.touches[0];
+    var nowT=Date.now(); if(nowT>tdrag.lastT) tdrag.vel=(t.clientY-tdrag.lastY)/(nowT-tdrag.lastT);
+    tdrag.moved=true;
+    var raw=tdrag.startSheetY+(t.clientY-tdrag.anchorY);
+    if(raw<=0){ __rxChanger.y=0; e.sheet.scrollTop=-raw; }
+    else{ if(e.sheet.scrollTop!==0) e.sheet.scrollTop=0; __rxChanger.y=raw; }
+    rxChangerRender();
+    tdrag.lastY=t.clientY; tdrag.lastT=nowT;
+  }
   function rxStartTouchDrag(anchorY){
     tdrag.axis='y'; tdrag.draggingSheet=true; tdrag.anchorY=anchorY;
     __rxChanger.dragging=true;
@@ -5217,6 +5475,7 @@ function closeRoadChanger(velPxMs){
     tdrag.startSheetY=__rxChanger.y;
     __rxChanger.h=e.sheet.offsetHeight||__rxChanger.h||600;
     e.sheet.style.overflowY='hidden'; /* kill rubber-band while sheet follows finger */
+    e.sheet.addEventListener('touchmove', rxFollowMove, {passive:false});
   }
   e.sheet.addEventListener('touchstart',function(ev){
     if(ev.touches.length!==1){ tdrag=null; return; }
@@ -5227,27 +5486,18 @@ function closeRoadChanger(velPxMs){
       fromHead:!!(ev.target.closest&&ev.target.closest('.rx-changer-head,.rx-changer-grab'))};
   },{passive:true});
   e.sheet.addEventListener('touchmove',function(ev){
-    if(!tdrag||ev.touches.length!==1) return;
+    if(!tdrag||ev.touches.length!==1||tdrag.draggingSheet) return;
     var t=ev.touches[0];
     var dx=t.clientX-tdrag.sx, dy=t.clientY-tdrag.sy;
     var nowT=Date.now(); if(nowT>tdrag.lastT) tdrag.vel=(t.clientY-tdrag.lastY)/(nowT-tdrag.lastT);
-    if(tdrag.draggingSheet){
-      if(ev.cancelable) ev.preventDefault();
-      tdrag.moved=true;
-      var raw=tdrag.startSheetY+(t.clientY-tdrag.anchorY);
-      if(raw<=0){ __rxChanger.y=0; e.sheet.scrollTop=-raw; }
-      else{ if(e.sheet.scrollTop!==0) e.sheet.scrollTop=0; __rxChanger.y=raw; }
-      rxChangerRender();
-      tdrag.lastY=t.clientY; tdrag.lastT=nowT;
-      return;
-    }
     if(!tdrag.axis){
       if(Math.abs(dx)<2&&Math.abs(dy)<2){ tdrag.lastY=t.clientY; tdrag.lastT=nowT; return; }
       if(dy>0&&dy>Math.abs(dx)*0.6&&(tdrag.fromHead||e.sheet.scrollTop<=0)){
         /* follow from the FIRST movement: anchor at touchstart, so the
-           sheet is already dy px down — continuous, no threshold jump */
+           sheet is already dy px down — continuous, no threshold jump.
+           Later moves use a non-passive listener; this one stays passive
+           so normal scrolling is not blocked on the main thread. */
         rxStartTouchDrag(tdrag.sy);
-        if(ev.cancelable) ev.preventDefault();
         tdrag.moved=true;
         __rxChanger.y=Math.max(0,tdrag.startSheetY+dy);
         rxChangerRender();
@@ -5257,15 +5507,13 @@ function closeRoadChanger(velPxMs){
       return;
     }
     if(tdrag.axis==='scroll'){
-      /* 3.7.6: native momentum scroll owns this — never preventDefault.
-         Only if content hits the top mid-gesture and the finger keeps
-         pulling down does the sheet take over (overscroll transfer). */
+      /* Native momentum scroll owns this. Only if content hits the top
+         mid-gesture and the finger keeps pulling down does the sheet take over. */
       if(e.sheet.scrollTop<=0&&t.clientY>tdrag.lastY){
         if(tdrag.topAnchorY===null) tdrag.topAnchorY=tdrag.lastY;
         var excess=t.clientY-tdrag.topAnchorY;
         if(excess>6){
           rxStartTouchDrag(tdrag.topAnchorY);
-          if(ev.cancelable) ev.preventDefault();
           tdrag.moved=true;
           __rxChanger.y=tdrag.startSheetY+excess;
           rxChangerRender();
@@ -5273,8 +5521,9 @@ function closeRoadChanger(velPxMs){
       }else tdrag.topAnchorY=null;
     }
     tdrag.lastY=t.clientY; tdrag.lastT=nowT;
-  },{passive:false});
+  },{passive:true});
   function endTouchDrag(cancelled){
+    e.sheet.removeEventListener('touchmove', rxFollowMove);
     if(!tdrag) return;
     var wasSheet=tdrag.draggingSheet, moved=tdrag.moved, vel=tdrag.vel;
     tdrag=null; __rxChanger.dragging=false;
@@ -5764,6 +6013,11 @@ function pagerScheduleSettle(){
   if(pager.settleTimer) clearTimeout(pager.settleTimer);
   pager.settleTimer = setTimeout(pagerSettle, 90);
 }
+var pagerGlide = 0;
+function pagerStopGlide(){
+  if(pagerGlide){ cancelAnimationFrame(pagerGlide); pagerGlide = 0; }
+  if(pagerEl) pagerEl.style.removeProperty('scroll-snap-type');
+}
 function pagerGoTo(i, animate){
   if(!pagerEl) return;
   initPagerMotion();
@@ -5772,14 +6026,27 @@ function pagerGoTo(i, animate){
   pagerSetSection(i, false);
   pagerAria();
   var left = i * pagerWidth();
+  pagerStopGlide();
   if(Math.abs(pagerEl.scrollLeft - left) < 0.5){ pager.target = -1; return; }
   pager.target = i;
-  try{
-    pagerEl.scrollTo({left:left, behavior:(animate && !REDUCED) ? 'smooth' : 'auto'});
-  }catch(e){ pagerEl.scrollLeft = left; }
-  /* scroll events keep pushing this out while it moves; if the browser
-     fires none (already there / instant), settle still runs. */
-  pagerScheduleSettle();
+  if(!animate || REDUCED){
+    pagerEl.scrollLeft = left;
+    pagerScheduleSettle();
+    return;
+  }
+  /* behavior:'smooth' fights scroll-snap on iOS. Ease scrollLeft ourselves
+     with snap off, and hand back to the finger if they touch mid-glide. */
+  var start = pagerEl.scrollLeft, dist = left - start, t0 = nowMs();
+  var dur = Math.max(220, Math.min(460, Math.abs(dist) * 0.42));
+  pagerEl.style.setProperty('scroll-snap-type', 'none', 'important');
+  var step = function(ts){
+    var p = Math.min(1, (ts - t0) / dur);
+    var e = p < 1 ? (1 - Math.pow(1 - p, 3)) : 1;
+    pagerEl.scrollLeft = start + dist * e;
+    if(p < 1) pagerGlide = requestAnimationFrame(step);
+    else { pagerGlide = 0; pagerEl.style.removeProperty('scroll-snap-type'); pagerSettle(); }
+  };
+  pagerGlide = requestAnimationFrame(step);
 }
 function initPagerMotion(){
   if(!pagerEl || pager.ready) return;
@@ -5797,6 +6064,12 @@ function initPagerMotion(){
   pagerEl.scrollLeft = startIdx * pager.width;
   pagerAria();
   var scrollTick = false;
+  pagerEl.addEventListener('touchstart', function(){
+    if(pagerGlide){ pagerStopGlide(); pager.target = -1; }
+  }, {passive:true});
+  pagerEl.addEventListener('pointerdown', function(ev){
+    if(ev.pointerType !== 'touch' && pagerGlide){ pagerStopGlide(); pager.target = -1; }
+  }, {passive:true});
   pagerEl.addEventListener('scroll', function(){
     pagerScheduleSettle();
     if(scrollTick) return; scrollTick = true;
@@ -5943,12 +6216,13 @@ function initRoadMotion(){
         } else { pull = null; return; }
       }
       if(pull.axis !== 'y') return;
-      ev.preventDefault();
+      /* touch-action:pan-x on Tracker already gives vertical drags to JS,
+         so this stays passive and horizontal page swipes are not blocked. */
       var h = road.h || roadHeight();
       var raw = -h * 1.03 + Math.max(0, dy);
       road.y = raw > 0 ? rubber(raw, h) : raw;
       roadRender();
-    }, {passive:false});
+    }, {passive:true});
     function endPull(ev, cancelled){
       if(!pull || (ev && ev.pointerId !== undefined && ev.pointerId !== pull.id)) return;
       var wasY = pull.axis === 'y';
@@ -5994,12 +6268,11 @@ function initRoadMotion(){
         } else { drag = null; return; }
       }
       if(drag.axis !== 'y') return;
-      ev.preventDefault();
       drag.moved = true;
       var raw = drag.startY + dy;
       road.y = raw > 0 ? rubber(raw, road.h || roadHeight()) : raw;
       roadRender();
-    }, {passive:false});
+    }, {passive:true});
     function endSheetDrag(ev, cancelled){
       if(!drag || (ev && ev.pointerId !== undefined && ev.pointerId !== drag.id)) return;
       var wasY = drag.axis === 'y', moved = drag.moved;
@@ -6211,6 +6484,23 @@ function initSheetMotion(name){
      itself follows the finger (overscroll transfer, no jump). Dragging
      back up past the top hands back into content scroll manually. */
   var tdrag = null;
+  function sheetFollowMove(ev){
+    if(!tdrag || !tdrag.draggingSheet || ev.touches.length !== 1) return;
+    if(ev.cancelable) ev.preventDefault();
+    var t = ev.touches[0];
+    tdrag.tracker.push(t.clientX, t.clientY);
+    tdrag.moved = true;
+    var raw = tdrag.startSheetY + (t.clientY - tdrag.anchorY);
+    if(raw <= 0){
+      st.y = 0;
+      d.el.scrollTop = -raw;
+    } else {
+      if(d.el.scrollTop !== 0) d.el.scrollTop = 0;
+      st.y = raw;
+    }
+    sheetRender(name);
+    tdrag.lastY = t.clientY;
+  }
   function startSheetTouchDrag(anchorClientY){
     tdrag.axis = 'y';
     tdrag.draggingSheet = true;
@@ -6219,9 +6509,8 @@ function initSheetMotion(name){
     st.dragging = true;
     if(st.spring){ st.spring.cancel(); st.spring = null; tdrag.startSheetY = st.y; }
     st.h = d.el.offsetHeight || st.h || 500;
-    d.el.classList.add('motion-active');
-    motionBusy(true);
     d.el.style.overflowY = 'hidden'; /* kill rubber-band while sheet follows finger */
+    d.el.addEventListener('touchmove', sheetFollowMove, {passive:false});
   }
   d.el.addEventListener('touchstart', function(ev){
     if(ev.touches.length !== 1) { tdrag = null; return; }
@@ -6234,31 +6523,17 @@ function initSheetMotion(name){
     tdrag.tracker.reset(t.clientX, t.clientY);
   }, {passive:true});
   d.el.addEventListener('touchmove', function(ev){
-    if(!tdrag || ev.touches.length !== 1) return;
+    if(!tdrag || ev.touches.length !== 1 || tdrag.draggingSheet) return;
     var t = ev.touches[0];
     var dx = t.clientX - tdrag.sx, dy = t.clientY - tdrag.sy;
     tdrag.tracker.push(t.clientX, t.clientY);
-    if(tdrag.draggingSheet){
-      if(ev.cancelable) ev.preventDefault();
-      tdrag.moved = true;
-      var raw = tdrag.startSheetY + (t.clientY - tdrag.anchorY);
-      if(raw <= 0){
-        st.y = 0;
-        d.el.scrollTop = -raw;
-      } else {
-        if(d.el.scrollTop !== 0) d.el.scrollTop = 0;
-        st.y = raw;
-      }
-      sheetRender(name);
-      tdrag.lastY = t.clientY;
-      return;
-    }
     if(!tdrag.axis){
       if(Math.abs(dx) < 2 && Math.abs(dy) < 2) { tdrag.lastY = t.clientY; return; }
       if(dy > 0 && dy > Math.abs(dx) * 0.6 && (tdrag.fromHandle || d.el.scrollTop <= 0)){
-        /* anchor at touchstart: sheet follows from first movement */
+        /* anchor at touchstart: sheet follows from first movement.
+           The follow-up listener is non-passive; this one stays passive
+           so scrolling the sheet does not wait on the main thread. */
         startSheetTouchDrag(tdrag.sy);
-        if(ev.cancelable) ev.preventDefault();
         tdrag.moved = true;
         st.y = Math.max(0, tdrag.startSheetY + dy);
         sheetRender(name);
@@ -6271,14 +6546,12 @@ function initSheetMotion(name){
       return;
     }
     if(tdrag.axis === 'scroll'){
-      /* 3.7.6: native momentum scroll owns this — never preventDefault.
-         Overscroll transfer only at the top, finger still pulling down. */
+      /* Overscroll transfer only at the top, finger still pulling down. */
       if(d.el.scrollTop <= 0 && t.clientY > tdrag.lastY){
         if(tdrag.topAnchorY === null) tdrag.topAnchorY = tdrag.lastY;
         var excess = t.clientY - tdrag.topAnchorY;
         if(excess > 6){
           startSheetTouchDrag(tdrag.topAnchorY);
-          if(ev.cancelable) ev.preventDefault();
           tdrag.moved = true;
           st.y = tdrag.startSheetY + excess;
           sheetRender(name);
@@ -6288,8 +6561,9 @@ function initSheetMotion(name){
       }
     }
     tdrag.lastY = t.clientY;
-  }, {passive:false});
+  }, {passive:true});
   function endTouchDrag(cancelled){
+    d.el.removeEventListener('touchmove', sheetFollowMove);
     if(!tdrag) return;
     var wasSheet = tdrag.draggingSheet, moved = tdrag.moved;
     var vel = tdrag.tracker.velocity().y;
@@ -6335,12 +6609,8 @@ function overlaySpring(name, target, velocityPxMs, done){
   if(el) el.style.boxShadow = '-24px 0 60px rgba(2,6,23,.30)';
   st.spring = window.nativeSlideTo(el,'x',st.x,target,velocityPxMs||0,null,null,null,
     function(v){ st.x = v; },
-    function(){ st.spring = null; st.x = target; overlayRender(name); if(done) done(); });
-  /* opacity rides the same timing via WAAPI, transform stays primary */
-  if(el && el.animate && Math.abs(toP-fromP)>0.01 && !REDUCED){
-    el.animate([{opacity:0.35+0.65*fromP},{opacity:0.35+0.65*toP}],
-      {duration:340,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'});
-  }
+    function(){ st.spring = null; st.x = target; overlayRender(name); if(done) done(); },
+    {from:0.35+0.65*fromP, to:0.35+0.65*toP});
 }
 function overlaySet(name, open, done){
   var st = overlayState(name), el = overlayEl(name);
@@ -6410,12 +6680,13 @@ function initOverlayMotion(name){
       else return; /* undecided: keep tracking, do not kill the drag */
     }
     if(drag.axis !== 'x') return;
-    ev.preventDefault();
+    /* Overlays are touch-action:pan-y, so a horizontal drag is not a scroll.
+       Keeping this listener passive leaves vertical scrolling on the compositor. */
     drag.moved = true;
     var raw = drag.startX + dx;
     st.x = raw < 0 ? rubber(raw, window.innerWidth || 390) : raw;
     overlayRender(name);
-  }, {passive:false});
+  }, {passive:true});
   function endDrag(ev, cancelled){
     if(!drag || (ev && ev.pointerId !== undefined && ev.pointerId !== drag.id)) return;
     var wasX = drag.axis === 'x', moved = drag.moved;
@@ -6458,22 +6729,20 @@ function animateHeight(el, open, done){
     el.style.height = ''; el.style.opacity = ''; el.style.transform = ''; el.style.clipPath = '';
     if(done) done(); return;
   }
-  /* 3.8.3: layout once, then clip-path + transform + opacity only.
-     Animating height reflowed the whole page every frame. */
+  /* Transform and opacity only. clip-path and height repaint every frame. */
   if(open){
     el.style.display = '';
-    el.style.clipPath = 'inset(0 0 100% 0)';
     el.style.opacity = '0';
-    void el.offsetHeight;
+    el.style.transform = 'translateY(-6px)';
     el.__heightAnim = el.animate([
-      {clipPath:'inset(0 0 100% 0)', opacity:0, transform:'translateY(-6px)'},
-      {clipPath:'inset(0 0 0% 0)', opacity:1, transform:'translateY(0)'}
-    ], {duration:380, easing:SPRING, fill:'forwards'});
+      {opacity:0, transform:'translateY(-6px)'},
+      {opacity:1, transform:'translateY(0)'}
+    ], {duration:320, easing:SPRING, fill:'forwards'});
   } else {
     el.__heightAnim = el.animate([
-      {clipPath:'inset(0 0 0% 0)', opacity:1, transform:'translateY(0)'},
-      {clipPath:'inset(0 0 100% 0)', opacity:0, transform:'translateY(-6px)'}
-    ], {duration:300, easing:'cubic-bezier(.45,.05,.65,1)', fill:'forwards'});
+      {opacity:1, transform:'translateY(0)'},
+      {opacity:0, transform:'translateY(-6px)'}
+    ], {duration:240, easing:'cubic-bezier(.45,.05,.65,1)', fill:'forwards'});
   }
   var anim = el.__heightAnim;
   anim.onfinish = function(){
@@ -6712,6 +6981,229 @@ if(document.readyState === 'loading'){
 }
 })();
 </script>
+
+<script>
+/* One-time update for people already on the live app, then a skippable tour. */
+(function(){
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function updateMs(){ return (typeof window.__UPDATE_MS==='number') ? window.__UPDATE_MS : (reduced ? 2200 : 60000); }
+  function sceneMs(){ return (typeof window.__SCENE_MS==='number') ? window.__SCENE_MS : (reduced ? 500 : 3400); }
+  function todayKeyLocal(){
+    var d=new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function readSaved(){
+    try{ return JSON.parse(localStorage.getItem('lockin_staging_homescreen_v1')||'null'); }catch(e){ return null; }
+  }
+  function readBackup(){
+    try{ return JSON.parse(localStorage.getItem('lockin_staging_homescreen_premigrate')||'null'); }catch(e){ return null; }
+  }
+  function longer(live, saved){
+    if(!Array.isArray(saved)) return live;
+    if(!Array.isArray(live) || live.length<saved.length) return saved.slice();
+    return live;
+  }
+  function migrateSavedData(){
+    var saved=readBackup()||readSaved();
+    if(!saved || !window.state) return;
+    state.meals=longer(state.meals, saved.meals);
+    state.workouts=longer(state.workouts, saved.workouts);
+    state.weights=longer(state.weights, saved.weights);
+    state.sleep=longer(state.sleep, saved.sleep);
+    if(saved.water && typeof saved.water==='object'){
+      state.water=state.water||{};
+      Object.keys(saved.water).forEach(function(k){
+        var n=Number(saved.water[k])||0;
+        if(state.water[k]==null || Number(state.water[k])<n) state.water[k]=saved.water[k];
+      });
+    }
+    if(saved.steps && typeof saved.steps==='object') state.steps=Object.assign({}, saved.steps, state.steps||{});
+    if(saved.customTimes) state.customTimes=Object.assign({}, state.customTimes||{}, saved.customTimes);
+    if(saved.mealOverrides) state.mealOverrides=Object.assign({}, state.mealOverrides||{}, saved.mealOverrides);
+    if(saved.targets) state.targets=Object.assign({cal:2900,protein:114}, saved.targets);
+    if(saved.sleepStart && !state.sleepStart) state.sleepStart=saved.sleepStart;
+    if(saved.calEvents && typeof saved.calEvents==='object'){
+      state.calEvents=state.calEvents||saved.calEvents;
+    }
+    if(typeof save==='function') save();
+  }
+  function fillGate(){
+    var p=readSaved()||{};
+    var key=todayKeyLocal();
+    var cal=(p.meals||[]).filter(function(m){return m&&m.date===key;}).reduce(function(a,m){return a+(Number(m.kcal)||0);},0);
+    var wt=(p.weights&&p.weights.length)?p.weights[p.weights.length-1].lbs+' lb':'—';
+    var el=document.getElementById('liveGateCal'); if(el) el.textContent=cal.toLocaleString();
+    var w=document.getElementById('liveGateWt'); if(w) w.textContent=wt;
+    var s=document.getElementById('liveGateSleep'); if(s) s.textContent=String((p.sleep||[]).length);
+    var m=document.getElementById('liveGateMeals'); if(m) m.textContent=String((p.meals||[]).length);
+    var verse=document.getElementById('liveGateVerse');
+    if(verse && window.WELCOME_VERSES){
+      var now=new Date(), start=new Date(now.getFullYear(),0,0);
+      var doy=Math.floor((now-start)/86400000);
+      verse.textContent=WELCOME_VERSES[doy % WELCOME_VERSES.length];
+    }
+    var clock=document.getElementById('liveGateClock');
+    function tick(){ if(clock) clock.textContent=new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); }
+    tick();
+    if(window.__liveClock) clearInterval(window.__liveClock);
+    window.__liveClock=setInterval(tick, 1000);
+  }
+  function showScreen(id){
+    var nodes=document.querySelectorAll('#liveFlow .live-screen');
+    for(var i=0;i<nodes.length;i++) nodes[i].classList.toggle('on', nodes[i].id===id);
+  }
+  var progressOn=false, cinemaOn=false;
+  function runProgress(msLeft, total){
+    if(progressOn) return;
+    progressOn=true;
+    showScreen('liveUpdating');
+    var t0=Date.now();
+    var already=1-(msLeft/total);
+    var fill=document.getElementById('updFill');
+    var pct=document.getElementById('updPct');
+    var status=document.getElementById('updStatus');
+    function frame(){
+      var p=Math.min(1, already+((Date.now()-t0)/total));
+      if(fill) fill.style.transform='scaleX('+p.toFixed(4)+')';
+      if(pct) pct.textContent=Math.round(p*100)+'%';
+      if(status) status.textContent=p<0.2?'Keeping your meals':p<0.4?'Keeping your sleep':p<0.6?'Keeping your weight':p<0.85?'Preparing the new app':'Almost ready';
+      if(p<1) requestAnimationFrame(frame);
+      else beginCinema();
+    }
+    requestAnimationFrame(frame);
+  }
+  function beginCinema(){
+    if(cinemaOn) return;
+    cinemaOn=true;
+    if(window.__liveClock){ clearInterval(window.__liveClock); window.__liveClock=null; }
+    showScreen('liveCinema');
+    var nodes=document.querySelectorAll('#liveCinema .cine-scene');
+    var i=0;
+    function step(){
+      for(var n=0;n<nodes.length;n++) nodes[n].classList.toggle('on', n===i);
+      if(i>=nodes.length-1){ setTimeout(revealApp, sceneMs()); return; }
+      i++;
+      setTimeout(step, sceneMs());
+    }
+    step();
+  }
+  function revealApp(){
+    migrateSavedData();
+    var flow=document.getElementById('liveFlow');
+    if(flow) flow.style.display='none';
+    document.documentElement.classList.remove('live-gate');
+    document.documentElement.classList.remove('live-flow');
+    document.documentElement.classList.add('live-reveal');
+    var w=document.getElementById('welcomeOverlay');
+    if(w){ w.style.display='none'; }
+    if(window.__motionRing && window.__motionRing.land) window.__motionRing.land(reduced?0:650);
+    if(typeof render==='function') render();
+    setTimeout(function(){
+      if(flow) flow.style.display='';
+      document.documentElement.classList.add('live-flow');
+      showScreen('liveWhatsNew');
+    }, reduced?250:1100);
+  }
+  function finishUpdate(){
+    try{
+      localStorage.setItem('lockin_staging_update_done','1');
+      localStorage.removeItem('lockin_staging_update_pending');
+      localStorage.setItem('lockin_staging_seen_version', APP_VERSION);
+    }catch(e){}
+    window.__needsLiveUpdate=false;
+    window.__liveUpdateRunning=false;
+    document.documentElement.classList.remove('live-gate');
+    document.documentElement.classList.remove('live-flow');
+    var flow=document.getElementById('liveFlow');
+    if(flow) flow.style.display='none';
+    if(window.startLiveWalkthrough) window.startLiveWalkthrough();
+  }
+  var spotSteps=[
+    {sel:'#calArcCard', title:'Log food', text:'Tap the ring to add what you ate. Scan a barcode, scan a label, or type it in.'},
+    {sel:'#page-tracker .meals-card', title:'Today’s meals', text:'Add Food opens on the meal that matches the time of day.'},
+    {sel:'#roadHint', title:'The Road', text:'Tap here, or pull down, to see the path to 130 lb.'},
+    {sel:'.tracker-bar button[aria-label="Profile"]', title:'Profile', text:'Your week, reminders, and settings are up here.'},
+    {sel:'#page-tracker', title:'Swipe', text:'Swipe left for Calendar, then again for Progress.'}
+  ];
+  var spotIdx=0;
+  function placeSpot(){
+    var step=spotSteps[spotIdx];
+    var el=document.querySelector(step.sel);
+    var hole=document.getElementById('liveSpotHole');
+    var tip=document.getElementById('liveTip');
+    document.getElementById('liveTipTitle').textContent=step.title;
+    document.getElementById('liveTipText').textContent=step.text;
+    document.getElementById('liveTipNext').textContent=spotIdx===spotSteps.length-1?'Done':'Next';
+    if(!el){ hole.style.display='none'; tip.style.top='auto'; tip.style.bottom='calc(24px + env(safe-area-inset-bottom))'; return; }
+    if(typeof switchSection==='function' && step.sel!=='#page-tracker') switchSection('tracker');
+    var r=el.getBoundingClientRect();
+    var h=Math.min(r.height, window.innerHeight*0.46);
+    hole.style.display='block';
+    hole.style.left=Math.max(8, r.left)+'px';
+    hole.style.top=Math.max(8, r.top)+'px';
+    hole.style.width=Math.max(40, r.width- (r.left<8?8-r.left:0))+'px';
+    hole.style.height=h+'px';
+    var below=r.top+h+16;
+    if(below>window.innerHeight*0.62){
+      tip.style.top='calc(12px + env(safe-area-inset-top))';
+      tip.style.bottom='auto';
+    } else {
+      tip.style.top=(below+8)+'px';
+      tip.style.bottom='auto';
+    }
+  }
+  function endWalk(){
+    try{ localStorage.setItem('lockin_staging_walkthrough_done','1'); }catch(e){}
+    window.__offerWalkthrough=false;
+    var spot=document.getElementById('liveSpot');
+    if(spot){ spot.classList.remove('on'); spot.setAttribute('aria-hidden','true'); }
+    if(window.state && state.sleepStart && typeof showSleepScreen==='function') showSleepScreen();
+  }
+  window.startLiveWalkthrough=function(){
+    if(localStorage.getItem('lockin_staging_walkthrough_done')==='1'){
+      if(window.state && state.sleepStart && typeof showSleepScreen==='function') showSleepScreen();
+      return;
+    }
+    spotIdx=0;
+    var spot=document.getElementById('liveSpot');
+    spot.classList.add('on');
+    spot.setAttribute('aria-hidden','false');
+    placeSpot();
+  };
+  var nextBtn=document.getElementById('liveTipNext');
+  var skipBtn=document.getElementById('liveTipSkip');
+  if(nextBtn) nextBtn.addEventListener('click', function(){
+    if(spotIdx>=spotSteps.length-1){ endWalk(); return; }
+    spotIdx++; placeSpot();
+  });
+  if(skipBtn) skipBtn.addEventListener('click', endWalk);
+  function onUpdate(){
+    migrateSavedData();
+    var total=updateMs();
+    if(!localStorage.getItem('lockin_staging_update_started_at')) localStorage.setItem('lockin_staging_update_started_at', String(Date.now()));
+    var started=parseInt(localStorage.getItem('lockin_staging_update_started_at'),10)||Date.now();
+    var left=Math.max(0, total-(Date.now()-started));
+    if(left<=0) beginCinema();
+    else runProgress(left, total);
+  }
+  if(window.__needsLiveUpdate){
+    window.__liveUpdateRunning=true;
+    fillGate();
+    var btn=document.getElementById('liveUpdateBtn');
+    if(btn) btn.addEventListener('click', onUpdate);
+    var go=document.getElementById('liveWhatsNext');
+    if(go) go.addEventListener('click', finishUpdate);
+    var started=parseInt(localStorage.getItem('lockin_staging_update_started_at')||'0',10);
+    if(started){
+      var total=updateMs();
+      var left=total-(Date.now()-started);
+      if(left<=0) beginCinema();
+      else runProgress(Math.max(0,left), total);
+    }
+  }
+})();
+</script>
+
 
 </body>
 </html>
