@@ -1699,6 +1699,10 @@ details.prog-fold>summary{min-height:54px!important}
 #rxChangerSheet,#foodCard,#calEditSheet{will-change:transform;transition:none!important}
 .pager{transition:none!important}
 #rxChangerBackdrop,#foodBackdrop,#calEditBackdrop{will-change:opacity}
+/* 3.7.8: pager layer promoted BEFORE the gesture starts. Toggling
+   will-change at drag start forced layer creation mid-swipe (stutter). */
+.pager{will-change:transform!important;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.page{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 /* 3.7.7: tile text never truncates with dots — JS auto-fits font size */
 .stat-value,.stat-label,.mini-tile .stat-value,.mini-tile .stat-label{text-overflow:clip!important;max-width:100%}
 @media(max-width:380px){
@@ -1732,11 +1736,11 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.7</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.8</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 13, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:4px"><b style="font-size:16px">Tile text fits</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">The next-meal tile now shows the countdown big with the meal and time under it, and tile text shrinks to fit instead of cutting off with dots.</p></div>
+    <div style="margin-bottom:4px"><b style="font-size:16px">Smoother page swipes, auto-updates</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Swiping between Tracker, Calendar, and Progress follows your finger and settles smoothly. The app now checks for a newer version when you open it and updates itself, so you do not need a new link.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
 </div>
@@ -2273,9 +2277,57 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.7.7';
+var APP_VERSION='3.7.8';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
+/* 3.7.8 auto-update: home-screen app checks for a newer version on
+   load and when returning to the app, then reloads itself once.
+   No more adding a new link for every demo update. */
+(function(){
+  if(location.protocol!=='http:'&&location.protocol!=='https:') return;
+  if(!window.fetch) return;
+  var lastCheck=0, checking=false;
+  function newer(a,b){ /* is a > b ? */
+    var pa=String(a).split('.'), pb=String(b).split('.');
+    for(var i=0;i<3;i++){ var x=parseInt(pa[i],10)||0, y=parseInt(pb[i],10)||0;
+      if(x!==y) return x>y; }
+    return false;
+  }
+  function clearCaches(){
+    var jobs=[];
+    try{ if('serviceWorker' in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){
+      return Promise.all(rs.map(function(r){ if(r.update) r.update(); return r.unregister(); })); })); }catch(e){}
+    try{ if(window.caches) jobs.push(caches.keys().then(function(ks){
+      return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); }catch(e){}
+    return Promise.race([Promise.all(jobs), new Promise(function(res){ setTimeout(res,900); })]);
+  }
+  function check(force){
+    var now=Date.now();
+    if(checking||document.hidden) return;
+    if(!force && now-lastCheck<60000) return;
+    var ae=document.activeElement;
+    if(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName||'')) return; /* don't yank mid-typing */
+    lastCheck=now; checking=true;
+    fetch(location.pathname+'?__vcheck='+now,{cache:'no-store',credentials:'same-origin'})
+      .then(function(r){ return r.ok?r.text():''; })
+      .then(function(html){
+        checking=false;
+        var m=html && html.match(/APP_VERSION='([0-9]+\.[0-9]+\.[0-9]+)'/);
+        if(!m || !newer(m[1],APP_VERSION)) return;
+        var guard=null;
+        try{ guard=JSON.parse(sessionStorage.getItem('lockin_update_reload')||'null'); }catch(e){}
+        if(guard && guard.v===m[1] && now-guard.t<600000) return; /* already tried: no loop */
+        try{ sessionStorage.setItem('lockin_update_reload',JSON.stringify({v:m[1],t:now})); }catch(e){}
+        clearCaches().then(function(){
+          location.replace(location.pathname+'?v='+m[1]);
+        });
+      })
+      .catch(function(){ checking=false; });
+  }
+  setTimeout(function(){ check(true); },1200);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(false); });
+  window.addEventListener('pageshow',function(e){ if(e.persisted) check(false); });
+})();
 var LS_KEY = 'lockin_homescreen_v1';
 var GOAL_WT = 130, START_WT = 114, HEIGHT_CM = 152.4, AGE = 18;
 var SCHEDULE = ['Legs','Upper Body','Rest','Legs','Upper Body','Rest','Rest'];
@@ -5216,7 +5268,7 @@ var pagerEl = document.getElementById('pager');
 var pages = pagerEl ? Array.prototype.slice.call(pagerEl.querySelectorAll('.page')) : [];
 var ORDER = ['tracker','calendar','progress'];
 var pager = {
-  index: 0, x: 0, width: 0, spring: null,
+  index: 0, x: 0, width: 0, spring: null, dragging: false,
   underScale: 1, underX: 0, /* parallax/scale when sheet/road/overlay is up */
   ready: false
 };
@@ -5225,8 +5277,19 @@ function pagerWidth(){
 }
 function renderPagerTransform(){
   if(!pagerEl) return;
+  /* translate only: a scale(1) in the string still cost a matrix
+     recompose every frame on iOS */
   pagerEl.style.transform =
-    'translate3d(' + (pager.x + pager.underX).toFixed(2) + 'px,0,0) scale(' + pager.underScale.toFixed(4) + ')';
+    'translate3d(' + Math.round((pager.x + pager.underX) * 100) / 100 + 'px,0,0)';
+}
+/* Velocity-matched snap curve: cubic Hermite whose starting slope
+   equals the finger's release velocity, ending slope 0. The old
+   cubic ease-out (and iOS sheet bezier) start far faster than a slow
+   finger, so the page lurched then crept — the jerk Jacob felt. */
+function pagerEase(t, slope){
+  if(t<=0) return 0; if(t>=1) return 1;
+  var c = clamp(slope || 0.6, 0.3, 2.2);
+  return (c - 2) * t * t * t + (3 - 2 * c) * t * t + c * t;
 }
 function setUnder(scale, x){
   /* 3.6.6: no pager under-scale/parallax — repainting the full pager
@@ -5256,15 +5319,13 @@ function pagerGoTo(i, animate, velocityPxMs){
   if(!pagerEl) return;
   i = clamp(i, 0, ORDER.length - 1);
   pager.index = i;
-  pager.width = pagerWidth();
+  if(!pager.width) pager.width = pagerWidth(); /* cached; no layout read per snap */
   var target = -i * pager.width;
   if(pager.spring){ pager.spring.cancel(); pager.spring = null; }
   pagerShowPages();
-  pagerEl.classList.add('motion-active');
   pagerSetSection(i, false);
   if(!animate || REDUCED){
     pager.x = target; renderPagerTransform();
-    pagerEl.classList.remove('motion-active');
     pagerHideFarPages();
     if(typeof render === 'function') render();
     return;
@@ -5275,12 +5336,15 @@ function pagerGoTo(i, animate, velocityPxMs){
   var from = pager.x, dist = target - from;
   if(Math.abs(dist) < 0.5){
     pager.x = target; renderPagerTransform();
-    pagerEl.classList.remove('motion-active');
     pagerHideFarPages();
     return;
   }
-  var dur = Math.round(220 + 120 * Math.min(1, Math.abs(dist) / pager.width));
-  if(Math.abs(velocityPxMs || 0) > 0.6) dur = Math.round(dur * 0.85);
+  /* velocity-aware: flicks settle a touch faster, never instant */
+  var dur = Math.round(280 + 80 * Math.min(1, Math.abs(dist) / pager.width));
+  if(Math.abs(velocityPxMs || 0) > 0.6) dur = Math.max(260, dur - 60);
+  dur = clamp(dur, 260, 360);
+  var vel = velocityPxMs || 0;
+  var slope = (vel * dist > 0) ? Math.abs(vel) * dur / Math.abs(dist) : 0.45;
   var anim = {raf:null, done:false, start:0};
   anim.cancel = function(){ if(anim.done) return; anim.done = true; if(anim.raf) cancelAnimationFrame(anim.raf); };
   pager.spring = anim;
@@ -5288,15 +5352,17 @@ function pagerGoTo(i, animate, velocityPxMs){
     if(anim.done) return;
     if(!anim.start) anim.start = ts;
     var t = Math.min(1, (ts - anim.start) / dur);
-    var ease = 1 - Math.pow(1 - t, 3);
-    pager.x = from + dist * ease;
+    pager.x = from + dist * pagerEase(t, slope);
     renderPagerTransform();
     if(t < 1){ anim.raf = requestAnimationFrame(step); return; }
     anim.done = true; pager.spring = null;
     pager.x = target; renderPagerTransform();
-    pagerEl.classList.remove('motion-active');
     pagerHideFarPages();
-    if(typeof render === 'function') setTimeout(render, 90);
+    /* full render right after settle was a visible hitch; idle it */
+    if(typeof render === 'function'){
+      if(window.requestIdleCallback) requestIdleCallback(function(){ render(); }, {timeout:900});
+      else setTimeout(render, 500);
+    }
   };
   anim.raf = requestAnimationFrame(step);
 }
@@ -5306,15 +5372,17 @@ function pagerGoTo(i, animate, velocityPxMs){
    the nearest page. Never rest halfway. */
 var __pagerSnapTimer = null;
 function pagerSnapCheck(){
-  if(!pagerEl || pager.spring) return;
-  pager.width = pagerWidth();
+  /* never fight a live drag or a running snap (3.7.6 watchdog could
+     fire mid-drag from a previous touchend and yank the pager) */
+  if(!pagerEl || pager.spring || pager.dragging) return;
+  if(!pager.width) pager.width = pagerWidth();
   var nearest = clamp(Math.round(-pager.x / pager.width), 0, ORDER.length - 1);
   if(Math.abs(pager.x + nearest * pager.width) > 0.5) pagerGoTo(nearest, true, 0);
   else if(pager.index !== nearest) pagerGoTo(nearest, true, 0);
 }
 function pagerSnapSoon(){
   if(__pagerSnapTimer) clearTimeout(__pagerSnapTimer);
-  __pagerSnapTimer = setTimeout(function(){ __pagerSnapTimer = null; pagerSnapCheck(); }, 460);
+  __pagerSnapTimer = setTimeout(function(){ __pagerSnapTimer = null; pagerSnapCheck(); }, 720);
 }
 function initPagerMotion(){
   if(!pagerEl || pager.ready) return;
@@ -5337,31 +5405,36 @@ function initPagerMotion(){
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     if(document.body.classList.contains('lockpager')) return;
     if(e.target.closest && e.target.closest('input,select,textarea')) return;
+    if(__pagerSnapTimer){ clearTimeout(__pagerSnapTimer); __pagerSnapTimer = null; }
+    if(pager.spring){ pager.spring.cancel(); pager.spring = null; }
     drag = {
       id: e.pointerId, sx: e.clientX, sy: e.clientY,
-      startX: pager.x, axis: null, moved: false,
+      startX: pager.x, axis: null, moved: false, lockOff: 0,
+      pendingX: null, raf: null,
       tracker: new Tracker(), target: e.target
     };
     drag.tracker.reset(e.clientX, e.clientY);
   }, {passive:true});
 
   pagerEl.addEventListener('pointermove', function(e){
-    if(window.__gestureLock && window.__gestureLock !== 'pager'){ if(drag && drag.axis === 'x'){ drag = null; document.body.classList.remove('motion-lock-scroll'); pagerSnapCheck(); } else drag = null; return; }
+    if(window.__gestureLock && window.__gestureLock !== 'pager'){ if(drag && drag.axis === 'x'){ if(drag.raf) cancelAnimationFrame(drag.raf); drag = null; pager.dragging = false; document.body.classList.remove('motion-lock-scroll'); pagerSnapCheck(); } else drag = null; return; }
     if(!drag || e.pointerId !== drag.id) return;
-    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-    drag.tracker.push(e.clientX, e.clientY);
+    /* freshest coalesced point: pointermove can lag the finger on iOS */
+    var cx = e.clientX, cy = e.clientY;
+    if(e.getCoalescedEvents){ var co = e.getCoalescedEvents(); if(co && co.length){ cx = co[co.length-1].clientX; cy = co[co.length-1].clientY; } }
+    var dx = cx - drag.sx, dy = cy - drag.sy;
+    drag.tracker.push(cx, cy);
     if(!drag.axis){
       if(Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
       if(Math.abs(dx) > Math.abs(dy) * 0.6){
         /* 3.6.9: plain swipe on a calendar card pages (delete needs hold
            first, which sets __gestureLock='calcard' and blocks us above) */
         drag.axis = 'x';
+        drag.lockOff = (dx > 0 ? 5 : -5); /* no 5px jump at lock */
+        pager.dragging = true;
         window.__gestureLock = 'pager';
-        if(pager.spring){ pager.spring.cancel(); pager.spring = null; drag.startX = pager.x; drag.sx = e.clientX; dx = 0; }
         pagerShowPages();
-        pagerEl.classList.add('motion-active');
         document.body.classList.add('motion-lock-scroll');
-        motionBusy(true);
         try{ pagerEl.setPointerCapture(e.pointerId); }catch(err){}
       } else {
         drag.axis = 'y'; /* vertical: native page scroll owns it */
@@ -5371,27 +5444,36 @@ function initPagerMotion(){
     if(drag.axis !== 'x') return;
     e.preventDefault();
     drag.moved = true;
-    var raw = drag.startX + dx;
+    var raw = drag.startX + (dx - drag.lockOff);
     var min = -(ORDER.length - 1) * pager.width, max = 0;
     if(raw > max) raw = max + rubber(raw - max, pager.width);
     else if(raw < min) raw = min + rubber(raw - min, pager.width);
-    pager.x = raw;
-    renderPagerTransform();
-    var nearest = clamp(Math.round(-pager.x / pager.width), 0, ORDER.length - 1);
-    pagerSetSection(nearest, false);
+    /* rAF-coalesce: one transform write per frame, 1:1 with finger.
+       No section/header/render work during the swipe. */
+    drag.pendingX = raw;
+    if(!drag.raf){
+      var d = drag;
+      d.raf = requestAnimationFrame(function(){
+        d.raf = null;
+        if(d.pendingX !== null){ pager.x = d.pendingX; d.pendingX = null; renderPagerTransform(); }
+      });
+    }
   }, {passive:false});
 
   function endDrag(e, cancelled){
     if(!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
     var wasX = drag.axis === 'x', moved = drag.moved;
     var vel = drag.tracker.velocity().x; /* px/ms */
+    if(drag.raf) cancelAnimationFrame(drag.raf);
+    if(drag.pendingX !== null){ pager.x = drag.pendingX; renderPagerTransform(); }
     drag = null;
+    pager.dragging = false;
     if(window.__gestureLock === 'pager') window.__gestureLock = null;
     if(!wasX){ pagerSnapCheck(); return; }
     document.body.classList.remove('motion-lock-scroll');
     motionBusy(false);
     if(moved) suppressNextClick();
-    pager.width = pagerWidth();
+    if(!pager.width) pager.width = pagerWidth();
     var projected = pager.x + vel * 240; /* momentum projection */
     var target = clamp(Math.round(-projected / pager.width), 0, ORDER.length - 1);
     if(!cancelled && vel < -0.25) target = clamp(Math.floor(-pager.x / pager.width) + 1, 0, ORDER.length - 1);
@@ -5405,7 +5487,6 @@ function initPagerMotion(){
   /* iOS can deliver the cancel/end to the window, not the pager */
   window.addEventListener('pointerup', function(e){ endDrag(e, false); }, {passive:true});
   window.addEventListener('pointercancel', function(e){ endDrag(e, true); }, {passive:true});
-  window.addEventListener('touchend', function(){ pagerSnapSoon(); }, {passive:true});
   window.addEventListener('touchcancel', function(){ if(drag) endDrag(null, true); pagerSnapSoon(); }, {passive:true});
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) pagerSnapSoon(); });
 
@@ -5413,8 +5494,10 @@ function initPagerMotion(){
   window.addEventListener('resize', function(){
     clearTimeout(resizeT);
     resizeT = setTimeout(function(){
-      pager.width = pagerWidth();
-      if(pager.spring){ pager.spring.cancel(); pager.spring = null; }
+      var w = pagerWidth();
+      if(w === pager.width) return; /* height-only (toolbar): ignore */
+      pager.width = w;
+      if(pager.dragging || pager.spring){ pagerSnapSoon(); return; }
       pager.x = -pager.index * pager.width; renderPagerTransform(); pagerHideFarPages();
       if(window.__motionSeg) window.__motionSeg.update();
     }, 60);
