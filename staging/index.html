@@ -26,11 +26,11 @@
       if(used) localStorage.setItem('lockin_staging_update_pending','1');
     }
     if(!done && localStorage.getItem('lockin_staging_update_pending')==='1'){
-      var raw=localStorage.getItem('lockin_homescreen_v1');
+      var raw=localStorage.getItem('lockin_staging_homescreen_v1');
       if(raw && !localStorage.getItem('lockin_staging_homescreen_premigrate')) localStorage.setItem('lockin_staging_homescreen_premigrate', raw);
-      var st=localStorage.getItem('lockin_settings_v1');
+      var st=localStorage.getItem('lockin_staging_settings_v1');
       if(st && !localStorage.getItem('lockin_staging_settings_premigrate')) localStorage.setItem('lockin_staging_settings_premigrate', st);
-      var sk=localStorage.getItem('lockin_streaks_v1');
+      var sk=localStorage.getItem('lockin_staging_streaks_v1');
       if(sk && !localStorage.getItem('lockin_staging_streaks_premigrate')) localStorage.setItem('lockin_staging_streaks_premigrate', sk);
       document.documentElement.classList.add('live-gate');
       document.documentElement.classList.add('live-flow');
@@ -2612,7 +2612,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.0';
+var APP_VERSION='4.0.1';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_staging_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_staging_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -2663,11 +2663,11 @@ if(_needClear){try{localStorage.setItem('lockin_staging_cache_cleared_for',APP_V
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(false); });
   window.addEventListener('pageshow',function(e){ if(e.persisted) check(false); });
 })();
-var LS_KEY = 'lockin_homescreen_v1';
+var LS_KEY = 'lockin_staging_homescreen_v1';
 var GOAL_WT = 130, START_WT = 114, HEIGHT_CM = 152.4, AGE = 18;
 var SCHEDULE = ['Legs','Upper Body','Rest','Legs','Upper Body','Rest','Rest'];
 var DAYNAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-var SYNC_URL = 'https://api.npoint.io/4416b01def12620146c0';
+var SYNC_URL = '';
 var SCHOOL_BELLS = {3:{recess:'9:20 AM', recessHour:9.33, lunch:'11:50 AM', lunchHour:11.83}, 4:{recess:'9:35 AM', recessHour:9.58, lunch:'12:25 PM', lunchHour:12.42}, 5:{recess:'9:35 AM', recessHour:9.58, lunch:'12:25 PM', lunchHour:12.42}};
 function fmtTime(hhmm){var parts=hhmm.split(':'); var h=parseInt(parts[0],10), m=parts[1]; var ap=h>=12?'PM':'AM'; var h12=h%12; if(h12===0) h12=12; return h12+':'+m+' '+ap;}
 function timeHour(hhmm){var parts=hhmm.split(':'); return parseInt(parts[0],10)+parseInt(parts[1],10)/60;}
@@ -4186,7 +4186,7 @@ function fmtMonDay(ds){
 }
 function openWeightView(){ setOverlayOpen('weight', true);var v=document.getElementById('weightView'); if(!v) return; renderWeightChart(); if(window.__motionOverlay) window.__motionOverlay.set('weight',true); else { v.style.display='block'; v.scrollTop=0; } }
 function closeWeightView(){ if(window.__motionOverlay && window.__motionOverlay.isOpen('weight')){ window.__motionOverlay.set('weight',false,function(){ setOverlayOpen('weight', false); }); return; } setOverlayOpen('weight', false);var v=document.getElementById('weightView'); if(v) v.style.display='none';}
-var SET_KEY='lockin_settings_v1';
+var SET_KEY='lockin_staging_settings_v1';
 var THEMES=[['sky','#38bdf8','Sky blue'],['green','#34d399','Green'],['purple','#a78bfa','Purple'],['pink','#f472b6','Pink'],['orange','#fb923c','Orange'],['red','#f87171','Red']];
 var THEME_PACKS=[['splash','#0d1530','#38bdf8','Splash'],['sunset','#2b1030','#fb923c','Sunset'],['volt','#0a1f14','#a3e635','Volt'],['ocean','#082a33','#22d3ee','Ocean'],['bubblegum','#2b0f2e','#ff5db1','Bubblegum'],['sunshine','#2a1c08','#fbbf24','Sunshine'],['tropical','#062b22','#2dd4bf','Tropical'],['christmas','#0a2e1a','#ef4444','Christmas']];
 function defaultSettings(){return {pack:'splash',theme:'sky',eatRem:true,woRem:true,weighRem:false,sound:true,haptic:true,mealNotify:false,bedRem:false,glassDefault:false,glassExact361:false};}
@@ -4254,12 +4254,12 @@ function showReminderToast(msg){
 }
 function reminderOnce(key,msg){
   var seen={};
-  try{ seen=JSON.parse(localStorage.getItem('lockin_reminders_seen')||'{}')||{}; }catch(e){}
+  try{ seen=JSON.parse(localStorage.getItem('lockin_staging_reminders_seen')||'{}')||{}; }catch(e){}
   if(seen[key]) return false;
   seen[key]=1;
   var keys=Object.keys(seen).sort();
   while(keys.length>60){ delete seen[keys.shift()]; }
-  try{ localStorage.setItem('lockin_reminders_seen', JSON.stringify(seen)); }catch(e){}
+  try{ localStorage.setItem('lockin_staging_reminders_seen', JSON.stringify(seen)); }catch(e){}
   showReminderToast(msg);
   return true;
 }
@@ -4401,14 +4401,14 @@ function checkMealReminders(){
   if(info.state!=='now' || !info.meal) return;
   var key=todayKey()+'|'+info.meal.name;
   var seen={};
-  try{ seen=JSON.parse(localStorage.getItem('lockin_meal_notified')||'{}')||{}; }catch(e){}
+  try{ seen=JSON.parse(localStorage.getItem('lockin_staging_meal_notified')||'{}')||{}; }catch(e){}
   if(seen[key]) return;
   try{
     new Notification(info.meal.name+' time', {body:'Aim for about '+info.cal+' cal. Tap Lock In to log it.'});
     seen[key]=1;
     var keys=Object.keys(seen).sort();
     while(keys.length>30){ delete seen[keys.shift()]; }
-    localStorage.setItem('lockin_meal_notified', JSON.stringify(seen));
+    localStorage.setItem('lockin_staging_meal_notified', JSON.stringify(seen));
   }catch(e){}
 }
 function exportBackup(){
@@ -4574,7 +4574,7 @@ function saveOther(){
   save(); render(); if(typeof renderRoadDown==='function') renderRoadDown();
 }
 
-var STREAK_KEY='lockin_streaks_v1', STREAK_PW_KEY='lockin_streaks_pw_v1';
+var STREAK_KEY='lockin_staging_streaks_v1', STREAK_PW_KEY='lockin_staging_streaks_pw_v1';
 function hashPw(s){var h=0; for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;} return 'h'+h;}
 function dateKeyOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function loadStreaks(){
@@ -4650,11 +4650,11 @@ function pressDigit(d){
     var pin=streakPin; streakPin=''; updateDots();
     var stored=null; try{stored=localStorage.getItem(STREAK_PW_KEY);}catch(e){}
     if(!stored){
-      try{localStorage.setItem(STREAK_PW_KEY, hashPw(pin)); sessionStorage.setItem('streaks-unlocked','1');}catch(e){}
+      try{localStorage.setItem(STREAK_PW_KEY, hashPw(pin)); sessionStorage.setItem('lockin-staging-streaks-unlocked','1');}catch(e){}
       streakFails=0; renderStreaks(); return;
     }
     if(hashPw(pin)===stored){
-      try{sessionStorage.setItem('streaks-unlocked','1');}catch(e){}
+      try{sessionStorage.setItem('lockin-staging-streaks-unlocked','1');}catch(e){}
       streakFails=0; renderStreaks(); return;
     }
     streakFails++;
@@ -4664,13 +4664,13 @@ function pressDigit(d){
 }
 function changeStreakCode(){
   if(!confirm('Change your code? You will set a new one next time you open Streaks.')) return;
-  try{localStorage.removeItem(STREAK_PW_KEY); sessionStorage.removeItem('streaks-unlocked');}catch(e){}
+  try{localStorage.removeItem(STREAK_PW_KEY); sessionStorage.removeItem('lockin-staging-streaks-unlocked');}catch(e){}
   streakPin=''; updateDots(); renderStreaks();
 }
 
 function renderStreaks(){
   if(window.__section!=='streaks') return;
-  var unlocked=false; try{unlocked=sessionStorage.getItem('streaks-unlocked')==='1';}catch(e){}
+  var unlocked=false; try{unlocked=sessionStorage.getItem('lockin-staging-streaks-unlocked')==='1';}catch(e){}
   var hasPw=false; try{hasPw=!!localStorage.getItem(STREAK_PW_KEY);}catch(e){}
   document.getElementById('streakLockText').textContent = hasPw ? '' : 'Set a 4-digit code';
   buildKeypad();
@@ -4690,11 +4690,11 @@ function unlockStreaks(){
   var pw=document.getElementById('streakPw').value||'';
   if(!pw){document.getElementById('streakLockMsg').textContent='Type a password first.'; return;}
   var stored=null; try{stored=localStorage.getItem(STREAK_PW_KEY);}catch(e){}
-  if(!stored){try{localStorage.setItem(STREAK_PW_KEY, hashPw(pw)); sessionStorage.setItem('streaks-unlocked','1');}catch(e){} document.getElementById('streakPw').value=''; document.getElementById('streakLockMsg').textContent=''; renderStreaks(); return;}
-  if(hashPw(pw)===stored){try{sessionStorage.setItem('streaks-unlocked','1');}catch(e){} document.getElementById('streakPw').value=''; document.getElementById('streakLockMsg').textContent=''; renderStreaks();}
+  if(!stored){try{localStorage.setItem(STREAK_PW_KEY, hashPw(pw)); sessionStorage.setItem('lockin-staging-streaks-unlocked','1');}catch(e){} document.getElementById('streakPw').value=''; document.getElementById('streakLockMsg').textContent=''; renderStreaks(); return;}
+  if(hashPw(pw)===stored){try{sessionStorage.setItem('lockin-staging-streaks-unlocked','1');}catch(e){} document.getElementById('streakPw').value=''; document.getElementById('streakLockMsg').textContent=''; renderStreaks();}
   else {document.getElementById('streakLockMsg').textContent='Wrong password, try again.'; document.getElementById('streakPw').value='';}
 }
-function lockStreaks(){try{sessionStorage.removeItem('streaks-unlocked');}catch(e){} renderStreaks();}
+function lockStreaks(){try{sessionStorage.removeItem('lockin-staging-streaks-unlocked');}catch(e){} renderStreaks();}
 function checkInStreak(id){var s=streaks.find(function(x){return x.id===id;}); if(!s) return; var t=todayKey(); if(s.dates.indexOf(t)<0) s.dates.push(t); saveStreaks(); renderStreaks();}
 function resetStreak(id){if(!confirm('Reset this streak to 0?')) return; var s=streaks.find(function(x){return x.id===id;}); if(s) s.dates=[]; saveStreaks(); renderStreaks();}
 function delStreak(id){if(!confirm('Delete this goal?')) return; streaks=streaks.filter(function(x){return x.id!==id;}); saveStreaks(); renderStreaks();}
@@ -5061,7 +5061,7 @@ function fmtLb(v){
   var r=Math.round(v*10)/10;
   return (r%1===0)?String(Math.round(r)):String(r);
 }
-var ROAD_PLAN_KEY='lockin_road_plan_v1';
+var ROAD_PLAN_KEY='lockin_staging_road_plan_v1';
 var __roadPlan=null;
 var __roadSelected='120';
 function roadPlanLoad(){
@@ -6993,7 +6993,7 @@ if(document.readyState === 'loading'){
     return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   }
   function readSaved(){
-    try{ return JSON.parse(localStorage.getItem('lockin_homescreen_v1')||'null'); }catch(e){ return null; }
+    try{ return JSON.parse(localStorage.getItem('lockin_staging_homescreen_v1')||'null'); }catch(e){ return null; }
   }
   function readBackup(){
     try{ return JSON.parse(localStorage.getItem('lockin_staging_homescreen_premigrate')||'null'); }catch(e){ return null; }
