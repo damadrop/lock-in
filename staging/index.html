@@ -1464,6 +1464,8 @@ details.prog-fold>summary{min-height:54px!important}
 #undoToast.show{transform:translateY(0);opacity:1;pointer-events:auto}
 #undoToast span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #undoToast button{flex:0 0 auto;background:rgba(94,234,212,.18);border:1px solid rgba(94,234,212,.55);color:#5eead4;font-weight:800;font-size:15px;border-radius:999px;padding:8px 18px}
+#reminderToast{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1190;padding:13px 16px;border-radius:20px;background:rgba(16,30,66,.94);border:1px solid rgba(94,234,212,.45);box-shadow:0 16px 44px rgba(2,6,23,.55);color:#fff;font-size:15px;font-weight:650;transform:translateY(140%);opacity:0;transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3s ease;pointer-events:none}
+#reminderToast.show{transform:translateY(0);opacity:1}
 </style>
 
 <style>
@@ -1722,11 +1724,11 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <div id="updatesOverlay" style="display:none;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;padding:32px;overflow-y:auto">
   <img src="/lock-in/icon.jpg" style="width:72px;height:72px;border-radius:18px;margin-bottom:14px" alt="Lock In icon">
   <h1 style="font-size:26px;margin:0 0 4px">Lock In</h1>
-  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.4</p>
+  <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 4px">Version 3.7.5</p>
   <p style="font-size:14px;color:rgba(255,255,255,.68);margin:0 0 24px">December 13, 2026</p>
   <p style="font-size:15px;letter-spacing:3px;color:var(--accent);margin:0 0 16px">WHAT'S NEW</p>
   <div style="text-align:left;max-width:360px;width:100%">
-    <div style="margin-bottom:4px"><b style="font-size:16px">Smooth sheet opens</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Change plan, Add food, and calendar edit now slide up smoothly from the bottom instead of teleporting in front of the screen.</p></div>
+    <div style="margin-bottom:4px"><b style="font-size:16px">Sounds and haptics work</b><p style="font-size:14px;color:rgba(255,255,255,.68);line-height:1.45;margin:4px 0 0">Tap sounds now actually play, haptics vibrate where your phone supports it, and the reminder toggles really remind you in the app.</p></div>
   </div>
 <button class="big" style="min-width:200px;margin-top:24px" onclick="dismissUpdates()">Continue</button>
 </div>
@@ -2191,8 +2193,8 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
   <div class="section-row"><h4>Alerts</h4><span>Reminders</span></div>
   <div class="card rows-card">
     <div class="setting-row"><span class="row-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a2 2 0 0 0 4 0V3"/><path d="M8 3v18"/><path d="M16 3c-2 2-3 4-3 7v3h3v8"/></svg></span><span class="row-copy"><span class="row-title">Meal alerts</span><span class="row-sub" style="display:block">Ping at meal times</span></span><button class="toggle" id="profTgMealNotify" onclick="toggleMealNotify()"></button></div>
-    <div class="setting-row"><span class="row-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></span><span class="row-copy"><span class="row-title">Bedtime alert</span><span class="row-sub" style="display:block">Wind down reminder</span></span><button class="toggle" id="profTgEatRem" onclick="toggleSetting('eatRem')"></button></div>
-    <div class="setting-row"><span class="row-icon sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="row-copy"><span class="row-title">Sync</span><span class="row-sub" style="display:block">Offline retry on</span></span><button class="toggle on" id="profTgSync" onclick="this.classList.toggle('on')"></button></div>
+    <div class="setting-row"><span class="row-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></span><span class="row-copy"><span class="row-title">Bedtime alert</span><span class="row-sub" style="display:block">Wind down reminder</span></span><button class="toggle" id="profTgBedRem" onclick="toggleSetting('bedRem')"></button></div>
+    <div class="setting-row"><span class="row-icon sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="row-copy"><span class="row-title">Sync</span><span class="row-sub" style="display:block">Offline retry on</span></span><span class="row-value">On</span></div>
   </div>
   <div class="section-row"><h4>Backup</h4><span>Your data</span></div>
   <div class="card rows-card">
@@ -2231,8 +2233,8 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
   </div>
   <div class="card" style="margin-top:14px">
     <b style="font-size:17px">Feel</b>
-    <div class="setrow"><span>Sounds</span><button class="toggle" id="tgSound" onclick="toggleSetting('sound')"></button></div>
-    <div class="setrow"><span>Haptics (vibration)</span><button class="toggle" id="tgHaptic" onclick="toggleSetting('haptic')"></button></div>
+    <div class="setrow"><span>Sounds<span style="display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:1px">Tap sounds in the app</span></span><button class="toggle" id="tgSound" onclick="toggleSetting('sound')" aria-label="Sounds"></button></div>
+    <div class="setrow"><span>Haptics (vibration)<span style="display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:1px">Vibration where supported</span></span><button class="toggle" id="tgHaptic" onclick="toggleSetting('haptic')" aria-label="Haptics"></button></div>
   </div>
   <div class="card" style="margin-top:14px">
     <b style="font-size:17px">Goals</b>
@@ -2263,7 +2265,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.7.4';
+var APP_VERSION='3.7.5';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 var LS_KEY = 'lockin_homescreen_v1';
@@ -2804,7 +2806,7 @@ function renderDragCalendar(){
         el.style.touchAction='none';
         var sub=el.querySelector('small');
         if(sub && el._origSub===undefined){ el._origSub=sub.textContent; sub.textContent='Swipe left to delete · drag to move'; }
-        if(navigator.vibrate){ try{ navigator.vibrate(10); }catch(err){} }
+        tapHaptic(10);
       }, 400);
     });
     el.addEventListener('pointermove', function(e){
@@ -2895,7 +2897,7 @@ function renderDragCalendar(){
         el.style.touchAction='none';
         var sub=el.querySelector('small');
         if(sub && el._origSub===undefined){ el._origSub=sub.textContent; sub.textContent='Swipe left to delete · drag to move'; }
-        if(navigator.vibrate){ try{ navigator.vibrate(10); }catch(err){} }
+        tapHaptic(10);
       }, 400);
     }, {passive:true});
     el.addEventListener('touchmove', function(e){
@@ -3501,15 +3503,109 @@ function closeWeightView(){ if(window.__motionOverlay && window.__motionOverlay.
 var SET_KEY='lockin_settings_v1';
 var THEMES=[['sky','#38bdf8','Sky blue'],['green','#34d399','Green'],['purple','#a78bfa','Purple'],['pink','#f472b6','Pink'],['orange','#fb923c','Orange'],['red','#f87171','Red']];
 var THEME_PACKS=[['splash','#0d1530','#38bdf8','Splash'],['sunset','#2b1030','#fb923c','Sunset'],['volt','#0a1f14','#a3e635','Volt'],['ocean','#082a33','#22d3ee','Ocean'],['bubblegum','#2b0f2e','#ff5db1','Bubblegum'],['sunshine','#2a1c08','#fbbf24','Sunshine'],['tropical','#062b22','#2dd4bf','Tropical'],['christmas','#0a2e1a','#ef4444','Christmas']];
-function defaultSettings(){return {pack:'splash',theme:'sky',eatRem:true,woRem:true,weighRem:false,sound:true,haptic:true,mealNotify:false,glassDefault:false,glassExact361:false};}
+function defaultSettings(){return {pack:'splash',theme:'sky',eatRem:true,woRem:true,weighRem:false,sound:true,haptic:true,mealNotify:false,bedRem:false,glassDefault:false,glassExact361:false};}
 function loadSettings(){var d=defaultSettings(); try{var raw=localStorage.getItem(SET_KEY); if(raw){var p=JSON.parse(raw); for(var k in d){ if(typeof p[k]!=='undefined') d[k]=p[k]; }}}catch(e){} return d;}
 var settings=loadSettings();
 if(!settings.glassExact361){ settings.pack='splash'; settings.theme='sky'; settings.glassDefault=true; settings.glassExact361=true; saveSettings(); }
 function saveSettings(){ try{localStorage.setItem(SET_KEY, JSON.stringify(settings));}catch(e){} }
 function applyTheme(){ var b=document.body; if(!b) return; var h=document.documentElement; THEME_PACKS.forEach(function(t){ h.classList.remove('pack-'+t[0]); }); if(settings.pack && settings.pack!=='splash'){ h.classList.add('pack-'+settings.pack); } THEMES.forEach(function(t){ b.classList.remove('theme-'+t[0]); }); if(settings.theme && settings.theme!=='sky'){ b.classList.add('theme-'+settings.theme); } }
+
+/* ===== 3.7.5 Feel: real tap sound + haptics =====
+   Sounds had no audio code at all before; the toggle only flipped a
+   stored flag. Haptics only vibrated on theme/toggle taps, and
+   navigator.vibrate does not exist on iOS Safari, so on Jacob's
+   iPhone it silently did nothing. Now: WebAudio pop (context created
+   and resumed inside the tap gesture, as iOS requires), vibration
+   where supported, visual press everywhere. */
+var __audioCtx=null, __lastFeedbackAt=0;
+function tapSound(){
+  if(!settings.sound) return false;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return false;
+    if(!__audioCtx) __audioCtx=new AC();
+    if(__audioCtx.state==='suspended' && __audioCtx.resume) __audioCtx.resume();
+    var t=__audioCtx.currentTime;
+    var osc=__audioCtx.createOscillator(), gain=__audioCtx.createGain();
+    osc.type='sine';
+    osc.frequency.setValueAtTime(660,t);
+    osc.frequency.exponentialRampToValueAtTime(920,t+0.045);
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.exponentialRampToValueAtTime(0.07,t+0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+    osc.connect(gain); gain.connect(__audioCtx.destination);
+    osc.start(t); osc.stop(t+0.1);
+    return true;
+  }catch(e){ return false; }
+}
+function tapHaptic(ms){
+  if(!settings.haptic) return false;
+  if(navigator.vibrate){ try{ return !!navigator.vibrate(ms||10); }catch(e){} }
+  return false;
+}
+function tapFeedback(){
+  var now=Date.now();
+  if(now-__lastFeedbackAt<60) return;
+  __lastFeedbackAt=now;
+  tapSound();
+  tapHaptic(8);
+}
+/* ===== 3.7.5 Reminders: eat/workout/weigh-in/bedtime toggles were
+   stored but never read. In-app toast, once per item per day, only
+   while the app is open (same honesty as meal notifications). ===== */
+var __reminderTimer=null;
+function showReminderToast(msg){
+  var toast=document.getElementById('reminderToast');
+  if(!toast){
+    toast=document.createElement('div'); toast.id='reminderToast'; toast.setAttribute('role','status');
+    document.body.appendChild(toast);
+  }
+  toast.textContent=msg;
+  requestAnimationFrame(function(){ toast.classList.add('show'); });
+  if(__reminderTimer) clearTimeout(__reminderTimer);
+  __reminderTimer=setTimeout(function(){ toast.classList.remove('show'); }, 5000);
+  tapFeedback();
+}
+function reminderOnce(key,msg){
+  var seen={};
+  try{ seen=JSON.parse(localStorage.getItem('lockin_reminders_seen')||'{}')||{}; }catch(e){}
+  if(seen[key]) return false;
+  seen[key]=1;
+  var keys=Object.keys(seen).sort();
+  while(keys.length>60){ delete seen[keys.shift()]; }
+  try{ localStorage.setItem('lockin_reminders_seen', JSON.stringify(seen)); }catch(e){}
+  showReminderToast(msg);
+  return true;
+}
+function checkInAppReminders(){
+  if(document.hidden) return;
+  var now=new Date(), hour=now.getHours()+now.getMinutes()/60, today=todayKey();
+  if(settings.eatRem && !settings.mealNotify){
+    var info=mealCountdownInfo(now);
+    if(info.state==='now' && info.meal){
+      var cal=(state.meals||[]).filter(function(m){return m.date===today;}).reduce(function(a,m){return a+(m.kcal||0);},0);
+      var plan=calcPlan();
+      if(cal < Math.round(plan.cal*info.meal.cum)-50){
+        reminderOnce(today+'|eat|'+info.meal.name, info.meal.name+' time — aim for about '+info.cal+' cal. Tap Add food to log it.');
+      }
+    }
+  }
+  if(settings.woRem && hour>=16){
+    var part=effectiveWorkout(now.getDay());
+    var done=(state.workouts||[]).some(function(w){return w.date===today;});
+    if(part!=='Rest' && !done) reminderOnce(today+'|workout', 'Workout today: '+part+'. You have not logged it yet.');
+  }
+  if(settings.weighRem && hour>=6){
+    var weighed=(state.weights||[]).some(function(w){return w.date===today;});
+    if(!weighed) reminderOnce(today+'|weigh', 'Weigh-in reminder — log today\'s weight when you can.');
+  }
+  if(settings.bedRem && hour>=21.5){
+    reminderOnce(today+'|bed', 'Bedtime soon — wind down and get ready for sleep.');
+  }
+}
 function setTheme(name){ settings.theme=name; saveSettings(); if(document.body){document.body.classList.add('theme-animating'); setTimeout(function(){document.body.classList.remove('theme-animating');},450);} applyTheme(); renderSettings(); renderProfile(); }
-function setPack(name){ settings.pack=name; settings.theme='sky'; saveSettings(); if(document.body){document.body.classList.add('theme-animating'); setTimeout(function(){document.body.classList.remove('theme-animating');},450);} applyTheme(); renderSettings(); renderProfile(); if(settings.haptic && navigator.vibrate){ try{navigator.vibrate(15);}catch(e){} } }
-function toggleSetting(key){ settings[key]=!settings[key]; saveSettings(); var __map={eatRem:'tgEatRem',woRem:'tgWoRem',weighRem:'tgWeighRem',sound:'tgSound',haptic:'tgHaptic'}; var __prof=document.getElementById('profTgEatRem'); if(__prof && key==='eatRem') __prof.classList.toggle('on',!!settings.eatRem); var __el=document.getElementById(__map[key]); if(__el){ __el.classList.toggle('on', !!settings[key]); } if(settings.haptic && navigator.vibrate){ try{navigator.vibrate(10);}catch(e){} } }
+function setPack(name){ settings.pack=name; settings.theme='sky'; saveSettings(); if(document.body){document.body.classList.add('theme-animating'); setTimeout(function(){document.body.classList.remove('theme-animating');},450);} applyTheme(); renderSettings(); renderProfile(); }
+function toggleSetting(key){ settings[key]=!settings[key]; saveSettings(); var __map={eatRem:'tgEatRem',woRem:'tgWoRem',weighRem:'tgWeighRem',sound:'tgSound',haptic:'tgHaptic',bedRem:'profTgBedRem'}; var __el=document.getElementById(__map[key]); if(__el){ __el.classList.toggle('on', !!settings[key]); } if(key==='sound'){ if(settings.sound){ tapSound(); tapHaptic(10); } } else if(key==='haptic'){ if(settings.haptic){ tapHaptic(25); tapSound(); } } else { tapFeedback(); } if(settings[key] && (key==='eatRem'||key==='woRem'||key==='weighRem'||key==='bedRem')) checkInAppReminders(); }
 function openProfile(){ setOverlayOpen('profile', true);var v=document.getElementById('profileOverlay'); if(!v) return; renderProfile(); if(window.__motionOverlay) window.__motionOverlay.set('profile',true); else { v.style.display='block'; v.scrollTop=0; } }
 function closeProfile(){ if(window.__motionOverlay && window.__motionOverlay.isOpen('profile')){ window.__motionOverlay.set('profile',false,function(){ setOverlayOpen('profile', false); }); return; } setOverlayOpen('profile', false);var v=document.getElementById('profileOverlay'); if(v) v.style.display='none'; }
 function openSettings(){ setOverlayOpen('settings', true);var v=document.getElementById('settingsOverlay'); if(!v) return; renderSettings(); if(window.__motionOverlay) window.__motionOverlay.set('settings',true); else { v.style.display='block'; v.scrollTop=0; } }
@@ -3568,7 +3664,7 @@ function renderProfile(){
   for(var k in tv){ var el=document.getElementById('tv-'+k); if(el) el.textContent=tv[k]; }
   renderProfileThemes();
   var tgM=document.getElementById('profTgMealNotify'); if(tgM) tgM.classList.toggle('on',!!settings.mealNotify);
-  var tgE=document.getElementById('profTgEatRem'); if(tgE) tgE.classList.toggle('on',!!settings.eatRem);
+  var tgE=document.getElementById('profTgBedRem'); if(tgE) tgE.classList.toggle('on',!!settings.bedRem);
   var gr=document.getElementById('scoreGrade'); if(gr) gr.textContent='Grade '+r.grade+' · '+r.score+'/100';
   var ss=document.getElementById('scoreSub'); if(ss) ss.textContent=r.wo+' of 4 workouts · '+r.foodDays+' of 7 food days · '+r.waterAvg+' glasses water avg';
   var bg=document.getElementById('profileBadges');
@@ -3595,13 +3691,14 @@ function renderSettings(){
   var map={eatRem:'tgEatRem',woRem:'tgWoRem',weighRem:'tgWeighRem',sound:'tgSound',haptic:'tgHaptic',mealNotify:'tgMealNotify'};
   for(var k in map){ var el=document.getElementById(map[k]); if(el){ el.classList.toggle('on', !!settings[k]); } }
   var tgM=document.getElementById('profTgMealNotify'); if(tgM) tgM.classList.toggle('on',!!settings.mealNotify);
-  var tgE=document.getElementById('profTgEatRem'); if(tgE) tgE.classList.toggle('on',!!settings.eatRem);
+  var tgE=document.getElementById('profTgBedRem'); if(tgE) tgE.classList.toggle('on',!!settings.bedRem);
   renderProfileThemes();
   var c=document.getElementById('setCal'); if(c) c.value=state.targets.cal;
   var w=document.getElementById('setWater'); if(w) w.value=(state.targets.water||10);
 }
 
 function toggleMealNotify(){
+  tapFeedback();
   if(settings.mealNotify){
     settings.mealNotify=false; saveSettings(); renderSettings(); return;
   }
@@ -4746,7 +4843,7 @@ function closeRoadDown(){
   ov.classList.remove('open'); ov.setAttribute('aria-hidden','true');
   setOverlayOpen('road', false);
 }
-setInterval(function(){ if(document.hidden) return; updateNextMealCountdown(); checkMealReminders(); }, 30000);
+setInterval(function(){ if(document.hidden) return; updateNextMealCountdown(); checkMealReminders(); checkInAppReminders(); }, 30000);
 
 
 /* ===== 3.6.2 progress + food extras ===== */
@@ -4904,7 +5001,7 @@ document.addEventListener('input',function(e){
 
 showWelcome();
 render();
-checkMealReminders();
+checkMealReminders(); checkInAppReminders();
 applyTheme();
 var TOUR_STEPS=[
   ['Welcome to 3.0','This is your new Lock In. Same logs, brand new look.'],
@@ -5965,6 +6062,10 @@ function initPress(){
     var t = e.target.closest ? e.target.closest(sel) : null;
     if(!t || t.disabled) return;
     t.classList.add('is-pressed');
+    /* 3.7.5: buttons, road pins, meal rows, water, steppers all tap.
+       Toggles skip this — toggleSetting plays its own preview so
+       turning Sounds off does not click and on previews instantly. */
+    if(!t.classList.contains('toggle') && typeof tapFeedback === 'function') tapFeedback();
     var clear = function(){
       t.classList.remove('is-pressed');
       document.removeEventListener('pointerup', clear, true);
