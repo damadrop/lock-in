@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lock-in-staging-v6';
+const CACHE_NAME = 'lock-in-staging-v7';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
