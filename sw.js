@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lock-in-pwa-v3';
+const CACHE_NAME = 'lock-in-pwa-v5';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -13,7 +13,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  // Network only: never serve a stale app version.
-  event.respondWith(fetch(event.request, { cache: 'no-store' }));
-});
+/* No fetch handler. A network-only respondWith blocked the first paint
+   and left a white screen. Old caches are deleted above so a previous
+   worker cannot keep serving the old app. */
