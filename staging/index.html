@@ -6,6 +6,43 @@
 <meta name="theme-color" content="#123a6e">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
+<script>
+/* Staging-only Update 4.0 gate. Keys are not the live app's, so trying the
+   demo does not mark Update 4.0 seen on the root app or rewrite its markers. */
+(function(){
+  try{
+    var done=localStorage.getItem('lockin_staging_update_done')==='1';
+    var pending=localStorage.getItem('lockin_staging_update_pending')==='1';
+    if(!done && !pending){
+      var used=!!(
+        localStorage.getItem('lockin_homescreen_v1') ||
+        localStorage.getItem('lockin_seen_version') ||
+        localStorage.getItem('lockin_cache_cleared_for') ||
+        localStorage.getItem('lockin_settings_v1') ||
+        localStorage.getItem('lockin_streaks_v1') ||
+        localStorage.getItem('lockin_staging_seen_version') ||
+        localStorage.getItem('lockin_staging_cache_cleared_for')
+      );
+      if(used) localStorage.setItem('lockin_staging_update_pending','1');
+    }
+    if(!done && localStorage.getItem('lockin_staging_update_pending')==='1'){
+      var raw=localStorage.getItem('lockin_homescreen_v1');
+      if(raw && !localStorage.getItem('lockin_staging_homescreen_premigrate')) localStorage.setItem('lockin_staging_homescreen_premigrate', raw);
+      var st=localStorage.getItem('lockin_settings_v1');
+      if(st && !localStorage.getItem('lockin_staging_settings_premigrate')) localStorage.setItem('lockin_staging_settings_premigrate', st);
+      var sk=localStorage.getItem('lockin_streaks_v1');
+      if(sk && !localStorage.getItem('lockin_staging_streaks_premigrate')) localStorage.setItem('lockin_staging_streaks_premigrate', sk);
+      document.documentElement.classList.add('live-gate');
+      document.documentElement.classList.add('live-flow');
+      window.__needsLiveUpdate=true;
+    } else window.__needsLiveUpdate=false;
+    window.__offerWalkthrough=localStorage.getItem('lockin_staging_walkthrough_done')!=='1';
+  }catch(e){
+    window.__needsLiveUpdate=false;
+    window.__offerWalkthrough=true;
+  }
+})();
+</script>
 <style>html,body{background-color:#0a2150}html{background-image:linear-gradient(168deg,#123a6e,#0a2150 52%,#071636)}body{margin:0;background-color:#0a2150}
 #welcomeOverlay{background:linear-gradient(168deg,#123a6e,#0a2150 52%,#071636);color:#fff;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 .opening-inner{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 28px;max-width:390px;width:100%}
@@ -1866,9 +1903,144 @@ html{
 #roadSheet.motion-active,#profileOverlay.motion-active,
 #settingsOverlay.motion-active,#weightView.motion-active,
 .pager.motion-active{will-change:auto!important}
+/* One-time update from the live app. Transform and opacity only. */
+html.live-gate #welcomeOverlay,html.live-gate .apphead,html.live-gate .pager,
+html.live-gate #updatesOverlay,html.live-gate #sleepScreen,html.live-gate #wakeSeq,
+html.live-gate #foodCard,html.live-gate #foodBackdrop{
+  visibility:hidden!important;pointer-events:none!important;
+}
+html.live-flow #liveFlow{display:flex!important}
+#liveFlow{
+  display:none;position:fixed;inset:0;z-index:12000;background:#0a1128;color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+.live-screen{display:none;flex:1;flex-direction:column;min-height:100%;box-sizing:border-box;
+  padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));}
+.live-screen.on{display:flex}
+#liveGate{background:linear-gradient(180deg,#0d1530 0%,#0a1128 100%)}
+.live-kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc}
+.live-title{margin:10px 0 0;font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
+.live-clock{margin:8px 0 0;font-size:15px;font-weight:650;color:#8ea3c8;font-variant-numeric:tabular-nums}
+.live-card{margin-top:22px;background:#111c3a;border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:16px 16px 14px}
+.live-card b{display:block;font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.live-card span{display:block;margin-top:2px;font-size:13px;color:#8ea3c8}
+.live-stats{display:flex;gap:8px;margin-top:10px}
+.live-stats div{flex:1;background:rgba(255,255,255,.05);border-radius:14px;padding:10px}
+.live-stats b{font-size:16px}
+.live-note{margin:16px 2px 0;font-size:15px;line-height:1.45;color:#c5d4ea}
+#liveUpdateBtn{
+  margin-top:auto;height:58px;border:0;border-radius:16px;background:#38bdf8;color:#082f49;
+  font-size:18px;font-weight:800;font-family:inherit;cursor:pointer;touch-action:manipulation;
+}
+#liveUpdateBtn:active{transform:scale(.98)}
+#liveUpdating{align-items:center;justify-content:center;text-align:center;background:#0a1128}
+.upd-spin{width:56px;height:56px;border-radius:50%;border:3px solid rgba(255,255,255,.16);border-top-color:#38bdf8;animation:updspin .9s linear infinite}
+@keyframes updspin{to{transform:rotate(360deg)}}
+.upd-track{width:min(280px,78vw);height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:28px}
+#updFill{height:100%;width:100%;background:#38bdf8;transform:scaleX(0);transform-origin:left center}
+#updPct{margin:12px 0 0;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#updStatus{margin:8px 0 0;font-size:15px;color:#8ea3c8;min-height:22px}
+#liveCinema{padding:0;background:#07101f;position:relative;overflow:hidden}
+.cine-scene{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:0 32px;opacity:0;transform:translateY(16px);pointer-events:none;
+  transition:opacity .7s ease,transform .7s cubic-bezier(.32,.72,0,1);
+}
+.cine-scene.on{opacity:1;transform:none}
+.cine-scene .ey{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#5eead4;margin:0 0 14px}
+.cine-scene h2{margin:0;font-size:42px;font-weight:800;letter-spacing:-.045em;line-height:1.02}
+.cine-scene p{margin:14px 0 0;font-size:18px;line-height:1.4;color:rgba(255,255,255,.78);max-width:340px}
+#liveWhatsNew{background:linear-gradient(180deg,#0d1530,#0a1128);overflow:auto}
+#liveWhatsNew h2{margin:8px 0 0;font-size:32px;font-weight:800;letter-spacing:-.04em}
+.wn-item{margin-top:16px}
+.wn-item b{display:block;font-size:16px}
+.wn-item p{margin:4px 0 0;font-size:14.5px;line-height:1.45;color:#c5d4ea}
+#liveWhatsNext{
+  margin-top:22px;height:54px;border:0;border-radius:16px;background:#5eead4;color:#06302a;
+  font-size:17px;font-weight:800;font-family:inherit;touch-action:manipulation;
+}
+#liveSpot{position:fixed;inset:0;z-index:13000;display:none}
+#liveSpot.on{display:block}
+#liveSpotHole{
+  position:absolute;border-radius:22px;box-shadow:0 0 0 100vmax rgba(2,6,23,.72);pointer-events:none;
+}
+#liveTip{
+  position:absolute;left:16px;right:16px;background:#111c3a;border:1px solid rgba(125,211,252,.35);
+  border-radius:22px;padding:16px 16px 14px;color:#fff;
+  box-shadow:0 16px 40px rgba(0,0,0,.4);
+}
+#liveTip b{display:block;font-size:18px;letter-spacing:-.03em}
+#liveTip p{margin:6px 0 0;font-size:15px;line-height:1.45;color:#c5d4ea}
+.live-tip-row{display:flex;gap:10px;margin-top:14px}
+.live-tip-row button{flex:1;height:46px;border-radius:14px;font-size:16px;font-weight:800;font-family:inherit;touch-action:manipulation}
+#liveTipSkip{background:transparent;color:#8ea3c8;border:1px solid rgba(255,255,255,.18)}
+#liveTipNext{background:#38bdf8;color:#082f49;border:0}
+html.live-reveal .pager{animation:liveAppIn .85s cubic-bezier(.32,.72,0,1) both}
+@keyframes liveAppIn{from{opacity:.55;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .upd-spin{animation:none}
+  .cine-scene,.cine-scene.on{transition:none}
+  html.live-reveal .pager{animation:none}
+}
 </style>
 </head>
 <body data-section="tracker">
+<div id="liveFlow" aria-hidden="true">
+  <section id="liveGate" class="live-screen on">
+    <p class="live-kicker">Lock In</p>
+    <h1 class="live-title">Your tracker</h1>
+    <p class="live-clock" id="liveGateClock">--:--</p>
+    <div class="live-card">
+      <b id="liveGateCal">0</b>
+      <span>calories logged today</span>
+      <div class="live-stats">
+        <div><b id="liveGateWt">—</b><span>weight</span></div>
+        <div><b id="liveGateSleep">—</b><span>sleep logs</span></div>
+        <div><b id="liveGateMeals">—</b><span>foods</span></div>
+      </div>
+    </div>
+    <p class="live-note" id="liveGateVerse"></p>
+    <p class="live-note">Update 4.0 is ready. Your food, calories, sleep, water, and weight stay with you.</p>
+    <button id="liveUpdateBtn" type="button">Update 4.0</button>
+  </section>
+  <section id="liveUpdating" class="live-screen">
+    <div class="upd-spin" aria-hidden="true"></div>
+    <p class="live-kicker" style="margin-top:22px">Update 4.0</p>
+    <h1 class="live-title">Updating</h1>
+    <div class="upd-track" aria-hidden="true"><div id="updFill"></div></div>
+    <p id="updPct">0%</p>
+    <p id="updStatus">Keeping your logs</p>
+  </section>
+  <section id="liveCinema" class="live-screen">
+    <div class="cine-scene on"><p class="ey">Lock In</p><h2>Update 4.0</h2><p>Same you. A calmer way to lock in.</p></div>
+    <div class="cine-scene"><p class="ey">Today</p><h2>One screen</h2><p>Calories, meals, and water, together.</p></div>
+    <div class="cine-scene"><p class="ey">The Road</p><h2>To 130</h2><p>Pull down and see the path from here.</p></div>
+    <div class="cine-scene"><p class="ey">Your logs</p><h2>They came with you</h2><p>Every meal, night of sleep, and weigh&#8209;in.</p></div>
+    <div class="cine-scene"><p class="ey">Ready</p><h2>Let’s go</h2></div>
+  </section>
+  <section id="liveWhatsNew" class="live-screen">
+    <p class="live-kicker">Update 4.0</p>
+    <h2>What’s new</h2>
+    <div class="wn-item"><b>A glass tracker</b><p>Today is one calm screen. It opens in the app’s blue instead of flashing white.</p></div>
+    <div class="wn-item"><b>The Road</b><p>Pull down from Today to see the path from your weight to 130 lb, and change the plan.</p></div>
+    <div class="wn-item"><b>Ratings and the label scan</b><p>Foods get a gain rating. You can scan a nutrition label as well as a barcode.</p></div>
+    <div class="wn-item"><b>The meal that matches the time</b><p>Add Food opens on the meal you’re in, or the next one.</p></div>
+    <div class="wn-item"><b>Smoother movement</b><p>Swipes follow your finger. Sheets and screens ease to a stop.</p></div>
+    <div class="wn-item"><b>Your logs</b><p>Meals, calories, sleep, water, weight, and streaks are the same ones you already saved.</p></div>
+    <button id="liveWhatsNext" type="button">Continue</button>
+  </section>
+</div>
+<div id="liveSpot" aria-hidden="true">
+  <div id="liveSpotHole"></div>
+  <div id="liveTip" role="dialog" aria-live="polite">
+    <b id="liveTipTitle"></b>
+    <p id="liveTipText"></p>
+    <div class="live-tip-row">
+      <button id="liveTipSkip" type="button">Skip</button>
+      <button id="liveTipNext" type="button">Next</button>
+    </div>
+  </div>
+</div>
 <div id="welcomeOverlay" style="display:flex;position:fixed;inset:0;z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;overflow:hidden">
   <div class="opening-inner">
     <div class="opening-badge" aria-hidden="true"><svg width="62" height="62" viewBox="0 0 62 62" fill="none"><circle cx="31" cy="31" r="26" stroke="rgba(255,255,255,.18)" stroke-width="5"/><path d="M31 5a26 26 0 0 1 22.5 13" stroke="#5eead4" stroke-width="5" stroke-linecap="round"/><rect x="21" y="28" width="20" height="16" rx="4" fill="#ffffff"/><path d="M25 28v-4a6 6 0 0 1 12 0v4" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="36" r="2.6" fill="#0a2150"/></svg></div>
@@ -2440,9 +2612,9 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='3.8.4';
-var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
-if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
+var APP_VERSION='4.0.0';
+var _needClear=true; try{_needClear=localStorage.getItem('lockin_staging_cache_cleared_for')!==APP_VERSION;}catch(e){}
+if(_needClear){try{localStorage.setItem('lockin_staging_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
    load and when returning to the app, then reloads itself once.
    No more adding a new link for every demo update. */
@@ -2478,9 +2650,9 @@ if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);
         var m=html && html.match(/APP_VERSION='([0-9]+\.[0-9]+\.[0-9]+)'/);
         if(!m || !newer(m[1],APP_VERSION)) return;
         var guard=null;
-        try{ guard=JSON.parse(sessionStorage.getItem('lockin_update_reload')||'null'); }catch(e){}
+        try{ guard=JSON.parse(sessionStorage.getItem('lockin_staging_update_reload')||'null'); }catch(e){}
         if(guard && guard.v===m[1] && now-guard.t<600000) return; /* already tried: no loop */
-        try{ sessionStorage.setItem('lockin_update_reload',JSON.stringify({v:m[1],t:now})); }catch(e){}
+        try{ sessionStorage.setItem('lockin_staging_update_reload',JSON.stringify({v:m[1],t:now})); }catch(e){}
         clearCaches().then(function(){
           location.replace(location.pathname+'?v='+m[1]);
         });
@@ -4615,15 +4787,17 @@ function dismissWelcome(instant){
   }, window.__reducedMotion?30:680);
 }
 function afterWelcomeDismiss(){
-  var seen=null; try{seen=localStorage.getItem('lockin_seen_version');}catch(e){}
-  if(seen!==APP_VERSION){document.getElementById('updatesOverlay').style.display='flex'; setOverlayOpen('updates', true);
-    /* hold calorie sweep until What's New is dismissed too */
-    if(window.__motionRing && window.__motionRing.holdForUpdates) window.__motionRing.holdForUpdates();}
-  else if(__tourPending){ __tourPending=false; setTimeout(startTour, 400); }
+  if(window.__needsLiveUpdate || window.__liveUpdateRunning) return;
+  try{ localStorage.setItem('lockin_staging_seen_version', APP_VERSION); }catch(e){}
+  if(window.__offerWalkthrough && localStorage.getItem('lockin_staging_walkthrough_done')!=='1'){
+    setTimeout(function(){ if(window.startLiveWalkthrough) window.startLiveWalkthrough(); }, 450);
+    return;
+  }
+  if(__tourPending){ __tourPending=false; setTimeout(startTour, 400); }
 }
 function dismissUpdates(){ window.__tapGuardUntil=Date.now()+900; setOverlayOpen('updates', false);
   if(window.__motionRing && window.__motionRing.land) window.__motionRing.land(window.__reducedMotion?0:250);
-  try{localStorage.setItem('lockin_seen_version',APP_VERSION);}catch(e){}
+  try{localStorage.setItem('lockin_staging_seen_version',APP_VERSION);}catch(e){}
   var __uo=document.getElementById('updatesOverlay');
   if(__uo && !window.__reducedMotion && __uo.animate){
     var __ua=__uo.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.97)'}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'});
@@ -6807,6 +6981,229 @@ if(document.readyState === 'loading'){
 }
 })();
 </script>
+
+<script>
+/* One-time update for people already on the live app, then a skippable tour. */
+(function(){
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function updateMs(){ return (typeof window.__UPDATE_MS==='number') ? window.__UPDATE_MS : (reduced ? 2200 : 60000); }
+  function sceneMs(){ return (typeof window.__SCENE_MS==='number') ? window.__SCENE_MS : (reduced ? 500 : 3400); }
+  function todayKeyLocal(){
+    var d=new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function readSaved(){
+    try{ return JSON.parse(localStorage.getItem('lockin_homescreen_v1')||'null'); }catch(e){ return null; }
+  }
+  function readBackup(){
+    try{ return JSON.parse(localStorage.getItem('lockin_staging_homescreen_premigrate')||'null'); }catch(e){ return null; }
+  }
+  function longer(live, saved){
+    if(!Array.isArray(saved)) return live;
+    if(!Array.isArray(live) || live.length<saved.length) return saved.slice();
+    return live;
+  }
+  function migrateSavedData(){
+    var saved=readBackup()||readSaved();
+    if(!saved || !window.state) return;
+    state.meals=longer(state.meals, saved.meals);
+    state.workouts=longer(state.workouts, saved.workouts);
+    state.weights=longer(state.weights, saved.weights);
+    state.sleep=longer(state.sleep, saved.sleep);
+    if(saved.water && typeof saved.water==='object'){
+      state.water=state.water||{};
+      Object.keys(saved.water).forEach(function(k){
+        var n=Number(saved.water[k])||0;
+        if(state.water[k]==null || Number(state.water[k])<n) state.water[k]=saved.water[k];
+      });
+    }
+    if(saved.steps && typeof saved.steps==='object') state.steps=Object.assign({}, saved.steps, state.steps||{});
+    if(saved.customTimes) state.customTimes=Object.assign({}, state.customTimes||{}, saved.customTimes);
+    if(saved.mealOverrides) state.mealOverrides=Object.assign({}, state.mealOverrides||{}, saved.mealOverrides);
+    if(saved.targets) state.targets=Object.assign({cal:2900,protein:114}, saved.targets);
+    if(saved.sleepStart && !state.sleepStart) state.sleepStart=saved.sleepStart;
+    if(saved.calEvents && typeof saved.calEvents==='object'){
+      state.calEvents=state.calEvents||saved.calEvents;
+    }
+    if(typeof save==='function') save();
+  }
+  function fillGate(){
+    var p=readSaved()||{};
+    var key=todayKeyLocal();
+    var cal=(p.meals||[]).filter(function(m){return m&&m.date===key;}).reduce(function(a,m){return a+(Number(m.kcal)||0);},0);
+    var wt=(p.weights&&p.weights.length)?p.weights[p.weights.length-1].lbs+' lb':'—';
+    var el=document.getElementById('liveGateCal'); if(el) el.textContent=cal.toLocaleString();
+    var w=document.getElementById('liveGateWt'); if(w) w.textContent=wt;
+    var s=document.getElementById('liveGateSleep'); if(s) s.textContent=String((p.sleep||[]).length);
+    var m=document.getElementById('liveGateMeals'); if(m) m.textContent=String((p.meals||[]).length);
+    var verse=document.getElementById('liveGateVerse');
+    if(verse && window.WELCOME_VERSES){
+      var now=new Date(), start=new Date(now.getFullYear(),0,0);
+      var doy=Math.floor((now-start)/86400000);
+      verse.textContent=WELCOME_VERSES[doy % WELCOME_VERSES.length];
+    }
+    var clock=document.getElementById('liveGateClock');
+    function tick(){ if(clock) clock.textContent=new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); }
+    tick();
+    if(window.__liveClock) clearInterval(window.__liveClock);
+    window.__liveClock=setInterval(tick, 1000);
+  }
+  function showScreen(id){
+    var nodes=document.querySelectorAll('#liveFlow .live-screen');
+    for(var i=0;i<nodes.length;i++) nodes[i].classList.toggle('on', nodes[i].id===id);
+  }
+  var progressOn=false, cinemaOn=false;
+  function runProgress(msLeft, total){
+    if(progressOn) return;
+    progressOn=true;
+    showScreen('liveUpdating');
+    var t0=Date.now();
+    var already=1-(msLeft/total);
+    var fill=document.getElementById('updFill');
+    var pct=document.getElementById('updPct');
+    var status=document.getElementById('updStatus');
+    function frame(){
+      var p=Math.min(1, already+((Date.now()-t0)/total));
+      if(fill) fill.style.transform='scaleX('+p.toFixed(4)+')';
+      if(pct) pct.textContent=Math.round(p*100)+'%';
+      if(status) status.textContent=p<0.2?'Keeping your meals':p<0.4?'Keeping your sleep':p<0.6?'Keeping your weight':p<0.85?'Preparing the new app':'Almost ready';
+      if(p<1) requestAnimationFrame(frame);
+      else beginCinema();
+    }
+    requestAnimationFrame(frame);
+  }
+  function beginCinema(){
+    if(cinemaOn) return;
+    cinemaOn=true;
+    if(window.__liveClock){ clearInterval(window.__liveClock); window.__liveClock=null; }
+    showScreen('liveCinema');
+    var nodes=document.querySelectorAll('#liveCinema .cine-scene');
+    var i=0;
+    function step(){
+      for(var n=0;n<nodes.length;n++) nodes[n].classList.toggle('on', n===i);
+      if(i>=nodes.length-1){ setTimeout(revealApp, sceneMs()); return; }
+      i++;
+      setTimeout(step, sceneMs());
+    }
+    step();
+  }
+  function revealApp(){
+    migrateSavedData();
+    var flow=document.getElementById('liveFlow');
+    if(flow) flow.style.display='none';
+    document.documentElement.classList.remove('live-gate');
+    document.documentElement.classList.remove('live-flow');
+    document.documentElement.classList.add('live-reveal');
+    var w=document.getElementById('welcomeOverlay');
+    if(w){ w.style.display='none'; }
+    if(window.__motionRing && window.__motionRing.land) window.__motionRing.land(reduced?0:650);
+    if(typeof render==='function') render();
+    setTimeout(function(){
+      if(flow) flow.style.display='';
+      document.documentElement.classList.add('live-flow');
+      showScreen('liveWhatsNew');
+    }, reduced?250:1100);
+  }
+  function finishUpdate(){
+    try{
+      localStorage.setItem('lockin_staging_update_done','1');
+      localStorage.removeItem('lockin_staging_update_pending');
+      localStorage.setItem('lockin_staging_seen_version', APP_VERSION);
+    }catch(e){}
+    window.__needsLiveUpdate=false;
+    window.__liveUpdateRunning=false;
+    document.documentElement.classList.remove('live-gate');
+    document.documentElement.classList.remove('live-flow');
+    var flow=document.getElementById('liveFlow');
+    if(flow) flow.style.display='none';
+    if(window.startLiveWalkthrough) window.startLiveWalkthrough();
+  }
+  var spotSteps=[
+    {sel:'#calArcCard', title:'Log food', text:'Tap the ring to add what you ate. Scan a barcode, scan a label, or type it in.'},
+    {sel:'#page-tracker .meals-card', title:'Today’s meals', text:'Add Food opens on the meal that matches the time of day.'},
+    {sel:'#roadHint', title:'The Road', text:'Tap here, or pull down, to see the path to 130 lb.'},
+    {sel:'.tracker-bar button[aria-label="Profile"]', title:'Profile', text:'Your week, reminders, and settings are up here.'},
+    {sel:'#page-tracker', title:'Swipe', text:'Swipe left for Calendar, then again for Progress.'}
+  ];
+  var spotIdx=0;
+  function placeSpot(){
+    var step=spotSteps[spotIdx];
+    var el=document.querySelector(step.sel);
+    var hole=document.getElementById('liveSpotHole');
+    var tip=document.getElementById('liveTip');
+    document.getElementById('liveTipTitle').textContent=step.title;
+    document.getElementById('liveTipText').textContent=step.text;
+    document.getElementById('liveTipNext').textContent=spotIdx===spotSteps.length-1?'Done':'Next';
+    if(!el){ hole.style.display='none'; tip.style.top='auto'; tip.style.bottom='calc(24px + env(safe-area-inset-bottom))'; return; }
+    if(typeof switchSection==='function' && step.sel!=='#page-tracker') switchSection('tracker');
+    var r=el.getBoundingClientRect();
+    var h=Math.min(r.height, window.innerHeight*0.46);
+    hole.style.display='block';
+    hole.style.left=Math.max(8, r.left)+'px';
+    hole.style.top=Math.max(8, r.top)+'px';
+    hole.style.width=Math.max(40, r.width- (r.left<8?8-r.left:0))+'px';
+    hole.style.height=h+'px';
+    var below=r.top+h+16;
+    if(below>window.innerHeight*0.62){
+      tip.style.top='calc(12px + env(safe-area-inset-top))';
+      tip.style.bottom='auto';
+    } else {
+      tip.style.top=(below+8)+'px';
+      tip.style.bottom='auto';
+    }
+  }
+  function endWalk(){
+    try{ localStorage.setItem('lockin_staging_walkthrough_done','1'); }catch(e){}
+    window.__offerWalkthrough=false;
+    var spot=document.getElementById('liveSpot');
+    if(spot){ spot.classList.remove('on'); spot.setAttribute('aria-hidden','true'); }
+    if(window.state && state.sleepStart && typeof showSleepScreen==='function') showSleepScreen();
+  }
+  window.startLiveWalkthrough=function(){
+    if(localStorage.getItem('lockin_staging_walkthrough_done')==='1'){
+      if(window.state && state.sleepStart && typeof showSleepScreen==='function') showSleepScreen();
+      return;
+    }
+    spotIdx=0;
+    var spot=document.getElementById('liveSpot');
+    spot.classList.add('on');
+    spot.setAttribute('aria-hidden','false');
+    placeSpot();
+  };
+  var nextBtn=document.getElementById('liveTipNext');
+  var skipBtn=document.getElementById('liveTipSkip');
+  if(nextBtn) nextBtn.addEventListener('click', function(){
+    if(spotIdx>=spotSteps.length-1){ endWalk(); return; }
+    spotIdx++; placeSpot();
+  });
+  if(skipBtn) skipBtn.addEventListener('click', endWalk);
+  function onUpdate(){
+    migrateSavedData();
+    var total=updateMs();
+    if(!localStorage.getItem('lockin_staging_update_started_at')) localStorage.setItem('lockin_staging_update_started_at', String(Date.now()));
+    var started=parseInt(localStorage.getItem('lockin_staging_update_started_at'),10)||Date.now();
+    var left=Math.max(0, total-(Date.now()-started));
+    if(left<=0) beginCinema();
+    else runProgress(left, total);
+  }
+  if(window.__needsLiveUpdate){
+    window.__liveUpdateRunning=true;
+    fillGate();
+    var btn=document.getElementById('liveUpdateBtn');
+    if(btn) btn.addEventListener('click', onUpdate);
+    var go=document.getElementById('liveWhatsNext');
+    if(go) go.addEventListener('click', finishUpdate);
+    var started=parseInt(localStorage.getItem('lockin_staging_update_started_at')||'0',10);
+    if(started){
+      var total=updateMs();
+      var left=total-(Date.now()-started);
+      if(left<=0) beginCinema();
+      else runProgress(Math.max(0,left), total);
+    }
+  }
+})();
+</script>
+
 
 </body>
 </html>
