@@ -7,6 +7,8 @@
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
+window.__coachAccessible=function(){try{var h=new Date().getHours();if(h<16||h>=21)return false;var d=new Date();var t=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();return JSON.parse(localStorage.getItem('lockin_coach_done_date')||'null')!==t;}catch(e){return false;}};
+window.__pagerOrder=function(){return window.__coachAccessible()?['coach','tracker','calendar','progress']:['tracker','calendar','progress'];};
 /* Decide the one-time update before any later script rewrites storage. */
 (function(){
   var NEWV='4.0.0';
@@ -2083,6 +2085,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
   </div>
 </div>
 <div class="pager" id="pager">
+<div class="page" id="page-coach"><div id="coachPanel"></div></div>
 <div class="page" id="page-tracker">
 <div id="roadHint" onclick="openRoadDown()" role="button" aria-label="Open The Road">
   <div class="road-handle"></div>
@@ -2613,7 +2616,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.5';
+var APP_VERSION='4.0.6';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -2864,6 +2867,7 @@ function updateHeader(plan){
   if(t){
     if(sec==='calendar'){ t.textContent='Calendar'; }
     else if(sec==='progress'){ t.textContent='Progress'; }
+    else if(sec==='coach'){ t.textContent='Coach'; }
     else { t.textContent='Today'; }
   }
   var k=document.getElementById('trackerDayKicker');
@@ -3522,7 +3526,7 @@ function setActiveTab(name){
   document.getElementById('tabProgress').className = name==='progress' ? 'on' : '';
 }
 function switchSection(name){
-  var order=['tracker','calendar','progress'];
+  var order=window.__pagerOrder();
   var i=order.indexOf(name); if(i<0) return;
   var wv=document.getElementById('weightView'); if(wv) wv.style.display='none';
   window.__section=name;
@@ -3544,9 +3548,9 @@ function syncHeaderForPage(p){
   __lastScrollY=y;
 }
 function syncHeaderToActivePage(){
-  var order=['tracker','calendar','progress'];
+  var order=window.__pagerOrder();
   var i=order.indexOf(window.__section||'tracker'); if(i<0) i=0;
-  var pages=document.querySelectorAll('.page');
+  var pages=document.querySelectorAll('.page:not(.coach-hidden)');
   if(pages[i]) syncHeaderForPage(pages[i]);
 }
 function bindPageScroll(){
@@ -5963,7 +5967,7 @@ function suppressNextClick(){
    section/header, and scrolls programmatically for switchSection. */
 var pagerEl = document.getElementById('pager');
 var pages = pagerEl ? Array.prototype.slice.call(pagerEl.querySelectorAll('.page')) : [];
-var ORDER = ['tracker','calendar','progress'];
+function ORDER(){return window.__pagerOrder();}
 var pager = {
   index: 0, width: 0, ready: false,
   target: -1, /* programmatic destination, -1 = user swipe */
@@ -5977,14 +5981,15 @@ function setUnder(scale, x){
      layer every frame was a major iOS jank source. Backdrop fade stays. */
 }
 function pagerAria(){
-  pages.forEach(function(p, i){
+  var vis=Array.prototype.slice.call(pagerEl.querySelectorAll('.page:not(.coach-hidden)'));
+  vis.forEach(function(p, i){
     p.classList.remove('page-hidden');
     p.setAttribute('aria-hidden', i === pager.index ? 'false' : 'true');
   });
 }
 function pagerSetSection(i, renderIt){
-  i = clamp(i, 0, ORDER.length - 1);
-  var name = ORDER[i];
+  i = clamp(i, 0, ORDER().length - 1);
+  var name = ORDER()[i];
   if(window.__section !== name){
     window.__section = name;
     if(typeof setActiveTab === 'function') setActiveTab(name);
@@ -5995,7 +6000,7 @@ function pagerSetSection(i, renderIt){
 }
 function pagerNearest(){
   var w = pagerWidth();
-  return clamp(Math.round(pagerEl.scrollLeft / w), 0, ORDER.length - 1);
+  return clamp(Math.round(pagerEl.scrollLeft / w), 0, ORDER().length - 1);
 }
 function pagerSettle(){
   if(!pagerEl) return;
@@ -6029,7 +6034,7 @@ function pagerStopGlide(){
 function pagerGoTo(i, animate){
   if(!pagerEl) return;
   initPagerMotion();
-  i = clamp(i, 0, ORDER.length - 1);
+  i = clamp(i, 0, ORDER().length - 1);
   pager.index = i;
   pagerSetSection(i, false);
   pagerAria();
@@ -6065,8 +6070,9 @@ function initPagerMotion(){
     var el = document.getElementById(id);
     if(el && el.parentNode !== document.body) document.body.appendChild(el);
   });
+  var cp=document.getElementById('page-coach'); if(cp) cp.classList.toggle('coach-hidden',!window.__coachAccessible());
   pager.width = pagerWidth();
-  var startIdx = Math.max(0, ORDER.indexOf(window.__section || 'tracker'));
+  var startIdx = Math.max(0, ORDER().indexOf(window.__section || 'tracker'));
   pager.index = startIdx;
   /* restore page instantly, no animation on load */
   pagerEl.scrollLeft = startIdx * pager.width;
@@ -7214,17 +7220,17 @@ if(document.readyState === 'loading'){
 </script>
 
 <style>
-/* ===== 4.0.5 Coach in live app: exact Glass 4.0 match + smooth scroll =====
+/* ===== 4.0.6 Coach native pager page: exact Glass 4.0 match + smooth scroll =====
    Same --glass-bg, card fill/border/shadow, fonts, spacing as Tracker/Calendar.
    No backdrop blur (3.6.6 rule). Native momentum scroll, contained overscroll. */
-#coachPanel,#workoutMode{position:fixed;inset:0;z-index:900;background:var(--glass-bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;letter-spacing:-.02em;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;scroll-behavior:auto;touch-action:pan-y;padding:calc(14px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-right));box-sizing:border-box}
-#coachPanel::-webkit-scrollbar,#workoutMode::-webkit-scrollbar{display:none}
-#coachPanel{transform:translate3d(-102%,0,0);visibility:hidden;transition:transform .5s var(--spring),visibility 0s linear .5s}
-#coachPanel.open{transform:translate3d(0,0,0);visibility:visible;transition:transform .5s var(--spring)}
-#coachPanel .ck,#workoutMode .ck{font-size:13.5px;font-weight:650;letter-spacing:.045em;text-transform:uppercase;color:var(--muted);line-height:1.2}
-#coachPanel h1,#workoutMode h1{font-size:30px;font-weight:780;letter-spacing:-.035em;line-height:1.08;margin:2px 0 14px}
-#coachPanel h1 em,#workoutMode h1 em{color:var(--accent);font-style:normal}
-#coachPanel .csub,#workoutMode .csub{color:var(--muted);font-size:15px;line-height:1.45;margin:0 0 14px}
+#workoutMode{position:fixed;inset:0;z-index:900;background:var(--glass-bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;letter-spacing:-.02em;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;scroll-behavior:auto;touch-action:pan-y;padding:calc(14px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-right));box-sizing:border-box}
+#workoutMode::-webkit-scrollbar{display:none}
+#page-coach{padding:calc(14px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-right));box-sizing:border-box;background:transparent;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;letter-spacing:-.02em}
+#page-coach.coach-hidden{display:none!important}
+#page-coach .ck,#workoutMode .ck{font-size:13.5px;font-weight:650;letter-spacing:.045em;text-transform:uppercase;color:var(--muted);line-height:1.2}
+#page-coach h1,#workoutMode h1{font-size:30px;font-weight:780;letter-spacing:-.035em;line-height:1.08;margin:2px 0 14px}
+#page-coach h1 em,#workoutMode h1 em{color:var(--accent);font-style:normal}
+#page-coach .csub,#workoutMode .csub{color:var(--muted);font-size:15px;line-height:1.45;margin:0 0 14px}
 .ccard{background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.11));border:1px solid var(--card-line);border-radius:28px;box-shadow:var(--glass-shadow);color:var(--ink);padding:16px;margin:0 0 12px}
 .ccard b{font-size:15.5px;font-weight:720;letter-spacing:-.035em}.ccard span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.4}
 .crow{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.14);font-size:15.5px}
@@ -7266,7 +7272,6 @@ if(document.readyState === 'loading'){
 .page{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scrollbar-width:none;scroll-behavior:auto}
 .page::-webkit-scrollbar{display:none}
 </style>
-<div id="coachPanel" aria-hidden="true"></div>
 <div id="gogginsScreen"><img src="goggins.jpg" decoding="async" alt="David Goggins — you have to suffer in order to grow"><button class="cbtn" id="letsGoBtn" type="button">Let's go →</button></div>
 <div id="workoutMode" aria-hidden="true"></div>
 <script>
@@ -7316,8 +7321,8 @@ function renderCoach(){
  var b=document.getElementById('startWorkoutBtn');
  if(b)b.addEventListener('click',function(){b.style.transform='scale(.96)';setTimeout(function(){gog.classList.add('on');},180);});
 }
-function openCoach(){renderCoach();panel.classList.add('open');panel.setAttribute('aria-hidden','false');}
-function closeCoach(){panel.classList.remove('open');panel.setAttribute('aria-hidden','true');}
+function openCoach(){renderCoach();if(window.__motionPager)window.__motionPager.goTo(0,true);}
+function closeCoach(){var i=window.__pagerOrder().indexOf('tracker');if(window.__motionPager)window.__motionPager.goTo(i,true);}
 var timerInt=null;
 function renderWorkout(){
  var a=ls('lockin_coach_active');if(!a)return;
@@ -7361,29 +7366,41 @@ function showOverview(feel,mins,w){
  +'<div class="crow"><span>Eat now</span><b>~800 cal · 30g+ protein</b></div>'
  +'<div class="crow"><span>Bed</span><b>10:00 PM</b></div>'
  +'<div class="crow"><span>Coach comes back</span><b>Tomorrow · 4:00 PM</b></div></div>'
- +'<p class="csub">← Swipe to go back</p>';
- panel.classList.add('open');panel.setAttribute('aria-hidden','false');
+ +'<p class="csub">Swipe left to go back</p>';
+ var cp=document.getElementById('page-coach');if(cp)cp.classList.remove('coach-hidden');
+ if(window.__motionPager)window.__motionPager.goTo(0,true);
 }
-/* Swipe handling: right from main opens coach (4-9pm, not done); left on coach/overview goes back.
-   After overview swipe-back, coach locks until tomorrow. */
-var tx=0,ty=0,tracking=false;
-document.addEventListener('touchstart',function(e){var t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;tracking=true;},{passive:true});
-document.addEventListener('touchend',function(e){
- if(!tracking)return;tracking=false;var t=e.changedTouches[0];var dx=t.clientX-tx,dy=t.clientY-ty;
- if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.4)return;
- var coachOpen=panel.classList.contains('open');
- if(dx>0&&!coachOpen&&!wm.classList.contains('on')){
-   if(window.__section&&window.__section!=='tracker')return;
-   if(!inWindow()||locked())return;
+/* Coach is page 1 of the native pager. Gate: 4-9pm, locked after
+   Done overview swipe back to Tracker until tomorrow. */
+var pagerEl2=document.getElementById('pager'),wasCoach=false;
+function applyGate(){
+ var cp=document.getElementById('page-coach');if(!cp||!pagerEl2)return;
+ var acc=inWindow()&&!locked(),hidden=cp.classList.contains('coach-hidden'),w=pagerEl2.clientWidth||window.innerWidth;
+ if(acc&&hidden){cp.classList.remove('coach-hidden');pagerEl2.scrollLeft+=w;renderCoach();}
+ else if(!acc&&!hidden&&window.__section!=='coach'){cp.classList.add('coach-hidden');pagerEl2.scrollLeft=Math.max(0,pagerEl2.scrollLeft-w);}
+}
+function onSettle(){
+ var sec=window.__section;
+ if(sec==='coach'){wasCoach=true;return;}
+ if(wasCoach&&sec==='tracker'){
+   wasCoach=false;
    var ov=ls('lockin_coach_overview');
-   if(ov&&ov.date===today()){showOverview(ov.feel,ov.mins,{name:ov.name});}
-   else openCoach();
- }else if(dx<0&&coachOpen){
-   var ov2=ls('lockin_coach_overview');
-   if(ov2&&ov2.date===today()){ls('lockin_coach_done_date',today());}
-   closeCoach();
+   if(ov&&ov.date===today()&&!locked()){ls('lockin_coach_done_date',today());}
+   applyGate();
  }
-},{passive:true});
+}
+if(pagerEl2){var st=null;pagerEl2.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(onSettle,140);},{passive:true});pagerEl2.addEventListener('scrollend',onSettle,{passive:true});}
+setInterval(applyGate,30000);
+(function(){var ov=ls('lockin_coach_overview');if(ov&&ov.date===today()&&!locked()){panel.innerHTML='';showOverviewKeep(ov);}else renderCoach();applyGate();})();
+function showOverviewKeep(ov){
+ panel.innerHTML='<div class="ck">Coach</div><h1>Done for <em>today.</em></h1>'
+ +'<div class="ccard"><div class="crow"><span>'+esc(ov.name||'Workout')+'</span><b>'+ov.mins+' min</b></div>'
+ +'<div class="crow"><span>You felt</span><b>'+esc(ov.feel)+'</b></div>'
+ +'<div class="crow"><span>Eat now</span><b>~800 cal · 30g+ protein</b></div>'
+ +'<div class="crow"><span>Bed</span><b>10:00 PM</b></div>'
+ +'<div class="crow"><span>Coach comes back</span><b>Tomorrow · 4:00 PM</b></div></div>'
+ +'<p class="csub">Swipe left to go back</p>';
+}
 /* Restore workout mode after close/reopen */
 var active=ls('lockin_coach_active');
 if(active&&WORKOUTS[active.day]){wm.classList.add('on');wm.setAttribute('aria-hidden','false');renderWorkout();}
