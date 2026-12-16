@@ -1826,9 +1826,13 @@ body.motion-lock-scroll #page-tracker{overflow:hidden!important}
 #reader video{width:100%;display:block;border-radius:20px}
 .scan-torch{position:absolute;top:10px;right:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(2,6,23,.55);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center}
 .scan-torch.on{background:#f5b83d;color:#451a03}
-#scanRating,#addBarBadge{margin-top:6px}
+#scanRating,#addBarBadge,#manualRating{margin-top:6px}
 #scanRating:empty,#addBarBadge:empty{display:none}
-#addBarBadge .gain-badge,#scanRating .gain-badge{display:inline-flex!important}
+#addBarBadge .gain-badge,#scanRating .gain-badge,#manualRating .gain-badge{display:inline-flex!important}
+#manualRating{min-height:22px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#manualRating .gain-badge{font-size:12px;padding:5px 11px}
+#manualRating .manual-rating-why{font-size:12.5px;color:var(--muted)}
+#manualRating .manual-rating-hint{font-size:12.5px;color:var(--muted)}
 </style>
 
 <style>
@@ -2210,6 +2214,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
     <input id="mealKcal" type="number" inputmode="numeric" placeholder="Calories">
     <input id="mealPro" type="number" inputmode="numeric" placeholder="Protein g">
   </div>
+  <div id="manualRating" aria-live="polite"></div>
   <div class="section-row"><h4>Today's foods</h4><span id="foodPct">0%</span></div>
   <div style="display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 4px">
     <div id="foodSummary" style="font-size:16px;font-weight:800;letter-spacing:-.03em">—</div>
@@ -2608,7 +2613,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.0';
+var APP_VERSION='4.0.3';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -5775,11 +5780,18 @@ function updateAddBar(){
     total.textContent='0 cal';
     if(sub) sub.textContent='Pick a food or type it in';
   }
+  var proEl=document.getElementById('mealPro');
+  var pro=proEl?parseFloat(proEl.value)||0:0;
+  var r=(!isNaN(kcal)&&kcal>0)?gainRating(kcal,pro):null;
   var badge=document.getElementById('addBarBadge');
   if(badge){
-    var proEl=document.getElementById('mealPro');
-    var r=(!isNaN(kcal)&&kcal>0)?gainRating(kcal,proEl?parseFloat(proEl.value)||0:0):null;
     badge.innerHTML=r?('<span class="gain-badge gain-'+r.key+'">'+r.label+' for gaining</span>'):'';
+  }
+  var manual=document.getElementById('manualRating');
+  if(manual){
+    manual.innerHTML=r
+      ? ('<span class="gain-badge gain-'+r.key+'">'+r.label+' for gaining</span><span class="manual-rating-why">'+r.why+' · '+Math.round(kcal)+' cal'+(pro?' · '+Math.round(pro)+'g protein':' · no protein typed')+'</span>')
+      : '<span class="manual-rating-hint">Type calories and protein — I\'ll rate it for gaining.</span>';
   }
 }
 function renderFoodExtras(cal, plan){
