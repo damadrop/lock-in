@@ -2612,7 +2612,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.1';
+var APP_VERSION='4.0.2';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_staging_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_staging_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -7204,6 +7204,147 @@ if(document.readyState === 'loading'){
 })();
 </script>
 
+
+<style>
+#coachPanel{position:fixed;inset:0;z-index:900;transform:translateX(-102%);transition:transform .55s cubic-bezier(.22,1,.36,1);background:linear-gradient(168deg,#123a6e,#0a2150 52%,#071636);color:#fff;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(18px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box}
+#coachPanel.open{transform:translateX(0)}
+#coachPanel .ck{color:#5eead4;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+#coachPanel h1{font-size:44px;line-height:1.02;margin:8px 0 6px;font-weight:850}
+#coachPanel h1 em{color:#5eead4;font-style:normal}
+#coachPanel .csub{color:rgba(255,255,255,.72);font-size:16px;line-height:1.45}
+.ccard{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:16px;margin:12px 0}
+.ccard b{font-size:17px}.ccard span{display:block;color:rgba(255,255,255,.68);font-size:14px;margin-top:3px;line-height:1.4}
+.crow{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.12);font-size:16px}
+.crow:last-child{border-bottom:0}.crow b{color:#5eead4;white-space:nowrap}
+.cbtn{display:block;width:100%;border:0;border-radius:999px;padding:18px;font-size:19px;font-weight:850;background:#5eead4;color:#06302a;margin:18px 0 10px;transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .3s;touch-action:manipulation}
+.cbtn:active{transform:scale(.965)}
+.cbtn.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18)}
+#gogginsScreen{position:fixed;inset:0;z-index:960;display:none;background:linear-gradient(180deg,#9a9a9a,#7c7c7c 55%,#666);opacity:0;transition:opacity .5s ease}
+#gogginsScreen.on{display:block;opacity:1}
+#gogginsScreen img{width:100%;height:100%;object-fit:contain;display:block;transform:scale(1.04);transition:transform .7s cubic-bezier(.22,1,.36,1)}
+#gogginsScreen.on img{transform:scale(1)}
+#gogginsScreen .cbtn{position:absolute;left:20px;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));width:auto}
+#workoutMode{position:fixed;inset:0;z-index:950;display:none;background:linear-gradient(168deg,#123a6e,#0a2150 52%,#071636);color:#fff;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;opacity:0;transition:opacity .45s ease}
+#workoutMode.on{display:block;opacity:1}
+#wmTimer{font-size:76px;font-weight:850;letter-spacing:-.03em;line-height:1;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+#wmQuote{min-height:54px;color:#5eead4;font-size:20px;font-weight:800;line-height:1.3}
+.wmove{display:flex;justify-content:space-between;gap:10px;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.12);font-size:16px}
+.wmove.done{opacity:.45}.wmove.done .wmname{text-decoration:line-through}
+.wmove button{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 16px;font-weight:800}
+.wmove.done button{background:#5eead4;color:#06302a}
+.feelrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.feelrow button{flex:1;min-width:70px;padding:14px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.11);color:#fff;font-weight:800;font-size:15px}
+</style>
+<div id="coachPanel" aria-hidden="true"></div>
+<div id="gogginsScreen"><img src="goggins.jpg" alt="David Goggins — you have to suffer in order to grow"><button class="cbtn" id="letsGoBtn" type="button">Let's go →</button></div>
+<div id="workoutMode" aria-hidden="true"></div>
+<script>
+(function(){
+var WORKOUTS={
+0:{name:'Legs + Abs',moves:[['Goblet squat','25s · 4×10'],['Romanian deadlift','35s · 4×10'],['Bulgarian split squat','15s · 3×8 each'],['Calf raise','35s · 4×15'],['Dead bug','3×12'],['Plank','3×45 sec']]},
+1:{name:'Upper + Arms',moves:[['Floor press','35s · 4×10'],['Bent-over row','35s · 4×10'],['Shoulder press','25s · 3×10'],['Lateral raise','10s · 3×12'],['Bicep curl','25s · 4×10'],['Overhead tricep extension','25 · 4×12']]},
+3:{name:'Legs + Abs',moves:[['Goblet squat','35 · 4×12'],['Reverse lunge','25s · 3×10 each'],['Hip thrust','35 · 4×12'],['Calf raise','25s · 4×20'],['Russian twist','10 · 3×20'],['Leg raise','3×12']]},
+4:{name:'Boxing + Arms',moves:[['Shadow boxing','5×2 min'],['Jab-cross combos','4×2 min'],['Hammer curl','25s · 4×10'],['Tricep kickback','15s · 4×12'],['Push-ups','3× max'],['Sit-ups','3×15']]}
+};
+var QUOTES=['STAY HARD.','Nobody cares. Work harder.','Suffer. Grow.','No excuses.','Callous your mind.','One more. Always one more.','You vs you. Win.','Comfort is the enemy.'];
+var panel=document.getElementById('coachPanel'),gog=document.getElementById('gogginsScreen'),wm=document.getElementById('workoutMode');
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+function inWindow(){var h=new Date().getHours();return h>=16&&h<21;}
+function locked(){return ls('lockin_coach_done_date')===today();}
+function fmt(ms){var s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function renderCoach(){
+ var day=new Date().getDay(),w=WORKOUTS[day];
+ var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ var html='<div class="ck">Coach · '+days[day]+'</div>';
+ if(!w){html+='<h1>Rest <em>today.</em></h1><p class="csub">Eat. Sleep. Grow. Next workout is coming.</p>';}
+ else{
+  html+='<h1>'+esc(w.name.split(' + ')[0])+' + <em>'+esc(w.name.split(' + ')[1]||'')+'</em></h1><p class="csub">1 hour · 35 / 25 / 15 / 10 lb dumbbells + mats</p>';
+  html+='<div class="ck" style="margin-top:20px">Pre-workout food</div>';
+  [['PB + banana sandwich + milk','~680 cal · 60–90 min before'],['Eggs + rice + fruit','~650 cal · 60–90 min before'],['Yogurt granola bowl','~550 cal · 45–60 min before'],['Banana + toast with jam','~350 cal · running late']].forEach(function(f){html+='<div class="ccard"><b>'+f[0]+'</b><span>'+f[1]+'</span></div>';});
+  html+='<div class="ck" style="margin-top:20px">Today</div><div class="ccard">';
+  w.moves.forEach(function(m){html+='<div class="crow"><span>'+esc(m[0])+'</span><b>'+esc(m[1])+'</b></div>';});
+  html+='</div><button class="cbtn" id="startWorkoutBtn" type="button">Start workout</button>';
+ }
+ panel.innerHTML=html;
+ var b=document.getElementById('startWorkoutBtn');
+ if(b)b.addEventListener('click',function(){b.style.transform='scale(.96)';setTimeout(function(){gog.classList.add('on');},180);});
+}
+function openCoach(){renderCoach();panel.classList.add('open');panel.setAttribute('aria-hidden','false');}
+function closeCoach(){panel.classList.remove('open');panel.setAttribute('aria-hidden','true');}
+var timerInt=null;
+function renderWorkout(){
+ var a=ls('lockin_coach_active');if(!a)return;
+ var w=WORKOUTS[a.day];if(!w)return;
+ var doneCount=a.done.filter(Boolean).length;
+ wm.innerHTML='<div class="ck" style="color:#5eead4;font-size:12px;font-weight:800;letter-spacing:.18em">'+esc(w.name.toUpperCase())+'</div>'
+ +'<div id="wmTimer">'+fmt(Date.now()-a.startedAt)+'</div><div id="wmQuote">'+esc(a.quote||'Locked in.')+'</div>'
+ +'<div class="ccard">'+w.moves.map(function(m,i){return '<div class="wmove'+(a.done[i]?' done':'')+'"><span class="wmname">'+esc(m[0])+'<br><small style="color:rgba(255,255,255,.65)">'+esc(m[1])+'</small></span><button type="button" data-done="'+i+'">Done</button></div>';}).join('')+'</div>'
+ +'<button class="cbtn" id="endWorkoutBtn" type="button">End workout</button>';
+ wm.querySelectorAll('[data-done]').forEach(function(btn){btn.addEventListener('click',function(){
+   var a2=ls('lockin_coach_active');var i=+btn.getAttribute('data-done');a2.done[i]=!a2.done[i];
+   var dc=a2.done.filter(Boolean).length,el=fmt(Date.now()-a2.startedAt);
+   a2.quote=QUOTES[Math.floor(Math.random()*QUOTES.length)]+' '+el+' · '+dc+'/'+w.moves.length;
+   ls('lockin_coach_active',a2);renderWorkout();
+ });});
+ document.getElementById('endWorkoutBtn').addEventListener('click',endWorkout);
+ clearInterval(timerInt);timerInt=setInterval(function(){var t=document.getElementById('wmTimer');var a3=ls('lockin_coach_active');if(t&&a3)t.textContent=fmt(Date.now()-a3.startedAt);},1000);
+}
+function startWorkout(){
+ var day=new Date().getDay();
+ ls('lockin_coach_active',{startedAt:Date.now(),day:day,done:WORKOUTS[day].moves.map(function(){return false;}),quote:'Locked in.'});
+ gog.classList.remove('on');closeCoach();wm.classList.add('on');wm.setAttribute('aria-hidden','false');renderWorkout();
+}
+document.getElementById('letsGoBtn').addEventListener('click',function(){this.style.transform='scale(.96)';setTimeout(startWorkout,200);});
+gog.addEventListener('click',function(e){if(e.target===gog||e.target.tagName==='IMG')startWorkout();});
+function endWorkout(){
+ var a=ls('lockin_coach_active');var mins=a?Math.max(1,Math.round((Date.now()-a.startedAt)/60000)):0;
+ var w=a?WORKOUTS[a.day]:null;
+ wm.innerHTML='<div class="ck" style="color:#5eead4;font-size:12px;font-weight:800;letter-spacing:.18em">DONE</div><h1 style="font-size:44px;margin:8px 0">How do you <em style="color:#5eead4;font-style:normal">feel?</em></h1>'
+ +'<p class="csub" style="color:rgba(255,255,255,.72)">'+(w?esc(w.name):'')+' · '+mins+' min</p>'
+ +'<div class="feelrow">'+['Strong','Good','Tired','Sore','Dead'].map(function(f){return '<button type="button" data-feel="'+f+'">'+f+'</button>';}).join('')+'</div>';
+ wm.querySelectorAll('[data-feel]').forEach(function(b){b.addEventListener('click',function(){showOverview(b.getAttribute('data-feel'),mins,w);});});
+}
+function showOverview(feel,mins,w){
+ ls('lockin_coach_overview',{date:today(),feel:feel,mins:mins,name:w?w.name:''});
+ try{localStorage.removeItem('lockin_coach_active');}catch(e){}
+ clearInterval(timerInt);wm.classList.remove('on');wm.setAttribute('aria-hidden','true');
+ panel.innerHTML='<div class="ck">Coach</div><h1>Done for <em>today.</em></h1>'
+ +'<div class="ccard"><div class="crow"><span>'+esc(w?w.name:'Workout')+'</span><b>'+mins+' min</b></div>'
+ +'<div class="crow"><span>You felt</span><b>'+esc(feel)+'</b></div>'
+ +'<div class="crow"><span>Eat now</span><b>~800 cal · 30g+ protein</b></div>'
+ +'<div class="crow"><span>Bed</span><b>10:00 PM</b></div>'
+ +'<div class="crow"><span>Coach comes back</span><b>Tomorrow · 4:00 PM</b></div></div>'
+ +'<p class="csub">← Swipe to go back</p>';
+ panel.classList.add('open');panel.setAttribute('aria-hidden','false');
+}
+/* Swipe handling: right from main opens coach (4-9pm, not done); left on coach/overview goes back.
+   After overview swipe-back, coach locks until tomorrow. */
+var tx=0,ty=0,tracking=false;
+document.addEventListener('touchstart',function(e){var t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;tracking=true;},{passive:true});
+document.addEventListener('touchend',function(e){
+ if(!tracking)return;tracking=false;var t=e.changedTouches[0];var dx=t.clientX-tx,dy=t.clientY-ty;
+ if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.4)return;
+ var coachOpen=panel.classList.contains('open');
+ if(dx>0&&!coachOpen&&!wm.classList.contains('on')){
+   if(window.__section&&window.__section!=='tracker')return;
+   if(!inWindow()||locked())return;
+   var ov=ls('lockin_coach_overview');
+   if(ov&&ov.date===today()){showOverview(ov.feel,ov.mins,{name:ov.name});}
+   else openCoach();
+ }else if(dx<0&&coachOpen){
+   var ov2=ls('lockin_coach_overview');
+   if(ov2&&ov2.date===today()){ls('lockin_coach_done_date',today());}
+   closeCoach();
+ }
+},{passive:true});
+/* Restore workout mode after close/reopen */
+var active=ls('lockin_coach_active');
+if(active&&WORKOUTS[active.day]){wm.classList.add('on');wm.setAttribute('aria-hidden','false');renderWorkout();}
+window.__coach={open:openCoach,inWindow:inWindow,locked:locked};
+})();
+</script>
 
 </body>
 </html>
