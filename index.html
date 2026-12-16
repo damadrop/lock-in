@@ -2198,6 +2198,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
   </div>
   <div id="scanForm" style="display:none;margin-top:12px">
     <img id="scanImg" src="" alt="" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:14px;margin-bottom:8px">
+    <input id="scanBarcode" placeholder="Barcode" inputmode="numeric" readonly style="display:none;margin-bottom:8px">
     <input id="scanFoodName" placeholder="Food name" autocomplete="off">
     <div class="manual-grid">
       <input id="scanCal" type="number" inputmode="numeric" placeholder="Cal per serving">
@@ -2616,7 +2617,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.6';
+var APP_VERSION='4.0.7';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -2708,7 +2709,7 @@ function buildMeals(day, ct){
 var MEALS = buildMeals(new Date().getDay(), {});
 function todayKey(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
-function defaultState(){return {targets:{cal:2900,protein:114},workouts:[],meals:[],water:{},weights:[],steps:{},customTimes:{breakfast:'08:00',lunch:'13:00',snack:'16:00',dinner:'20:30',schoolBreakfast:'06:30',home:'16:00'},calEvents:null,mealOverrides:{},sleep:[],sleepStart:null,deleted:{meals:[],workouts:[],weights:[],sleep:[]}};}
+function defaultState(){return {targets:{cal:2900,protein:114},workouts:[],meals:[],water:{},weights:[],steps:{},customTimes:{breakfast:'08:00',lunch:'13:00',snack:'16:00',dinner:'20:30',schoolBreakfast:'06:30',home:'16:00'},calEvents:null,mealOverrides:{},sleep:[],sleepStart:null,customBarcodes:{},deleted:{meals:[],workouts:[],weights:[],sleep:[]}};}
 var state = defaultState();
 try{
   var raw = localStorage.getItem(LS_KEY);
@@ -2726,6 +2727,7 @@ try{
     if(!state.mealOverrides || typeof state.mealOverrides!=='object') state.mealOverrides={};
     if(!Array.isArray(state.sleep)) state.sleep=[];
     if(state.sleepStart===undefined) state.sleepStart=null;
+    state.customBarcodes=normalizeCustomBarcodes(state.customBarcodes);
     delete state.chat;
     state.deleted=normalizeDeleted(state.deleted);
     applyTombstonesTo(state);
@@ -2733,6 +2735,7 @@ try{
 }catch(e){}
 /* 3.6.9: fresh installs (no saved state) also get calendar defaults */
 if(!state.calEvents){ try{ state.calEvents = buildDefaultCalEvents(); }catch(e){} }
+state.customBarcodes=normalizeCustomBarcodes(state.customBarcodes);
 var __syncTimer=null, __suppressSync=false, __syncPending=false, __syncRetryTimer=null, __syncInFlight=false;
 function setSyncStatus(s){var el=document.getElementById('syncStatus'); var dot=document.getElementById('syncDot'); var t=(s==='synced')?'':('· '+s); if(el) el.textContent=t; if(dot){ dot.className='sync-dot'+(s==='synced'?'':(String(s).indexOf('syncing')===0?' syncing':' offline')); dot.title='Sync: '+s; } var line=document.querySelector('.tracker-dateline'); if(line) line.title='Sync: '+s; }
 function normalizeDeleted(d){
@@ -2764,6 +2767,7 @@ function cleanStateForSync(st){
   var copy=JSON.parse(JSON.stringify(st||state));
   delete copy.chat;
   copy.deleted=normalizeDeleted(copy.deleted);
+  copy.customBarcodes=normalizeCustomBarcodes(copy.customBarcodes);
   return applyTombstonesTo(copy);
 }
 function queueSyncRetry(){
@@ -2805,7 +2809,7 @@ function syncPullAndMerge(){
     var remoteHas=(remote.meals&&remote.meals.length)||(remote.workouts&&remote.workouts.length)||(remote.weights&&remote.weights.length);
     if(!remoteHas && localHas){ scheduleSyncPush(); setSyncStatus('synced'); return; }
     if(!localHas && remoteHas){
-      __suppressSync=true; var keepDeleted=mergeDeleted(state.deleted, remote.deleted); state=Object.assign(defaultState(), remote); delete state.chat; state.deleted=keepDeleted; applyTombstonesTo(state); if(!state.targets||typeof state.targets.cal!=='number'||state.targets.cal<=0){ state.targets={cal:2900,protein:114}; } try{localStorage.setItem(LS_KEY, JSON.stringify(state));}catch(e){} __suppressSync=false; __calDirty=true; render(); setSyncStatus('synced'); scheduleSyncPush(); return;
+      __suppressSync=true; var keepDeleted=mergeDeleted(state.deleted, remote.deleted); state=Object.assign(defaultState(), remote); delete state.chat; state.deleted=keepDeleted; state.customBarcodes=normalizeCustomBarcodes(remote.customBarcodes); applyTombstonesTo(state); if(!state.targets||typeof state.targets.cal!=='number'||state.targets.cal<=0){ state.targets={cal:2900,protein:114}; } try{localStorage.setItem(LS_KEY, JSON.stringify(state));}catch(e){} __suppressSync=false; __calDirty=true; render(); setSyncStatus('synced'); scheduleSyncPush(); return;
     }
     if((remote.updatedAt||0) > (state.updatedAt||0)){
       __suppressSync=true;
@@ -2813,12 +2817,14 @@ function syncPullAndMerge(){
       state.meals=mergeById(state.meals, remote.meals); state.workouts=mergeById(state.workouts, remote.workouts); state.weights=mergeById(state.weights, remote.weights); state.sleep=mergeById(state.sleep, remote.sleep);
       applyTombstonesTo(state);
       if(remote.sleepStart && (!state.sleepStart || new Date(remote.sleepStart)>new Date(state.sleepStart))) state.sleepStart=remote.sleepStart;
+      state.customBarcodes=mergeCustomBarcodes(state.customBarcodes, remote.customBarcodes);
       state.water=Object.assign({}, state.water||{}, remote.water||{}); state.steps=Object.assign({}, state.steps||{}, remote.steps||{});
       if(remote.customTimes) state.customTimes=remote.customTimes; if(remote.mealOverrides) state.mealOverrides=remote.mealOverrides; if(remote.calEvents) state.calEvents=remote.calEvents;
       state.updatedAt=remote.updatedAt||Date.now();
       try{localStorage.setItem(LS_KEY, JSON.stringify(state));}catch(e){} __suppressSync=false; __calDirty=true; render();
     }
     if(remote.deleted){ var before=JSON.stringify(normalizeDeleted(state.deleted)); state.deleted=mergeDeleted(state.deleted, remote.deleted); applyTombstonesTo(state); if(JSON.stringify(state.deleted)!==before){ try{localStorage.setItem(LS_KEY, JSON.stringify(state));}catch(e){} __calDirty=true; render(); scheduleSyncPush(); } }
+    if(remote.customBarcodes){ var __cbBefore=JSON.stringify(normalizeCustomBarcodes(state.customBarcodes)); state.customBarcodes=mergeCustomBarcodes(state.customBarcodes, remote.customBarcodes); if(JSON.stringify(state.customBarcodes)!==__cbBefore){ try{localStorage.setItem(LS_KEY, JSON.stringify(state));}catch(e){} } }
     setSyncStatus(__syncPending?'offline, saved on phone':'synced');
   }).catch(function(){setSyncStatus('offline, saved on phone');});}catch(e){setSyncStatus('offline, saved on phone');}
 }
@@ -3861,7 +3867,7 @@ function loadTesseract(){
   return __tesseractLoading;
 }
 function startLabelScan(){
-  stopScan();
+  __pendingBarcode=''; stopScan();
   document.getElementById('labelPhotoInput').click();
 }
 function parseNutritionText(text){
@@ -3876,6 +3882,7 @@ function parseNutritionText(text){
   return out;
 }
 function showLabelResult(parsed, imgUrl){
+  __pendingBarcode=''; showScanBarcode('');
   var form=document.getElementById('scanForm');
   document.getElementById('scanBox').style.display='none';
   var nameEl=document.getElementById('scanFoodName');
@@ -3959,6 +3966,7 @@ function scanLabelFile(file){
 
 function handleScannedCode(code){
   if(/^\d+$/.test(code)){lookupBarcode(code); return;}
+  __pendingBarcode=''; var __bc0=document.getElementById('scanBarcode'); if(__bc0){__bc0.value=''; __bc0.style.display='none';}
   var form=document.getElementById('scanForm');
   document.getElementById('scanFoodName').value=code.slice(0,60);
   document.getElementById('scanCal').value=''; document.getElementById('scanPro').value=''; document.getElementById('scanServ').value='1';
@@ -4038,10 +4046,96 @@ function scanPhotoFile(file){
   };
   img.src=url;
 }
-function lookupBarcode(code){
-  code=(code||'').replace(/\D/g,'');
-  if(!code){alert('Type a barcode number.'); return;}
+
+/* ===== 4.0.7 Unknown barcodes: remember custom foods =====
+   Saved in state.customBarcodes, so they persist in localStorage
+   and ride the existing sync push/pull with the rest of state. */
+var __pendingBarcode='';
+var SEEDED_BARCODES={'187901000602':{name:'Sugarland apple banana',kcal:80,protein:1}};
+function canonicalBarcode(code){
+  code=String(code||'').replace(/\D/g,'');
+  /* EAN-13 form of a UPC-A code has a leading 0 (0187901000602 = 187901000602) */
+  if(code.length===13 && code.charAt(0)==='0') code=code.slice(1);
+  return code;
+}
+function normalizeCustomBarcodes(obj){
+  var out={};
+  if(obj && typeof obj==='object'){
+    for(var k in obj){
+      var c=canonicalBarcode(k), v=obj[k];
+      if(c && v && typeof v==='object' && v.name && parseFloat(v.kcal)>0){
+        out[c]={name:String(v.name).slice(0,80),kcal:Math.round(parseFloat(v.kcal)),protein:Math.round((parseFloat(v.protein)||0)*10)/10,updatedAt:parseFloat(v.updatedAt)||0};
+      }
+    }
+  }
+  return out;
+}
+function mergeCustomBarcodes(a,b){
+  var out=normalizeCustomBarcodes(a), other=normalizeCustomBarcodes(b);
+  for(var k in other){
+    if(!out[k] || (other[k].updatedAt||0)>(out[k].updatedAt||0)) out[k]=other[k];
+  }
+  return out;
+}
+function findCustomBarcode(code){
+  code=canonicalBarcode(code);
+  state.customBarcodes=normalizeCustomBarcodes(state.customBarcodes);
+  return state.customBarcodes[code] || SEEDED_BARCODES[code] || null;
+}
+function rememberBarcode(code,name,kcal,protein){
+  code=canonicalBarcode(code);
+  if(!code || !name || !(parseFloat(kcal)>0)) return;
+  state.customBarcodes=normalizeCustomBarcodes(state.customBarcodes);
+  state.customBarcodes[code]={name:String(name).slice(0,80),kcal:Math.round(parseFloat(kcal)),protein:Math.round((parseFloat(protein)||0)*10)/10,updatedAt:Date.now()};
+}
+function showScanBarcode(code){
+  var bc=document.getElementById('scanBarcode');
+  if(bc){ bc.value=code||''; bc.style.display=code?'block':'none'; }
+  var mc=document.getElementById('manualCode');
+  if(mc && code) mc.value=code;
+}
+function showBarcodeFood(code,food,note){
+  __pendingBarcode=canonicalBarcode(code);
   stopScan();
+  var form=document.getElementById('scanForm');
+  showScanBarcode(__pendingBarcode);
+  document.getElementById('scanFoodName').value=food.name||'';
+  document.getElementById('scanCal').value=(food.kcal==null?'':food.kcal);
+  document.getElementById('scanPro').value=(food.protein==null?'':food.protein);
+  document.getElementById('scanServ').value='1';
+  var im=document.getElementById('scanImg'); if(im){im.style.display='none'; im.src='';}
+  document.getElementById('scanNote').textContent=note;
+  var rb=document.getElementById('scanRetryBtn'); if(rb) rb.style.display='none';
+  updateScanRating();
+  form.style.display='block';
+  form.scrollIntoView({behavior:'smooth'});
+}
+function showUnknownBarcode(code,failed){
+  __pendingBarcode=canonicalBarcode(code);
+  stopScan();
+  var form=document.getElementById('scanForm');
+  showScanBarcode(__pendingBarcode);
+  document.getElementById('scanFoodName').value='';
+  document.getElementById('scanFoodName').placeholder='Food name (type it)';
+  document.getElementById('scanCal').value='';
+  document.getElementById('scanPro').value='';
+  document.getElementById('scanServ').value='1';
+  var im=document.getElementById('scanImg'); if(im){im.style.display='none'; im.src='';}
+  document.getElementById('scanNote').textContent=(failed?'Lookup failed. ':'Not in the food database yet. ')+'Type the name, calories and protein once — I\'ll remember barcode '+__pendingBarcode+' next scan.';
+  var rb=document.getElementById('scanRetryBtn'); if(rb) rb.style.display='none';
+  updateScanRating();
+  form.style.display='block';
+  form.scrollIntoView({behavior:'smooth'});
+  setTimeout(function(){ try{document.getElementById('scanFoodName').focus();}catch(e){} },350);
+}
+function lookupBarcode(code){
+  code=canonicalBarcode(code);
+  if(!code){alert('Type a barcode number.'); return;}
+  var known=findCustomBarcode(code);
+  if(known){ showBarcodeFood(code,known,'Remembered barcode '+code+' — check it, set servings, then add.'); return; }
+  __pendingBarcode=code;
+  stopScan();
+  showScanBarcode(code);
   var form=document.getElementById('scanForm');
   document.getElementById('scanFoodName').value='';
   document.getElementById('scanCal').value='';
@@ -4057,7 +4151,7 @@ function lookupBarcode(code){
     .then(function(r){if(__offTo)clearTimeout(__offTo); return r.json();})
     .then(function(j){
       var pr=(j&&j.status===1)?j.product:null;
-      if(!pr){document.getElementById('scanNote').textContent='Not found. Type the numbers in.'; return;}
+      if(!pr){showUnknownBarcode(code,false); return;}
       var nut=pr.nutriments||{};
       document.getElementById('scanFoodName').value=pr.product_name||'Scanned food';
       var im=document.getElementById('scanImg');
@@ -4104,17 +4198,21 @@ function lookupBarcode(code){
       if(brand) noteBits.push(brand);
       if(basis) noteBits.push(basis);
       noteBits.push('Barcode '+code);
-      document.getElementById('scanNote').textContent=noteBits.join(' • ')+'. Check it matches the bag, then set servings and add.';
+      document.getElementById('scanNote').textContent=noteBits.join(' • ')+'. Check it matches the bag, then set servings and add. I\'ll remember this barcode.';
       var rb=document.getElementById('scanRetryBtn'); if(rb) rb.style.display='none';
       updateScanRating();
     })
-    .catch(function(){document.getElementById('scanNote').textContent='Lookup failed. Type the numbers in.';});
+    .catch(function(){showUnknownBarcode(code,true);});
 }
 function addScanned(){
-  var name=document.getElementById('scanFoodName').value.trim()||'Scanned food';
+  var typedName=document.getElementById('scanFoodName').value.trim();
+  var name=typedName||'Scanned food';
   var perCal=num('scanCal'), perPro=num('scanPro')||0;
   var serv=parseFloat(document.getElementById('scanServ').value)||1;
+  if(__pendingBarcode && !typedName){alert('Type the food name so I can remember this barcode.'); try{document.getElementById('scanFoodName').focus();}catch(e){} return;}
   if(!perCal){alert('Type calories per serving.'); return;}
+  if(__pendingBarcode) rememberBarcode(__pendingBarcode,name,perCal,perPro);
+  __pendingBarcode=''; showScanBarcode('');
   state.meals.push({id:uid(),date:todayKey(),name:name,kcal:Math.round(perCal*serv),protein:Math.round(perPro*serv*10)/10});
   document.getElementById('scanForm').style.display='none';
   save(); render(); closeFood();
@@ -4436,7 +4534,7 @@ function importBackup(file){
       if(!confirm('Restore this backup? It replaces the data on this phone, then syncs.')) return;
       delete incoming.chat;
       var mergedDeleted=mergeDeleted(state.deleted, incoming.deleted);
-      state=Object.assign(defaultState(), incoming);
+      state=Object.assign(defaultState(), incoming); state.customBarcodes=normalizeCustomBarcodes(state.customBarcodes);
       delete state.chat;
       state.deleted=mergedDeleted;
       applyTombstonesTo(state);
