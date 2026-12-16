@@ -2612,7 +2612,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.2';
+var APP_VERSION='4.0.4';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_staging_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_staging_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -7232,6 +7232,18 @@ if(document.readyState === 'loading'){
 .wmove.done{opacity:.45}.wmove.done .wmname{text-decoration:line-through}
 .wmove button{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 16px;font-weight:800}
 .wmove.done button{background:#5eead4;color:#06302a}
+.bigwords{margin:18px 0 6px;line-height:.92;font-weight:900;letter-spacing:-.03em;text-transform:uppercase}
+.bigwords div{font-size:clamp(64px,19vw,92px)}
+.bigwords .bw1{color:#5eead4}
+.bigwords .bw2{color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.75)}
+.bigwords .bw3{color:#fff}
+.restgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.restgrid .ccard{margin:0}
+.restgrid .ccard b{font-size:22px;color:#5eead4}
+.weekdots{display:flex;gap:8px;margin:14px 2px 4px}
+.weekdots span{flex:1;text-align:center;font-size:11px;font-weight:800;letter-spacing:.06em;color:rgba(255,255,255,.55);padding:9px 0;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06)}
+.weekdots span.train{color:#06302a;background:#5eead4;border-color:#5eead4}
+.weekdots span.today{outline:2px solid #fff;outline-offset:2px}
 .feelrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .feelrow button{flex:1;min-width:70px;padding:14px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.11);color:#fff;font-weight:800;font-size:15px}
 </style>
@@ -7258,7 +7270,21 @@ function renderCoach(){
  var day=new Date().getDay(),w=WORKOUTS[day];
  var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  var html='<div class="ck">Coach · '+days[day]+'</div>';
- if(!w){html+='<h1>Rest <em>today.</em></h1><p class="csub">Eat. Sleep. Grow. Next workout is coming.</p>';}
+ if(!w){
+  var nxt=null;for(var i=1;i<=7;i++){var nd=(day+i)%7;if(WORKOUTS[nd]){nxt={day:nd,inDays:i,w:WORKOUTS[nd]};break;}}
+  var when=nxt?(nxt.inDays===1?'Tomorrow':days[nxt.day]):'';
+  html+='<div class="bigwords"><div class="bw1">Rest.</div><div class="bw2">Eat.</div><div class="bw3">Sleep.</div></div>'
+  +'<p class="csub">Muscle grows on rest days. Hit your food, get to bed, come back stronger.</p>'
+  +'<div class="restgrid">'
+  +'<div class="ccard"><b>2,900</b><span>calories today</span></div>'
+  +'<div class="ccard"><b>10 PM</b><span>bed tonight</span></div>'
+  +'<div class="ccard"><b>Protein</b><span>every meal counts</span></div>'
+  +'<div class="ccard"><b>Water</b><span>10 glasses</span></div>'
+  +'</div>'
+  +(nxt?'<div class="ck" style="margin-top:18px">Next workout</div><div class="ccard"><b>'+when+' · '+esc(nxt.w.name)+'</b><span>1 hour · 35 / 25 / 15 / 10 lb dumbbells + mats · coach opens 4–9 PM</span></div>':'')
+  +'<div class="weekdots">'+['S','M','T','W','T','F','S'].map(function(d,i){return '<span class="'+(WORKOUTS[i]?'train ':'')+(i===day?'today':'')+'">'+d+'</span>';}).join('')+'</div>'
+  +'<p class="csub" style="margin-top:10px">Teal = train day · outlined = today</p>';
+ }
  else{
   html+='<h1>'+esc(w.name.split(' + ')[0])+' + <em>'+esc(w.name.split(' + ')[1]||'')+'</em></h1><p class="csub">1 hour · 35 / 25 / 15 / 10 lb dumbbells + mats</p>';
   html+='<div class="ck" style="margin-top:20px">Pre-workout food</div>';
