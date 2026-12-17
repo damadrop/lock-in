@@ -715,15 +715,6 @@ details.card summary{font-size:15.5px;font-weight:720;color:var(--ink)}
 .food-row:last-child{border-bottom:0}
 .plus-circle{flex:0 0 32px;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--ink)}
 .plus-circle.picked{background:var(--accent);border-color:var(--accent);color:#06231c;font-size:15px;font-weight:900}
-.qty-bar{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 13px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
-.qty-copy{flex:1;min-width:0}.qty-copy b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qty-copy span{font-size:12.5px;color:var(--muted)}
-.qty-ctrl{display:flex;align-items:center;gap:4px}
-.qty-ctrl button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:var(--ink);font-size:20px;font-weight:800;line-height:1;cursor:pointer}
-.qty-ctrl button:active{background:var(--accent);color:#06231c}
-.qty-ctrl b{min-width:44px;text-align:center;font-size:16px}
-.qty-editor{display:flex;align-items:center;gap:10px;padding:8px 13px;border-bottom:1px solid rgba(255,255,255,.14);list-style:none}
-.qty-editor>span{flex:1;font-size:14px;font-weight:700;color:var(--muted)}
-.qty-done{border:0;border-radius:999px;background:var(--accent);color:#06231c;font-weight:800;font-size:14px;padding:9px 16px;cursor:pointer}
 .manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .manual-grid input{margin:0}
 .add-bar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:14px;border-radius:28px;padding:12px 12px 12px 18px;margin-top:14px;background:rgba(16,36,82,.90);border:1px solid var(--card-line);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:var(--glass-shadow)}
@@ -2253,12 +2244,8 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
     <button class="big secondary" id="scanRetryBtn" style="width:100%;margin-top:8px;display:none" onclick="startLabelScan()">Retake label photo</button>
     <button class="big" style="width:100%" onclick="addScanned()">Add to today</button>
   </div>
-  <div class="section-row"><h4>Recent</h4><span>Tap, set quantity</span></div>
+  <div class="section-row"><h4>Recent</h4><span>Tap to add</span></div>
   <div class="food-rows" id="recentFoods"></div>
-  <div class="qty-bar" id="recentQty" style="display:none">
-    <div class="qty-copy"><b id="recentQtyName">Quantity</b><span id="recentQtySub"></span></div>
-    <div class="qty-ctrl"><button onclick="stepRecentQty(-0.5)" aria-label="Less">−</button><b id="recentQtyVal">1</b><button onclick="stepRecentQty(0.5)" aria-label="More">+</button></div>
-  </div>
   <div class="section-row"><h4>Add it yourself</h4><span>Manual</span></div>
   <input id="mealName" placeholder="e.g. Grilled chicken salad" autocomplete="off">
   <div class="manual-grid">
@@ -2669,7 +2656,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.16';
+var APP_VERSION='4.0.17';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -3132,13 +3119,7 @@ function render(){
   renderProgressExtras(cal, plan);
   renderFoodExtras(cal, plan);
   setHTMLIfChanged(document.getElementById('mealList'),meals.map(function(m){
-    var per=mealPer(m);
-    var sub=(per.qty!==1?fmtQty(per.qty)+' × '+(Math.round(per.kcal*10)/10)+' cal · ':'')+(m.protein?m.protein+'g protein':'Logged today');
-    var row='<li class="food-row" onclick="toggleEditMeal(\''+m.id+'\')" role="button" aria-label="Change quantity"><div class="row-copy"><div class="row-title" style="font-size:16px">'+esc(m.name)+'</div><div class="row-sub">'+sub+'</div></div>'+gainBadge(m.kcal,m.protein)+'<b style="font-size:15.5px;white-space:nowrap">'+m.kcal+' cal</b><button class="danger" onclick="event.stopPropagation();delMeal(\''+m.id+'\')">Delete</button></li>';
-    if(__editMealId===m.id){
-      row+='<li class="qty-editor"><span>Quantity</span><div class="qty-ctrl"><button onclick="stepMealQty(\''+m.id+'\',-0.5)" aria-label="Less">−</button><b>'+fmtQty(per.qty)+'</b><button onclick="stepMealQty(\''+m.id+'\',0.5)" aria-label="More">+</button></div><button class="qty-done" onclick="toggleEditMeal(\''+m.id+'\')">Done</button></li>';
-    }
-    return row;
+    return '<li class="food-row" style="cursor:default"><div class="row-copy"><div class="row-title" style="font-size:16px">'+esc(m.name)+'</div><div class="row-sub">'+(m.protein?m.protein+'g protein':'Logged today')+'</div></div>'+gainBadge(m.kcal,m.protein)+'<b style="font-size:15.5px;white-space:nowrap">'+m.kcal+' cal</b><button class="danger" onclick="delMeal(\''+m.id+'\')">Delete</button></li>';
   }).join('') || '<li class="food-row" style="cursor:default"><div class="row-copy"><div class="row-sub">Nothing yet today.</div></div></li>');
   setHTMLIfChanged(document.getElementById('workoutList'),wos.map(function(w){
     return '<li><div><b>'+esc(w.part)+(w.title?' — '+esc(w.title):'')+'</b><small>Done today</small></div><button class="danger" onclick="delWorkout(\''+w.id+'\')">Delete</button></li>';
@@ -3705,23 +3686,9 @@ function addMeal(){
   var name=document.getElementById('mealName').value.trim();
   var kcal=num('mealKcal');
   if(!name || !kcal){alert('Type a food name and calories.'); return;}
-  var pro=num('mealPro')||0, qty=1, perKcal=kcal, perPro=pro;
-  if(__pickedBase && __pickedFood && name.toLowerCase()===__pickedFood.toLowerCase() && Math.abs(kcal-Math.round(__pickedBase.kcal*__pickedQty))<=1){
-    qty=__pickedQty; perKcal=__pickedBase.kcal; perPro=__pickedBase.protein;
-  }
-  state.meals.push({id:uid(),date:todayKey(),name:name,kcal:kcal,protein:pro,qty:qty,perKcal:perKcal,perProtein:perPro});
+  state.meals.push({id:uid(),date:todayKey(),name:name,kcal:kcal,protein:num('mealPro')||0});
   document.getElementById('mealName').value=''; document.getElementById('mealKcal').value=''; document.getElementById('mealPro').value='';
-  clearRecentPick();
   save(); render(); closeFood();
-}
-function toggleEditMeal(id){ __editMealId=(__editMealId===id?null:id); render(); }
-function stepMealQty(id,delta){
-  var m=null; for(var i=0;i<state.meals.length;i++){ if(state.meals[i].id===id){ m=state.meals[i]; break; } }
-  if(!m) return;
-  var per=mealPer(m), q=Math.max(0.5,Math.min(20,Math.round((per.qty+delta)*2)/2));
-  m.qty=q; m.perKcal=Math.round(per.kcal*10)/10; m.perProtein=Math.round(per.protein*10)/10;
-  m.kcal=Math.round(per.kcal*q); m.protein=Math.round(per.protein*q*10)/10;
-  save(); render();
 }
 function delMeal(id){addTombstone('meals',id); state.meals=state.meals.filter(function(m){return m.id!==id;}); save(); render();}
 var __scanner=null, __scanned=false, __scanOn=false, __scanGen=0, __stopPromise=null, __scanStarting=false;
@@ -4298,7 +4265,7 @@ function addScanned(){
   if(!perCal){alert('Type calories per serving.'); return;}
   if(__pendingBarcode) rememberBarcode(__pendingBarcode,name,perCal,perPro);
   __pendingBarcode=''; showScanBarcode('');
-  state.meals.push({id:uid(),date:todayKey(),name:name,kcal:Math.round(perCal*serv),protein:Math.round(perPro*serv*10)/10,qty:serv,perKcal:perCal,perProtein:perPro});
+  state.meals.push({id:uid(),date:todayKey(),name:name,kcal:Math.round(perCal*serv),protein:Math.round(perPro*serv*10)/10});
   document.getElementById('scanForm').style.display='none';
   save(); render(); closeFood();
 }
@@ -5861,7 +5828,7 @@ function renderProgressExtras(cal, plan){
     ts.textContent=recent.length?fmtSleepHours(recent.reduce(function(a,x){return a+x.hours;},0)/recent.length):'—';
   }
 }
-var __mealPickIdx=null, __mealPickManual=false, __pickedFood=null, __foodQuery='', __pickedBase=null, __pickedQty=1, __editMealId=null;
+var __mealPickIdx=null, __mealPickManual=false, __pickedFood=null, __foodQuery='';
 /* 3.8.2: auto-select current/next meal by time of day + schedule.
    Match by NAME: mealCountdownInfo builds its own meals array, so
    indexOf(info.meal) never matched and always fell back to Breakfast. */
@@ -5942,49 +5909,17 @@ function renderRecentFoods(){
   }
   setHTMLIfChanged(box, list.map(function(m){
     var picked=__pickedFood && __pickedFood.toLowerCase()===String(m.name).toLowerCase();
-    var per=mealPer(m), pk=Math.round(per.kcal*10)/10, pp=Math.round(per.protein*10)/10;
-    return '<div class="food-row" onclick="pickRecentFood(this)" data-name="'+esc(m.name)+'" data-kcal="'+pk+'" data-pro="'+pp+'" role="button">'+
-      '<div class="row-copy"><div class="row-title" style="font-size:16px">'+esc(m.name)+'</div><div class="row-sub">'+pk+' cal each'+(pp?' · '+pp+'g protein':'')+'</div></div>'+gainBadge(pk,pp)+
+    return '<div class="food-row" onclick="pickRecentFood(this)" data-name="'+esc(m.name)+'" data-kcal="'+(m.kcal||0)+'" data-pro="'+(m.protein||0)+'" role="button">'+
+      '<div class="row-copy"><div class="row-title" style="font-size:16px">'+esc(m.name)+'</div><div class="row-sub">'+(m.kcal||0)+' cal'+(m.protein?' · '+m.protein+'g protein':'')+'</div></div>'+gainBadge(m.kcal,m.protein)+
       '<span class="plus-circle'+(picked?' picked':'')+'">'+(picked?'✓':'+')+'</span></div>';
   }).join(''));
 }
-function fmtQty(q){ var v=Math.round(q*10)/10; return (v%1===0)?String(Math.round(v)):String(v); }
-function mealPer(m){
-  var q=parseFloat(m.qty)||1; if(q<=0) q=1;
-  return {qty:q,
-    kcal:(m.perKcal!=null && m.perKcal!=='')?parseFloat(m.perKcal)||0:(m.kcal||0)/q,
-    protein:(m.perProtein!=null && m.perProtein!=='')?parseFloat(m.perProtein)||0:(m.protein||0)/q};
-}
 function pickRecentFood(el){
-  var name=el.getAttribute('data-name');
+  var name=el.getAttribute('data-name'), kcal=el.getAttribute('data-kcal'), pro=el.getAttribute('data-pro');
   __pickedFood=name;
-  __pickedBase={kcal:parseFloat(el.getAttribute('data-kcal'))||0, protein:parseFloat(el.getAttribute('data-pro'))||0};
-  __pickedQty=1;
-  var n=document.getElementById('mealName'); if(n) n.value=name;
-  applyRecentQty();
-}
-function applyRecentQty(){
-  if(!__pickedBase) return;
-  var k=document.getElementById('mealKcal'), p=document.getElementById('mealPro');
-  var totalK=Math.round(__pickedBase.kcal*__pickedQty), totalP=Math.round(__pickedBase.protein*__pickedQty*10)/10;
-  if(k) k.value=totalK; if(p) p.value=totalP||'';
-  var bar=document.getElementById('recentQty');
-  if(bar){
-    bar.style.display='flex';
-    document.getElementById('recentQtyName').textContent=__pickedFood||'Quantity';
-    document.getElementById('recentQtySub').textContent=fmtQty(__pickedQty)+' × '+Math.round(__pickedBase.kcal*10)/10+' cal = '+totalK+' cal'+(totalP?' · '+totalP+'g protein':'');
-    document.getElementById('recentQtyVal').textContent=fmtQty(__pickedQty);
-  }
+  var n=document.getElementById('mealName'), k=document.getElementById('mealKcal'), p=document.getElementById('mealPro');
+  if(n) n.value=name; if(k) k.value=kcal; if(p) p.value=pro||'';
   renderRecentFoods(); updateAddBar();
-}
-function stepRecentQty(delta){
-  if(!__pickedBase) return;
-  __pickedQty=Math.max(0.5,Math.min(20,Math.round((__pickedQty+delta)*2)/2));
-  applyRecentQty();
-}
-function clearRecentPick(){
-  __pickedFood=null; __pickedBase=null; __pickedQty=1;
-  var bar=document.getElementById('recentQty'); if(bar) bar.style.display='none';
 }
 function filterRecentFoods(q){ __foodQuery=String(q||'').trim(); renderRecentFoods(); }
 function updateAddBar(){
