@@ -2651,7 +2651,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.9';
+var APP_VERSION='4.0.10';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -7390,6 +7390,9 @@ if(document.readyState === 'loading'){
 #gogginsScreen .cbtn{position:absolute;left:20px;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));width:auto}
 #workoutMode{z-index:950;display:none;opacity:0;transition:opacity .45s ease}
 #workoutMode.on{display:block;opacity:1}
+#wmTimer.paused{opacity:.45}
+#wmPaused{display:none;color:var(--muted);font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:2px 0 4px}
+#wmPaused.on{display:block}
 #wmTimer{font-size:76px;font-weight:780;letter-spacing:-.035em;line-height:1;margin:10px 0 4px;font-variant-numeric:tabular-nums}
 #wmQuote{min-height:54px;color:var(--accent);font-size:20px;font-weight:780;letter-spacing:-.035em;line-height:1.3}
 .wmove{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.14);font-size:15.5px}
@@ -7434,6 +7437,10 @@ function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)|
 function inWindow(){var h=new Date().getHours();return h>=16&&h<21;}
 function locked(){return ls('lockin_coach_done_date')===today();}
 function fmt(ms){var s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+/* Paused time never counts: pausedAt freezes the clock, pausedTotal
+   accumulates finished pauses. Both live in lockin_coach_active, so
+   pausing, closing the app, and reopening keeps the timer paused. */
+function elapsedMs(a){if(!a||!a.startedAt)return 0;var end=a.pausedAt||Date.now();return Math.max(0,end-a.startedAt-(a.pausedTotal||0));}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function renderCoach(){
  var day=new Date().getDay(),w=WORKOUTS[day];
@@ -7474,27 +7481,36 @@ function renderWorkout(){
  var w=WORKOUTS[a.day];if(!w)return;
  var doneCount=a.done.filter(Boolean).length;
  wm.innerHTML='<div class="ck">'+esc(w.name.toUpperCase())+'</div>'
- +'<div id="wmTimer">'+fmt(Date.now()-a.startedAt)+'</div><div id="wmQuote">'+esc(a.quote||'Locked in.')+'</div>'
+ +'<div id="wmTimer"'+(a.pausedAt?' class="paused"':'')+'>'+fmt(elapsedMs(a))+'</div>'
+ +'<div id="wmPaused"'+(a.pausedAt?' class="on"':'')+'>Paused</div>'
+ +'<div id="wmQuote">'+esc(a.quote||'Locked in.')+'</div>'
  +'<div class="ccard">'+w.moves.map(function(m,i){return '<div class="wmove'+(a.done[i]?' done':'')+'"><span class="wmname">'+esc(m[0])+'<br><small style="color:var(--muted)">'+esc(m[1])+'</small></span><button type="button" data-done="'+i+'">Done</button></div>';}).join('')+'</div>'
+ +'<button class="cbtn ghost" id="pauseWorkoutBtn" type="button">'+(a.pausedAt?'▶ Resume':'⏸ Pause')+'</button>'
  +'<button class="cbtn" id="endWorkoutBtn" type="button">End workout</button>';
  wm.querySelectorAll('[data-done]').forEach(function(btn){btn.addEventListener('click',function(){
    var a2=ls('lockin_coach_active');var i=+btn.getAttribute('data-done');a2.done[i]=!a2.done[i];
-   var dc=a2.done.filter(Boolean).length,el=fmt(Date.now()-a2.startedAt);
+   var dc=a2.done.filter(Boolean).length,el=fmt(elapsedMs(a2));
    a2.quote=QUOTES[Math.floor(Math.random()*QUOTES.length)]+' '+el+' · '+dc+'/'+w.moves.length;
    ls('lockin_coach_active',a2);renderWorkout();
  });});
+ document.getElementById('pauseWorkoutBtn').addEventListener('click',function(){
+   var a2=ls('lockin_coach_active');if(!a2)return;
+   if(a2.pausedAt){a2.pausedTotal=(a2.pausedTotal||0)+(Date.now()-a2.pausedAt);a2.pausedAt=null;}
+   else{a2.pausedAt=Date.now();}
+   ls('lockin_coach_active',a2);renderWorkout();
+ });
  document.getElementById('endWorkoutBtn').addEventListener('click',endWorkout);
- clearInterval(timerInt);timerInt=setInterval(function(){var t=document.getElementById('wmTimer');var a3=ls('lockin_coach_active');if(t&&a3)t.textContent=fmt(Date.now()-a3.startedAt);},1000);
+ clearInterval(timerInt);timerInt=setInterval(function(){var t=document.getElementById('wmTimer');var a3=ls('lockin_coach_active');if(t&&a3)t.textContent=fmt(elapsedMs(a3));},1000);
 }
 function startWorkout(){
  var day=new Date().getDay();
- ls('lockin_coach_active',{startedAt:Date.now(),day:day,done:WORKOUTS[day].moves.map(function(){return false;}),quote:'Locked in.'});
+ ls('lockin_coach_active',{startedAt:Date.now(),pausedAt:null,pausedTotal:0,day:day,done:WORKOUTS[day].moves.map(function(){return false;}),quote:'Locked in.'});
  gog.classList.remove('on');closeCoach();wm.classList.add('on');wm.setAttribute('aria-hidden','false');renderWorkout();
 }
 document.getElementById('letsGoBtn').addEventListener('click',function(){this.style.transform='scale(.96)';setTimeout(startWorkout,200);});
 gog.addEventListener('click',function(e){if(e.target===gog||e.target.tagName==='IMG')startWorkout();});
 function endWorkout(){
- var a=ls('lockin_coach_active');var mins=a?Math.max(1,Math.round((Date.now()-a.startedAt)/60000)):0;
+ var a=ls('lockin_coach_active');var mins=a?Math.max(1,Math.round(elapsedMs(a)/60000)):0;
  var w=a?WORKOUTS[a.day]:null;
  wm.innerHTML='<div class="ck">DONE</div><h1>How do you <em>feel?</em></h1>'
  +'<p class="csub">'+(w?esc(w.name):'')+' · '+mins+' min</p>'
