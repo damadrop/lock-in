@@ -1985,6 +1985,40 @@ html.live-reveal .pager{animation:liveAppIn .85s cubic-bezier(.32,.72,0,1) both}
   html.live-reveal .pager{animation:none}
 }
 </style>
+<style>
+/* ===== 4.0.8 Tracker overlap fix =====
+   Meals card was flex:1 1 auto with min-height:0, so on shorter
+   screens it shrank BELOW its five rows and Dinner spilled over the
+   Legs/workout card. Card now grows on tall screens but never
+   shrinks below its rows; rows never shrink; workout card is a
+   separate non-shrinking flex item below it. Slightly tighter rows
+   so Tracker fits one screen again. */
+#page-tracker>*{flex-shrink:0!important}
+#page-tracker .meals-card{
+  flex:1 0 auto!important;
+  min-height:min-content!important;
+  overflow:hidden!important;
+  position:relative;z-index:0;
+}
+#page-tracker .meal-row{
+  flex:1 0 auto!important;
+  min-height:46px!important;
+  padding:5px 0!important;
+}
+#page-tracker .workout-glass-card{
+  flex:0 0 auto!important;
+  position:relative;z-index:1;
+  margin-top:0!important;
+}
+@media(max-height:820px){
+  #page-tracker{gap:7px!important;overflow-y:auto!important;touch-action:pan-x pan-y!important}
+  #page-tracker .hero-card{padding:10px 14px!important}
+  #page-tracker .hero-ring,#page-tracker .hero-ring svg{flex-basis:108px!important;width:108px!important;height:108px!important}
+  #page-tracker .stat-tile{padding:8px 12px!important}
+  #page-tracker .meal-row{min-height:43px!important;padding:4px 0!important}
+  #page-tracker .workout-glass-card{padding:9px 14px!important}
+}
+</style>
 </head>
 <body data-section="tracker">
 <div id="liveFlow" aria-hidden="true">
@@ -2617,7 +2651,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.7';
+var APP_VERSION='4.0.8';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
