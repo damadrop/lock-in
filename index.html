@@ -2651,7 +2651,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.8';
+var APP_VERSION='4.0.9';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -3689,7 +3689,7 @@ function delMeal(id){addTombstone('meals',id); state.meals=state.meals.filter(fu
 var __scanner=null, __scanned=false, __scanOn=false, __scanGen=0, __stopPromise=null, __scanStarting=false;
 function setScanStatus(t){var el=document.getElementById('scanStatus'); if(el){el.textContent=t;}}
 function startScanHtml5(waitedMs){
-  if(!waitedMs){
+  if(!waitedMs){ resetStaleScanState();
     if(__scanOn||__scanStarting){return;}
     __scanStarting=true;
   }
@@ -3742,18 +3742,30 @@ function startScanHtml5(waitedMs){
   };
   if(__stopPromise){__stopPromise.then(doStart);} else {doStart();}
 }
+function resetStaleScanState(){
+  /* 4.0.9: a finished custom-camera scan used to leave __scanOn=true
+     (it was only cleared in the html5-qrcode branch), so the next
+     Scan tap early-returned and nothing popped up. If the scanner
+     box is hidden, no scan is really running — clear stale flags. */
+  var box=document.getElementById('scanBox');
+  if((__scanOn||__scanStarting) && box && box.style.display==='none' && !__camStream){
+    __scanOn=false; __scanStarting=false; __scanned=false;
+  }
+}
 function stopScan(){
   __scanGen++;
   stopCustomScan();
   __scanStarting=false;
+  __scanOn=false;
+  __scanned=false;
   if(__scanner){
     var sc=__scanner;
-    __scanOn=false;
     try{
       var p=sc.stop();
       __stopPromise=(p&&p.then)?p.then(function(){__stopPromise=null;}).catch(function(){__stopPromise=null;}):null;
     }catch(e){__stopPromise=null;}
   }
+  var rd=document.getElementById('reader'); if(rd && !__scanner){rd.innerHTML='';}
   document.getElementById('scanBox').style.display='none';
 }
 
@@ -3784,6 +3796,7 @@ function toggleTorch(){
   tapFeedback();
 }
 function startScan(){
+  resetStaleScanState();
   if(__scanOn||__scanStarting) return;
   var det=getWasmDetector();
   if(!det || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
