@@ -2590,6 +2590,11 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
   <div class="section-row"><h4>This week</h4><span id="scoreGrade">—</span></div>
   <div id="profileBadges" style="display:flex;gap:10px"></div>
   <div class="card rows-card" style="margin-top:12px"><div id="workoutBreakdown"></div></div>
+  <div class="section-row"><h4>Coach</h4><span>Saved</span></div>
+  <div class="card rows-card">
+    <div class="setting-row" onclick="togglePastFeedback()" role="button" aria-label="Past feedback"><span class="row-icon mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="row-copy"><span class="row-title">Past feedback</span><span class="row-sub" style="display:block">Coach notes from past workouts</span></span><span id="pastFeedbackChevron" style="color:var(--faint);font-size:20px;font-weight:700">›</span></div>
+    <div id="pastFeedbackList" style="display:none;padding:4px 14px 14px"></div>
+  </div>
   <div class="card log-card" style="margin-top:12px"><div class="row-title" style="margin-bottom:8px">Tips</div><div id="profileTips"></div></div>
   <p class="row-sub" id="scoreSub" style="text-align:center;margin-top:12px">—</p>
 </div>
@@ -2651,7 +2656,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.14';
+var APP_VERSION='4.0.15';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -7417,6 +7422,7 @@ if(document.readyState === 'loading'){
 .endtime{font-size:34px;font-weight:780;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
 .endq{margin:7px 0 0}.endq .ck{margin-bottom:5px;font-size:12px}
 #workoutMode .ccard{padding:13px 14px;margin-bottom:8px}#workoutMode h1{font-size:26px;margin-bottom:8px}#workoutMode .cbtn{height:46px;margin:8px 0 6px}
+.pastfb{padding:12px 0;border-top:1px solid var(--card-line)}.pastfb:first-child{border-top:none}.pastfb b{font-size:15px}.pastfb p{margin:5px 0 0;font-size:14px;line-height:1.42;color:var(--ink)}.pastfb small{display:block;margin-top:4px;color:var(--muted);font-size:12.5px;line-height:1.4}
 .fb{margin-top:10px}.fb .ck{margin-bottom:3px}.fb p{margin:0;font-size:14.5px;line-height:1.42;color:var(--ink)}
 .endq .feelrow{margin-top:0}.endq .feelrow button{padding:9px 3px;font-size:13.5px;min-width:0;transition:transform .25s var(--spring),background .2s ease,color .2s ease}
 .endq .feelrow button.sel{background:var(--accent);color:#06231c;border-color:var(--accent)}
@@ -7618,7 +7624,7 @@ function saveCoachLog(ov){
   var rec={id:id,date:ov.dateKey,title:ov.name,part:ov.name,minutes:ov.mins,detail:detail,
    exercises:[],coach:{time:ov.time,seconds:Math.round(ov.elapsedMs/1000),pausedSeconds:Math.round(ov.pausedMs/1000),
    doneCount:ov.doneCount,total:ov.total,weights:ov.weights,sets:ov.sets,hurt:ov.hurt,pump:ov.pump,
-   energy:ov.energy,next:ov.next,note:ov.note||'',coachNext:ov.coachNext,feedback:ov.feedback||null}};
+   energy:ov.energy,next:ov.next,note:ov.note||'',coachNext:ov.coachNext,finishedAt:ov.finishedAt||null,feedback:ov.feedback||null}};
   state.workouts=(state.workouts||[]).filter(function(x){return x.id!==id;});
   state.workouts.push(rec);
   if(typeof __calDirty!=='undefined')__calDirty=true;
@@ -7641,7 +7647,7 @@ function overviewHTML(ov){
 function showOverview(ans,mins,el,pausedMs,doneCount,total,w){
  var ov={date:today(),dateKey:(typeof todayKey==='function'?todayKey():today()),feel:ans.energy,energy:ans.energy,
   pump:ans.pump,weights:ans.weights,sets:ans.sets,hurt:ans.hurt,next:ans.next,coachNext:coachNext(ans),
-  mins:mins,time:fmt(el),elapsedMs:el,pausedMs:pausedMs,doneCount:doneCount,total:total,name:w?w.name:'',note:ans.note||'',feedback:coachFeedback(ans,w,mins,doneCount,total,ans.note||'')};
+  mins:mins,time:fmt(el),elapsedMs:el,pausedMs:pausedMs,doneCount:doneCount,total:total,name:w?w.name:'',finishedAt:Date.now(),note:ans.note||'',feedback:coachFeedback(ans,w,mins,doneCount,total,ans.note||'')};
  ls('lockin_coach_overview',ov);
  saveCoachLog(ov);
  try{localStorage.removeItem('lockin_coach_active');}catch(e){}
@@ -7650,6 +7656,41 @@ function showOverview(ans,mins,el,pausedMs,doneCount,total,w){
  var cp=document.getElementById('page-coach');if(cp)cp.classList.remove('coach-hidden');
  if(window.__motionPager)window.__motionPager.goTo(0,true);
 }
+/* Done overview stays 1 hour after Finish, then coach hides till
+   tomorrow (same lock as swiping back). Past feedback stays saved. */
+function checkOverviewExpiry(){
+ var ov=ls('lockin_coach_overview');
+ if(!ov||ov.date!==today()||locked())return false;
+ if(!ov.finishedAt){ov.finishedAt=Date.now();ls('lockin_coach_overview',ov);return false;}
+ if(Date.now()-ov.finishedAt<3600000)return false;
+ ls('lockin_coach_done_date',today());
+ if(window.__section==='coach'){var i=window.__pagerOrder().indexOf('tracker');if(window.__motionPager)window.__motionPager.goTo(i,true);setTimeout(applyGate,450);}
+ else applyGate();
+ return true;
+}
+window.togglePastFeedback=function(){
+ var box=document.getElementById('pastFeedbackList'),chev=document.getElementById('pastFeedbackChevron');
+ if(!box)return;
+ var open=box.style.display!=='none';
+ if(open){box.style.display='none';if(chev)chev.textContent='›';return;}
+ var rows=[];
+ try{rows=(state.workouts||[]).filter(function(x){return x&&x.coach;}).slice();}catch(e){}
+ rows.sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+ if(!rows.length){box.innerHTML='<p class="row-sub" style="margin:8px 0 2px">No coach feedback yet. Finish a workout and it will show here.</p>';}
+ else box.innerHTML=rows.map(function(x){
+  var c=x.coach||{},f=c.feedback||{};
+  var d=new Date(String(x.date)+'T12:00:00');
+  var when=isNaN(d)?String(x.date):d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  var ans=[c.weights,c.sets,c.pump?'pump '+c.pump.toLowerCase():'',c.energy?'energy '+c.energy.toLowerCase():''].filter(Boolean).join(' · ');
+  return '<div class="pastfb"><b>'+esc(when)+' · '+esc(x.title||x.part||'Workout')+(c.time?' · '+esc(c.time):'')+'</b>'
+   +(f.verdict?'<p>'+esc(f.verdict)+'</p>':'')
+   +(f.plan?'<p><b>Next:</b> '+esc(f.plan)+'</p>':'')
+   +(f.food?'<p><b>Eat:</b> '+esc(f.food)+'</p>':'')
+   +(c.note?'<small>Your note: “'+esc(c.note)+'”</small>':'')
+   +(ans?'<small>'+esc(ans)+'</small>':'')+'</div>';
+ }).join('');
+ box.style.display='block';if(chev)chev.textContent='⌄';
+};
 /* Coach is page 1 of the native pager. Gate: 4-9pm, locked after
    Done overview swipe back to Tracker until tomorrow. */
 var pagerEl2=document.getElementById('pager'),wasCoach=false;
@@ -7670,8 +7711,8 @@ function onSettle(){
  }
 }
 if(pagerEl2){var st=null;pagerEl2.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(onSettle,140);},{passive:true});pagerEl2.addEventListener('scrollend',onSettle,{passive:true});}
-setInterval(applyGate,30000);
-(function(){var ov=ls('lockin_coach_overview');if(ov&&ov.date===today()&&!locked()){panel.innerHTML='';showOverviewKeep(ov);}else renderCoach();applyGate();})();
+setInterval(function(){checkOverviewExpiry();applyGate();},30000);
+(function(){checkOverviewExpiry();var ov=ls('lockin_coach_overview');if(ov&&ov.date===today()&&!locked()){panel.innerHTML='';showOverviewKeep(ov);}else renderCoach();applyGate();})();
 function showOverviewKeep(ov){panel.innerHTML=overviewHTML(ov);}
 /* Restore workout mode after close/reopen */
 var active=ls('lockin_coach_active');
