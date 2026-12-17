@@ -2651,7 +2651,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.13';
+var APP_VERSION='4.0.14';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -7420,7 +7420,7 @@ if(document.readyState === 'loading'){
 .fb{margin-top:10px}.fb .ck{margin-bottom:3px}.fb p{margin:0;font-size:14.5px;line-height:1.42;color:var(--ink)}
 .endq .feelrow{margin-top:0}.endq .feelrow button{padding:9px 3px;font-size:13.5px;min-width:0;transition:transform .25s var(--spring),background .2s ease,color .2s ease}
 .endq .feelrow button.sel{background:var(--accent);color:#06231c;border-color:var(--accent)}
-.notebox{width:100%;box-sizing:border-box;margin-top:0;padding:9px 12px;border-radius:14px;border:1px solid var(--card-line);background:rgba(255,255,255,.10);color:var(--ink);font:inherit;font-size:14px;resize:none;outline:none}.notebox::placeholder{color:var(--muted)}.notebox:focus{border-color:var(--accent)}
+.notebox{width:100%;height:auto;box-sizing:border-box;margin-top:0;padding:9px 12px;border-radius:14px;border:1px solid var(--card-line);background:rgba(255,255,255,.10);color:var(--ink);font:inherit;font-size:16px;line-height:1.35;resize:none;outline:none}.notebox::placeholder{color:var(--muted)}.notebox:focus{border-color:var(--accent)}
 #finishWorkoutBtn:disabled{opacity:.35}
 /* Main pager/pages: keep native snap paging, just guarantee momentum +
    no scrollbar + contained overscroll on every scroll surface. */
@@ -7531,67 +7531,55 @@ function coachNext(a){
  if(a.next==='Easier'||a.weights==='Too heavy'||a.sets==='Missed a lot')return 'Hold / drop a little';
  return 'Same weights, more reps';
 }
-/* Real coach feedback: reads answers + time + moves + today's food.
-   Specific next weights/reps, food tonight, sleep, pain swap. No fluff. */
+/* Coach feedback: verdict + next + eat, 3 short lines. */
 function upWeight(spec){var m=spec.match(/^(\d+)s?/);if(!m)return null;var sizes=[10,15,25,35],i=sizes.indexOf(+m[1]);return i>=0&&i<3?sizes[i+1]:null;}
 function downWeight(spec){var m=spec.match(/^(\d+)s?/);if(!m)return null;var sizes=[10,15,25,35],i=sizes.indexOf(+m[1]);return i>0?sizes[i-1]:null;}
 function coachFeedback(a,w,mins,doneCount,total,note){
- var moves=w?w.moves:[],main=moves.slice(0,2),acc=moves.slice(2,4);
+ /* Short by design: verdict + next + eat. 3 lines max. */
+ var moves=w?w.moves:[],main=moves.slice(0,2);
  function name(m){return m?m[0]:'';}
  var verdict,plan;
  if(a.hurt==='Yes'){
-  verdict='You finished, but pain is the boss now — we train around it, not through it.';
-  var swap=(w&&/Legs/.test(w.name))?'Next legs day: swap squats/lunges for glute bridge 35 · 4×12 + calf raise, pain-free range only.'
-   :(w&&/Boxing/.test(w.name))?'Next boxing day: shadow box light, no hard combos; swap kickbacks for floor press 25s · 3×10.'
-   :'Next upper day: swap the painful move for floor press 25s · 3×10, elbows tucked, pain-free range only.';
-  plan=swap+' If it still hurts next session, tell an adult / get it checked — do not load it heavy.';
+  verdict='Pain wins today — train around it, not through it.';
+  plan=(w&&/Legs/.test(w.name))?'Glute bridge 35 · 4×12 + calf raise, pain-free only.'
+   :(w&&/Boxing/.test(w.name))?'Light shadow, floor press 25s · 3×10 instead of kickbacks.'
+   :'Floor press 25s · 3×10, elbows tucked, pain-free only.';
  }else if(a.weights==='Too light'&&a.sets==='All of them'){
-  verdict='Too light and you finished everything — that is your signal. Time to go up.';
-  var ups=main.map(function(m){var u=upWeight(m[1]);return u?name(m)+' → '+u+'s':name(m)+' stays '+m[1].split('·')[0].trim()+' +2 reps a set';}).join(', ');
-  plan='Next '+ (w?w.name:'workout') +': '+ups+'. '+acc.map(function(m){return name(m)+' +2 reps';}).join(', ')+'. Last set should leave 1–2 reps in the tank, not 5.';
+  verdict='Too light + finished all — time to go up.';
+  plan=main.map(function(m){var u=upWeight(m[1]);return u?name(m)+' → '+u+'s':name(m)+' +2 reps';}).join(', ')+', accessories +2 reps.';
  }else if(a.weights==='Too heavy'||a.sets==='Missed a lot'||a.next==='Easier'){
-  verdict='That was too much today. Dropping a little is how you keep growing instead of stalling.';
-  var downs=main.map(function(m){var d=downWeight(m[1]);return d?name(m)+' → '+d+'s':name(m)+' −2 reps a set';}).join(', ');
-  plan='Next time: '+downs+', same sets. Finish every set clean, then we climb back up. Form first — swinging 35s builds less than strict 25s.';
+  verdict='Too much today — drop a little, finish clean.';
+  plan=main.map(function(m){var d=downWeight(m[1]);return d?name(m)+' → '+d+'s':name(m)+' −2 reps';}).join(', ')+', same sets.';
  }else if(a.sets==='Missed some'){
-  verdict='Close. You do not go up until the missed sets are done.';
-  plan='Next time: same weights, same reps — your only job is finishing '+main.map(name).join(' + ')+' all sets. Rest a full 90 sec before the last set of each.';
+  verdict='Close — finish the missed sets before going up.';
+  plan='Same weights, finish '+main.map(name).join(' + ')+', 90s rest before last sets.';
  }else{
-  verdict='That is exactly the zone: hard, finished, nothing hurt. Now we squeeze more from it.';
-  plan='Next time: same weights, +1 rep on every set of '+main.map(name).join(' + ')+'. Hit that two sessions in a row and the weight goes up.';
+  verdict='Hard, finished, no pain — perfect zone.';
+  plan='Same weights, +1 rep every set of '+main.map(name).join(' + ')+'.';
  }
- if(a.hurt==='A little')plan+=' The sore spot: drop that move one dumbbell size next time and stop the set if pain passes 3/10.';
- if(a.pump==='None'&&a.hurt!=='Yes')plan+=' No pump = rushing. Slow the lowering to 3 seconds and squeeze 1 sec at the top.';
- if(a.pump==='Huge')plan+=' Huge pump means the target muscle did the work — keep that form.';
- var pace=mins<35?' '+mins+' min is rushed for '+total+' moves — rest 60–90 sec between sets, muscles grow on hard sets, not speed.'
-  :mins>75?' '+mins+' min is long — cap rests at 90 sec and pair the last two moves back-to-back. Get in, get out, eat.'
-  :' '+mins+' min, '+doneCount+'/'+total+' moves — right pace for an hour session.';
- /* Food tonight from today's actual log */
+ if(a.hurt==='A little')plan+=' Sore move down a size, stop if pain >3/10.';
+ else if(a.pump==='None'&&a.hurt!=='Yes')plan+=' Slow lowering 3s, squeeze 1s.';
+ else if(mins<35)plan+=' Rest 60–90s between sets.';
+ else if(mins>75)plan+=' Cap rests at 90s.';
+ /* Note: safety notes take the verdict line; the note itself is saved. */
+ if(note){var n=note.toLowerCase();
+  if(/itch/.test(n))verdict='Itching = sweat/heat. Cold rinse; stop if hives or swelling.';
+  else if(/dizzy|nause|throw up|sick|headache/.test(n))verdict='Dizzy/sick = stop, sit, water + food. Tell an adult if it repeats.';
+  else if(/hurt|pain|sore|ache|tweak|pulled|strain/.test(n)&&a.hurt!=='Yes')verdict='Noted — train around that spot, pain-free range only.';
+ }
  var cal=0,pro=0,tCal=2900,tPro=114;
  try{var tk=(typeof todayKey==='function'?todayKey():today());
   (state.meals||[]).forEach(function(m){if(m.date===tk){cal+=m.kcal||0;pro+=m.protein||0;}});
   if(state.targets){tCal=state.targets.cal||2900;tPro=state.targets.protein||114;}
  }catch(e){}
  var leftCal=Math.max(0,Math.round(tCal-cal)),leftPro=Math.max(0,Math.round(tPro-pro)),food;
- if(leftCal>900)food='You are at '+Math.round(cal).toLocaleString()+'/'+tCal.toLocaleString()+' cal — '+leftCal.toLocaleString()+' left is too much for one meal. Eat ~800 cal / 40g protein now (eggs + rice + milk, or PB banana sandwich + milk), then a '+Math.max(300,leftCal-800)+' cal snack before bed. Training without eating is just getting tired.';
- else if(leftCal>=450)food='You are at '+Math.round(cal).toLocaleString()+'/'+tCal.toLocaleString()+' cal. One real meal tonight: ~'+leftCal+' cal and at least '+Math.max(30,leftPro)+'g protein (rice + eggs/meat + milk gets you there). That meal is where today\'s workout turns into size.';
- else if(leftCal>0)food='Almost there: '+Math.round(cal).toLocaleString()+'/'+tCal.toLocaleString()+' cal. Finish with ~'+leftCal+' cal'+(leftPro>10?' and '+leftPro+'g protein':'')+' — yogurt + granola or milk + PB toast.';
- else food='Calories done ('+Math.round(cal).toLocaleString()+'/'+tCal.toLocaleString()+'). '+(leftPro>15?'Protein is still '+leftPro+'g short — get a 30g protein snack in before bed.':'Protein hit too. That is a full day — eat, sleep, grow.');
- var sleep=a.energy==='Dead'?'Energy was dead: that is food or sleep, not toughness. Pre-workout meal 60–90 min before next session (~680 cal), bed 9:30 tonight, and if you are dead again next time we cut the last set of each move.'
-  :'Bed 10:00 PM. You grow between sessions — 8 hours is part of the program, same as the dumbbells.';
- var noteResp='';
- if(note){var n=note.toLowerCase();
-  if(/itch/.test(n))noteResp='You said: "'+note+'" — face/neck itching mid-workout with nothing taken is usually sweat + heat. Rinse cold, wipe sweat off between sets, looser shirt. If hives, swelling, or breathing trouble ever show up, stop and tell an adult.';
-  else if(/hurt|pain|sore|ache|tweak|pulled|strain/.test(n))noteResp='You said: "'+note+'" — noted and saved. Train around that spot next time: drop that move one dumbbell size, pain-free range only, stop if it passes 3/10. Still there next session = tell an adult / get it checked.';
-  else if(/tired|sleep|exhaust|no energy|drained/.test(n))noteResp='You said: "'+note+'" — that is recovery, not effort. Big meal tonight, bed 9:30, and eat 60-90 min before the next session. If you are wiped again next time we cut the last set of each move.';
-  else if(/hungry|starv|didn.t eat|no food|empty/.test(n))noteResp='You said: "'+note+'" — training hungry costs you size. Eat ~680 cal 60-90 min before next time (PB banana sandwich + milk), and get a real meal in tonight.';
-  else if(/easy|light|too easy/.test(n))noteResp='You said: "'+note+'" — good, that backs going up. Next time the main moves go up a size or +2 reps; last set should leave 1-2 reps, not 5.';
-  else if(/hard|heavy|struggl|couldn.t|failed/.test(n))noteResp='You said: "'+note+'" — noted. We hold or drop a little next time and finish every set clean. Strict lighter reps build more than swinging heavy.';
-  else if(/dizzy|nause|throw up|sick|headache/.test(n))noteResp='You said: "'+note+'" — stop and sit if that happens again, water + food after. If it keeps happening, tell an adult / get checked before training hard.';
-  else if(/good|great|strong|pump|fun|love/.test(n))noteResp='You said: "'+note+'" — that is the feeling we chase. Same setup next time, small step up, keep the food and sleep behind it.';
-  else noteResp='You said: "'+note+'" — saved with today\'s workout. Coach reads it in the weekly update and we adjust from it.';
- }
- return {verdict:verdict,plan:plan+pace,food:food,sleep:sleep,note:note||'',noteResp:noteResp,calToday:Math.round(cal),proteinToday:Math.round(pro),calTarget:tCal,proteinTarget:tPro};
+ var at=' ('+Math.round(cal).toLocaleString()+'/'+tCal.toLocaleString()+' cal)';
+ if(leftCal>900)food='Eat ~800 cal / 40g now, then '+Math.max(300,leftCal-800)+' cal before bed'+at+'.';
+ else if(leftCal>=450)food='Eat ~'+leftCal+' cal, '+Math.max(30,leftPro)+'g+ protein tonight'+at+'.';
+ else if(leftCal>0)food='Finish with ~'+leftCal+' cal'+(leftPro>10?' + '+leftPro+'g protein':'')+at+'.';
+ else food=leftPro>15?'Calories done — 30g protein snack before bed.':'Calories + protein done. Full day.';
+ if(a.energy==='Dead')food+=' Bed 9:30.';
+ return {verdict:verdict,plan:plan,food:food,note:note||'',calToday:Math.round(cal),proteinToday:Math.round(pro),calTarget:tCal,proteinTarget:tPro};
 }
 function endWorkout(){
  var a=ls('lockin_coach_active');if(!a)return;
@@ -7626,7 +7614,7 @@ function saveCoachLog(ov){
    +(ov.pausedMs>=1000?', '+fmt(ov.pausedMs)+' paused not counted':'')
    +' · weights '+ov.weights.toLowerCase()+' · sets: '+ov.sets.toLowerCase()+' · hurt: '+ov.hurt.toLowerCase()
    +' · pump '+ov.pump.toLowerCase()+' · energy '+ov.energy.toLowerCase()+' · next time '+ov.next.toLowerCase()
-   +' · coach: '+ov.coachNext+(ov.note?' · note: "'+ov.note+'"':'')+(ov.feedback?' · feedback: '+ov.feedback.verdict+' '+ov.feedback.plan+' '+ov.feedback.food+' '+ov.feedback.sleep:'');
+   +' · coach: '+ov.coachNext+(ov.note?' · note: "'+ov.note+'"':'')+(ov.feedback?' · feedback: '+[ov.feedback.verdict,ov.feedback.plan,ov.feedback.food].filter(Boolean).join(' '):'');
   var rec={id:id,date:ov.dateKey,title:ov.name,part:ov.name,minutes:ov.mins,detail:detail,
    exercises:[],coach:{time:ov.time,seconds:Math.round(ov.elapsedMs/1000),pausedSeconds:Math.round(ov.pausedMs/1000),
    doneCount:ov.doneCount,total:ov.total,weights:ov.weights,sets:ov.sets,hurt:ov.hurt,pump:ov.pump,
@@ -7643,10 +7631,9 @@ function overviewHTML(ov){
  +(ov.energy?'<div class="crow"><span>Energy · pump</span><b>'+esc(ov.energy)+' · '+esc(ov.pump||'')+'</b></div>':'<div class="crow"><span>You felt</span><b>'+esc(ov.feel||'')+'</b></div>')
  +(ov.coachNext?'<div class="crow"><span>Coach next</span><b>'+esc(ov.coachNext)+'</b></div>':'')
  +'</div>'
- +(ov.feedback?'<div class="ccard"><div class="ck">Coach feedback</div>'+(ov.feedback.noteResp?'<div class="fb"><div class="ck">Your note</div><p>'+esc(ov.feedback.noteResp)+'</p></div>':'')+'<p style="margin:6px 0 0;font-size:15px;line-height:1.45;font-weight:650">'+esc(ov.feedback.verdict)+'</p>'
+ +(ov.feedback?'<div class="ccard"><div class="ck">Coach feedback</div><p style="margin:6px 0 0;font-size:15px;line-height:1.45;font-weight:650">'+esc(ov.feedback.verdict)+'</p>'
   +'<div class="fb"><div class="ck">Next time</div><p>'+esc(ov.feedback.plan)+'</p></div>'
-  +'<div class="fb"><div class="ck">Eat tonight</div><p>'+esc(ov.feedback.food)+'</p></div>'
-  +'<div class="fb"><div class="ck">Sleep</div><p>'+esc(ov.feedback.sleep)+'</p></div></div>'
+  +'<div class="fb"><div class="ck">Eat tonight</div><p>'+esc(ov.feedback.food)+'</p></div></div>'
   :'<div class="ccard"><div class="crow"><span>Eat now</span><b>~800 cal · 30g+ protein</b></div><div class="crow"><span>Bed</span><b>10:00 PM</b></div></div>')
  +'<p class="csub">Coach comes back tomorrow · 4:00 PM</p>'
  +'<p class="csub">Swipe left to go back</p>';
