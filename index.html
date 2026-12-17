@@ -2651,7 +2651,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.10';
+var APP_VERSION='4.0.11';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -7414,6 +7414,11 @@ if(document.readyState === 'loading'){
 .weekdots span.today{outline:2px solid #fff;outline-offset:2px}
 .feelrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .feelrow button{flex:1;min-width:70px;padding:14px 6px;border-radius:999px;border:1px solid var(--card-line);background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.11));color:var(--ink);font-weight:800;font-size:15px;touch-action:manipulation}
+.endtime{font-size:56px;font-weight:780;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.endq{margin:14px 0 0}.endq .ck{margin-bottom:8px}
+.endq .feelrow{margin-top:0}.endq .feelrow button{padding:12px 4px;font-size:14.5px;min-width:0;transition:transform .25s var(--spring),background .2s ease,color .2s ease}
+.endq .feelrow button.sel{background:var(--accent);color:#06231c;border-color:var(--accent)}
+#finishWorkoutBtn:disabled{opacity:.35}
 /* Main pager/pages: keep native snap paging, just guarantee momentum +
    no scrollbar + contained overscroll on every scroll surface. */
 .pager{scroll-snap-type:x mandatory!important;scroll-behavior:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
@@ -7509,25 +7514,82 @@ function startWorkout(){
 }
 document.getElementById('letsGoBtn').addEventListener('click',function(){this.style.transform='scale(.96)';setTimeout(startWorkout,200);});
 gog.addEventListener('click',function(e){if(e.target===gog||e.target.tagName==='IMG')startWorkout();});
-function endWorkout(){
- var a=ls('lockin_coach_active');var mins=a?Math.max(1,Math.round(elapsedMs(a)/60000)):0;
- var w=a?WORKOUTS[a.day]:null;
- wm.innerHTML='<div class="ck">DONE</div><h1>How do you <em>feel?</em></h1>'
- +'<p class="csub">'+(w?esc(w.name):'')+' · '+mins+' min</p>'
- +'<div class="feelrow">'+['Strong','Good','Tired','Sore','Dead'].map(function(f){return '<button type="button" data-feel="'+f+'">'+f+'</button>';}).join('')+'</div>';
- wm.querySelectorAll('[data-feel]').forEach(function(b){b.addEventListener('click',function(){showOverview(b.getAttribute('data-feel'),mins,w);});});
+var END_QS=[
+ ['weights','How did the weights feel?',['Too light','Just right','Too heavy']],
+ ['sets','Did you finish all your sets?',['All of them','Missed some','Missed a lot']],
+ ['hurt','Anything hurt?',['No','A little','Yes']],
+ ['pump','Pump?',['None','Some','Huge']],
+ ['energy','Energy?',['Dead','Normal','Strong']],
+ ['next','Next time?',['Easier','Same','Harder']]
+];
+function coachNext(a){
+ if(a.hurt==='Yes')return 'Swap what hurt';
+ if(a.next==='Harder'||(a.weights==='Too light'&&a.sets==='All of them'))return 'Go up next time';
+ if(a.next==='Easier'||a.weights==='Too heavy'||a.sets==='Missed a lot')return 'Hold / drop a little';
+ return 'Same weights, more reps';
 }
-function showOverview(feel,mins,w){
- ls('lockin_coach_overview',{date:today(),feel:feel,mins:mins,name:w?w.name:''});
- try{localStorage.removeItem('lockin_coach_active');}catch(e){}
- clearInterval(timerInt);wm.classList.remove('on');wm.setAttribute('aria-hidden','true');
- panel.innerHTML='<div class="ck">Coach</div><h1>Done for <em>today.</em></h1>'
- +'<div class="ccard"><div class="crow"><span>'+esc(w?w.name:'Workout')+'</span><b>'+mins+' min</b></div>'
- +'<div class="crow"><span>You felt</span><b>'+esc(feel)+'</b></div>'
+function endWorkout(){
+ var a=ls('lockin_coach_active');if(!a)return;
+ clearInterval(timerInt);
+ var w=WORKOUTS[a.day],el=elapsedMs(a),mins=Math.max(1,Math.round(el/60000));
+ var pausedMs=(a.pausedTotal||0)+(a.pausedAt?Date.now()-a.pausedAt:0);
+ var doneCount=(a.done||[]).filter(Boolean).length,total=w?w.moves.length:0;
+ var ans={};
+ wm.scrollTop=0;
+ wm.innerHTML='<div class="ck">Done · '+(w?esc(w.name):'Workout')+'</div>'
+ +'<h1>How was <em>it?</em></h1>'
+ +'<div class="ccard"><div class="endtime">'+fmt(el)+'</div><span>'+doneCount+'/'+total+' moves done'+(pausedMs>=1000?' · '+fmt(pausedMs)+' paused, not counted':'')+'</span>'
+ +END_QS.map(function(q){return '<div class="endq"><div class="ck">'+q[1]+'</div><div class="feelrow">'+q[2].map(function(o){return '<button type="button" data-q="'+q[0]+'" data-v="'+o+'">'+o+'</button>';}).join('')+'</div></div>';}).join('')
+ +'</div>'
+ +'<button class="cbtn" id="finishWorkoutBtn" type="button" disabled>Finish</button>'
+ +'<button class="cbtn ghost" id="backWorkoutBtn" type="button">Back to workout</button>';
+ wm.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('click',function(){
+   ans[b.getAttribute('data-q')]=b.getAttribute('data-v');
+   wm.querySelectorAll('[data-q="'+b.getAttribute('data-q')+'"]').forEach(function(x){x.classList.toggle('sel',x===b);});
+   document.getElementById('finishWorkoutBtn').disabled=Object.keys(ans).length<END_QS.length;
+ });});
+ document.getElementById('backWorkoutBtn').addEventListener('click',renderWorkout);
+ document.getElementById('finishWorkoutBtn').addEventListener('click',function(){showOverview(ans,mins,el,pausedMs,doneCount,total,w);});
+}
+function saveCoachLog(ov){
+ /* Into state.workouts so it rides save() -> localStorage + sync,
+    and the Friday weekly summary reads it from the synced log.
+    Deterministic id: re-finishing the same day replaces, never dupes. */
+ try{
+  var id='coach-'+ov.dateKey,detail='Coach: '+ov.time+' ('+ov.mins+' min), '+ov.doneCount+'/'+ov.total+' moves'
+   +(ov.pausedMs>=1000?', '+fmt(ov.pausedMs)+' paused not counted':'')
+   +' · weights '+ov.weights.toLowerCase()+' · sets: '+ov.sets.toLowerCase()+' · hurt: '+ov.hurt.toLowerCase()
+   +' · pump '+ov.pump.toLowerCase()+' · energy '+ov.energy.toLowerCase()+' · next time '+ov.next.toLowerCase()
+   +' · coach: '+ov.coachNext;
+  var rec={id:id,date:ov.dateKey,title:ov.name,part:ov.name,minutes:ov.mins,detail:detail,
+   exercises:[],coach:{time:ov.time,seconds:Math.round(ov.elapsedMs/1000),pausedSeconds:Math.round(ov.pausedMs/1000),
+   doneCount:ov.doneCount,total:ov.total,weights:ov.weights,sets:ov.sets,hurt:ov.hurt,pump:ov.pump,
+   energy:ov.energy,next:ov.next,coachNext:ov.coachNext}};
+  state.workouts=(state.workouts||[]).filter(function(x){return x.id!==id;});
+  state.workouts.push(rec);
+  if(typeof __calDirty!=='undefined')__calDirty=true;
+  save();if(typeof render==='function')render();
+ }catch(e){}
+}
+function overviewHTML(ov){
+ return '<div class="ck">Coach</div><h1>Done for <em>today.</em></h1>'
+ +'<div class="ccard"><div class="crow"><span>'+esc(ov.name||'Workout')+'</span><b>'+esc(ov.time||(ov.mins+' min'))+'</b></div>'
+ +(ov.energy?'<div class="crow"><span>Energy · pump</span><b>'+esc(ov.energy)+' · '+esc(ov.pump||'')+'</b></div>':'<div class="crow"><span>You felt</span><b>'+esc(ov.feel||'')+'</b></div>')
+ +(ov.coachNext?'<div class="crow"><span>Coach next</span><b>'+esc(ov.coachNext)+'</b></div>':'')
  +'<div class="crow"><span>Eat now</span><b>~800 cal · 30g+ protein</b></div>'
  +'<div class="crow"><span>Bed</span><b>10:00 PM</b></div>'
  +'<div class="crow"><span>Coach comes back</span><b>Tomorrow · 4:00 PM</b></div></div>'
  +'<p class="csub">Swipe left to go back</p>';
+}
+function showOverview(ans,mins,el,pausedMs,doneCount,total,w){
+ var ov={date:today(),dateKey:(typeof todayKey==='function'?todayKey():today()),feel:ans.energy,energy:ans.energy,
+  pump:ans.pump,weights:ans.weights,sets:ans.sets,hurt:ans.hurt,next:ans.next,coachNext:coachNext(ans),
+  mins:mins,time:fmt(el),elapsedMs:el,pausedMs:pausedMs,doneCount:doneCount,total:total,name:w?w.name:''};
+ ls('lockin_coach_overview',ov);
+ saveCoachLog(ov);
+ try{localStorage.removeItem('lockin_coach_active');}catch(e){}
+ clearInterval(timerInt);wm.classList.remove('on');wm.setAttribute('aria-hidden','true');
+ panel.innerHTML=overviewHTML(ov);
  var cp=document.getElementById('page-coach');if(cp)cp.classList.remove('coach-hidden');
  if(window.__motionPager)window.__motionPager.goTo(0,true);
 }
@@ -7553,15 +7615,7 @@ function onSettle(){
 if(pagerEl2){var st=null;pagerEl2.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(onSettle,140);},{passive:true});pagerEl2.addEventListener('scrollend',onSettle,{passive:true});}
 setInterval(applyGate,30000);
 (function(){var ov=ls('lockin_coach_overview');if(ov&&ov.date===today()&&!locked()){panel.innerHTML='';showOverviewKeep(ov);}else renderCoach();applyGate();})();
-function showOverviewKeep(ov){
- panel.innerHTML='<div class="ck">Coach</div><h1>Done for <em>today.</em></h1>'
- +'<div class="ccard"><div class="crow"><span>'+esc(ov.name||'Workout')+'</span><b>'+ov.mins+' min</b></div>'
- +'<div class="crow"><span>You felt</span><b>'+esc(ov.feel)+'</b></div>'
- +'<div class="crow"><span>Eat now</span><b>~800 cal · 30g+ protein</b></div>'
- +'<div class="crow"><span>Bed</span><b>10:00 PM</b></div>'
- +'<div class="crow"><span>Coach comes back</span><b>Tomorrow · 4:00 PM</b></div></div>'
- +'<p class="csub">Swipe left to go back</p>';
-}
+function showOverviewKeep(ov){panel.innerHTML=overviewHTML(ov);}
 /* Restore workout mode after close/reopen */
 var active=ls('lockin_coach_active');
 if(active&&WORKOUTS[active.day]){wm.classList.add('on');wm.setAttribute('aria-hidden','false');renderWorkout();}
