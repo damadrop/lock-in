@@ -2634,6 +2634,11 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
     <button class="big" style="margin-top:12px;width:100%" onclick="saveSettingsGoals()">Save goals</button>
   </div>
   <div class="card" style="margin-top:14px">
+    <b style="font-size:17px">Workout</b>
+    <p class="sub" style="margin:8px 0 12px">Finished today's workout by accident? Reset clears today's lock so you can do it again. Your saved feedback stays.</p>
+    <button class="secondary big" style="width:100%" onclick="resetWorkoutFromSettings()">&#8635; Reset workout</button>
+  </div>
+  <div class="card" style="margin-top:14px">
     <b style="font-size:17px">Backup</b>
     <p class="sub" style="margin:8px 0 12px">Save a copy of all your Lock In data, or restore from a backup file.</p>
     <button class="big" style="width:100%" onclick="exportBackup()">Export backup</button>
@@ -2656,7 +2661,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.19';
+var APP_VERSION='4.0.21';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -4451,6 +4456,16 @@ function openProfile(){ setOverlayOpen('profile', true);var v=document.getElemen
 function closeProfile(){ if(window.__motionOverlay && window.__motionOverlay.isOpen('profile')){ window.__motionOverlay.set('profile',false,function(){ setOverlayOpen('profile', false); }); return; } setOverlayOpen('profile', false);var v=document.getElementById('profileOverlay'); if(v) v.style.display='none'; }
 function openSettings(){ setOverlayOpen('settings', true);var v=document.getElementById('settingsOverlay'); if(!v) return; renderSettings(); if(window.__motionOverlay) window.__motionOverlay.set('settings',true); else { v.style.display='block'; v.scrollTop=0; } }
 function closeSettings(){ if(window.__motionOverlay && window.__motionOverlay.isOpen('settings')){ window.__motionOverlay.set('settings',false,function(){ setOverlayOpen('settings', false); }); return; } setOverlayOpen('settings', false);var v=document.getElementById('settingsOverlay'); if(v) v.style.display='none'; }
+/* Settings safety net: accidentally finished the workout? Confirm, then
+   clear ONLY the coach done lock / overview / active timer so it can be
+   done again today. Saved feedback history is untouched. */
+function resetWorkoutFromSettings(){
+  if(!confirm('Reset today\'s workout? This clears the finished lock so you can do it again. Your saved feedback stays.')) return;
+  try{localStorage.removeItem('lockin_coach_done_date');localStorage.removeItem('lockin_coach_overview');localStorage.removeItem('lockin_coach_active');}catch(e){}
+  closeSettings(); closeProfile();
+  if(window.__coach && window.__coach.inWindow()){ window.__coach.reset(); }
+  else { alert('Workout reset. Coach opens again at 4 PM.'); }
+}
 function last7Keys(){ var out=[]; var d=new Date(); for(var i=6;i>=0;i--){ var t=new Date(d); t.setDate(d.getDate()-i); out.push(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')); } return out; }
 function computeWeeklyScore(){
   var keys=last7Keys(); var keySet={}; keys.forEach(function(k){keySet[k]=1;});
@@ -7461,7 +7476,6 @@ function resetCoach(){
  wasCoach=true;renderCoach();
  if(window.__motionPager)window.__motionPager.goTo(0,true);
 }
-function bindResetBtn(){var r=document.getElementById('resetCoachBtn');if(r)r.addEventListener('click',resetCoach);}
 function fmt(ms){var s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 /* Paused time never counts: pausedAt freezes the clock, pausedTotal
    accumulates finished pauses. Both live in lockin_coach_active, so
@@ -7495,8 +7509,7 @@ function renderCoach(){
   w.moves.forEach(function(m){html+='<div class="crow"><span>'+esc(m[0])+'</span><b>'+esc(m[1])+'</b></div>';});
   html+='</div><button class="cbtn" id="startWorkoutBtn" type="button">Start workout</button>';
  }
- html+='<button class="cbtn ghost" id="resetCoachBtn" type="button">↺ Reset / do workout again</button>';
- panel.innerHTML=html;bindResetBtn();
+ panel.innerHTML=html;
  var b=document.getElementById('startWorkoutBtn');
  if(b)b.addEventListener('click',function(){b.style.transform='scale(.96)';setTimeout(function(){gog.classList.add('on');},180);});
 }
@@ -7667,8 +7680,6 @@ function overviewHTML(ov){
   +'<div class="fb"><div class="ck">Next time</div><p>'+esc(ov.feedback.plan)+'</p></div>'
   +'<div class="fb"><div class="ck">Eat tonight</div><p>'+esc(ov.feedback.food)+'</p></div></div>'
   :'<div class="ccard"><div class="crow"><span>Eat now</span><b>~800 cal · 30g+ protein</b></div><div class="crow"><span>Bed</span><b>10:00 PM</b></div></div>')
- +'<button class="cbtn" id="resetCoachBtn" type="button">↺ Do it again</button>'
- +'<p class="csub">Finished by accident? Do it again clears today\'s lock — your feedback stays saved.</p>'
  +'<p class="csub">Or swipe left to go back. Coach comes back tomorrow · 4:00 PM</p>';
 }
 function showOverview(ans,mins,el,pausedMs,doneCount,total,w){
@@ -7679,7 +7690,7 @@ function showOverview(ans,mins,el,pausedMs,doneCount,total,w){
  saveCoachLog(ov);
  try{localStorage.removeItem('lockin_coach_active');}catch(e){}
  clearInterval(timerInt);wm.classList.remove('on');wm.setAttribute('aria-hidden','true');
- panel.innerHTML=overviewHTML(ov);bindResetBtn();
+ panel.innerHTML=overviewHTML(ov);
  var cp=document.getElementById('page-coach');if(cp)cp.classList.remove('coach-hidden');
  if(window.__motionPager)window.__motionPager.goTo(0,true);
 }
@@ -7740,7 +7751,7 @@ function onSettle(){
 if(pagerEl2){var st=null;pagerEl2.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(onSettle,140);},{passive:true});pagerEl2.addEventListener('scrollend',onSettle,{passive:true});}
 setInterval(function(){checkOverviewExpiry();applyGate();},30000);
 (function(){checkOverviewExpiry();var ov=ls('lockin_coach_overview');if(ov&&ov.date===today()&&(!locked()||overviewFresh(ov))){panel.innerHTML='';showOverviewKeep(ov);}else renderCoach();applyGate();})();
-function showOverviewKeep(ov){panel.innerHTML=overviewHTML(ov);bindResetBtn();}
+function showOverviewKeep(ov){panel.innerHTML=overviewHTML(ov);}
 /* Restore workout mode after close/reopen */
 var active=ls('lockin_coach_active');
 if(active&&WORKOUTS[active.day]){wm.classList.add('on');wm.setAttribute('aria-hidden','false');renderWorkout();}
