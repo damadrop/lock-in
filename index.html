@@ -7,6 +7,42 @@
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
+/* 4.0.23 one-time auto-reset: Jacob accidentally ran through today's
+   (2026-12-17) workout thinking he was on the demo. On first load of
+   this version, delete today's coach record/feedback and clear the
+   done lock/overview/active timer so Coach is back at Start with no
+   button tap. Runs before anything renders. The flag makes it truly
+   once: a real workout finished later today (or any later day) is
+   never wiped. Pinned to 2026-12-17 so a delayed update can't delete
+   a real workout on another day. Settings reset stays as the manual
+   safety net. */
+(function(){
+  try{
+    if(localStorage.getItem('lockin_auto_reset_4_0_23')==='1') return;
+    var d=new Date(), pad=function(n){return String(n).padStart(2,'0');};
+    var todayKey=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    if(todayKey==='2026-12-17'){
+      var coachId='coach-'+todayKey;
+      try{localStorage.removeItem('lockin_coach_done_date');localStorage.removeItem('lockin_coach_overview');localStorage.removeItem('lockin_coach_active');}catch(e){}
+      try{
+        var raw=localStorage.getItem('lockin_homescreen_v1');
+        if(raw){
+          var st=JSON.parse(raw);
+          if(st && typeof st==='object'){
+            if(Array.isArray(st.workouts)) st.workouts=st.workouts.filter(function(w){return !(w&&w.id===coachId);});
+            if(!st.deleted || typeof st.deleted!=='object') st.deleted={};
+            if(!Array.isArray(st.deleted.workouts)) st.deleted.workouts=[];
+            if(st.deleted.workouts.indexOf(coachId)<0) st.deleted.workouts.push(coachId);
+            st.updatedAt=Date.now();
+            localStorage.setItem('lockin_homescreen_v1',JSON.stringify(st));
+          }
+        }
+      }catch(e){}
+      window.__autoReset4023=true;
+    }
+    localStorage.setItem('lockin_auto_reset_4_0_23','1');
+  }catch(e){}
+})();
 window.__coachAccessible=function(){try{var h=new Date().getHours();if(h<16||h>=21)return false;var d=new Date();var t=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(JSON.parse(localStorage.getItem('lockin_coach_done_date')||'null')!==t)return true;var ov=JSON.parse(localStorage.getItem('lockin_coach_overview')||'null');return !!(ov&&ov.date===t&&ov.finishedAt&&Date.now()-ov.finishedAt<3600000);}catch(e){return false;}};
 window.__pagerOrder=function(){return window.__coachAccessible()?['coach','tracker','calendar','progress']:['tracker','calendar','progress'];};
 /* Decide the one-time update before any later script rewrites storage. */
@@ -2661,7 +2697,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.22';
+var APP_VERSION='4.0.23';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -6014,6 +6050,9 @@ setInterval(function(){ if(document.hidden) return; applyDayTheme(); var d=new D
 document.addEventListener('visibilitychange', function(){ if(!document.hidden){ applyDayTheme(); refreshTime(); } });
 switchSection('tracker');
 var q0=document.getElementById('streakQuote'); if(q0) q0.style.display='none';
+/* 4.0.23 auto-reset just ran: save() pushes the tombstone so today's
+   deleted coach record can't resurrect from the synced log. */
+if(window.__autoReset4023){ try{ save(); }catch(e){} }
 syncPullAndMerge();
 </script>
 <script>
