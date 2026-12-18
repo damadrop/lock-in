@@ -2635,7 +2635,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
   </div>
   <div class="card" style="margin-top:14px">
     <b style="font-size:17px">Workout</b>
-    <p class="sub" style="margin:8px 0 12px">Finished today's workout by accident? Reset clears today's lock so you can do it again. Your saved feedback stays.</p>
+    <p class="sub" style="margin:8px 0 12px">Finished today's workout by accident? Reset deletes today's saved workout and feedback so you can do it again. Past days stay.</p>
     <button class="secondary big" style="width:100%" onclick="resetWorkoutFromSettings()">&#8635; Reset workout</button>
   </div>
   <div class="card" style="margin-top:14px">
@@ -2661,7 +2661,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.21';
+var APP_VERSION='4.0.22';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -4456,11 +4456,17 @@ function openProfile(){ setOverlayOpen('profile', true);var v=document.getElemen
 function closeProfile(){ if(window.__motionOverlay && window.__motionOverlay.isOpen('profile')){ window.__motionOverlay.set('profile',false,function(){ setOverlayOpen('profile', false); }); return; } setOverlayOpen('profile', false);var v=document.getElementById('profileOverlay'); if(v) v.style.display='none'; }
 function openSettings(){ setOverlayOpen('settings', true);var v=document.getElementById('settingsOverlay'); if(!v) return; renderSettings(); if(window.__motionOverlay) window.__motionOverlay.set('settings',true); else { v.style.display='block'; v.scrollTop=0; } }
 function closeSettings(){ if(window.__motionOverlay && window.__motionOverlay.isOpen('settings')){ window.__motionOverlay.set('settings',false,function(){ setOverlayOpen('settings', false); }); return; } setOverlayOpen('settings', false);var v=document.getElementById('settingsOverlay'); if(v) v.style.display='none'; }
-/* Settings safety net: accidentally finished the workout? Confirm, then
-   clear ONLY the coach done lock / overview / active timer so it can be
-   done again today. Saved feedback history is untouched. */
+/* Settings safety net: accidentally finished/tested the workout?
+   Confirm, then delete today's saved coach record + feedback and
+   clear the done lock/overview/active timer, back to Start. The
+   tombstone syncs the deletion so it can't resurrect from the log;
+   past days are untouched. */
 function resetWorkoutFromSettings(){
-  if(!confirm('Reset today\'s workout? This clears the finished lock so you can do it again. Your saved feedback stays.')) return;
+  if(!confirm('Reset today\'s workout? This deletes today\'s saved workout and feedback so you can do it for real. Past days stay.')) return;
+  var coachId='coach-'+todayKey();
+  addTombstone('workouts',coachId);
+  state.workouts=(state.workouts||[]).filter(function(w){return w.id!==coachId;});
+  __calDirty=true; save(); render();
   try{localStorage.removeItem('lockin_coach_done_date');localStorage.removeItem('lockin_coach_overview');localStorage.removeItem('lockin_coach_active');}catch(e){}
   closeSettings(); closeProfile();
   if(window.__coach && window.__coach.inWindow()){ window.__coach.reset(); }
@@ -7665,6 +7671,7 @@ function saveCoachLog(ov){
    doneCount:ov.doneCount,total:ov.total,weights:ov.weights,sets:ov.sets,hurt:ov.hurt,pump:ov.pump,
    energy:ov.energy,next:ov.next,note:ov.note||'',coachNext:ov.coachNext,finishedAt:ov.finishedAt||null,feedback:ov.feedback||null}};
   state.workouts=(state.workouts||[]).filter(function(x){return x.id!==id;});
+  if(state.deleted&&Array.isArray(state.deleted.workouts))state.deleted.workouts=state.deleted.workouts.filter(function(x){return x!==id;});
   state.workouts.push(rec);
   if(typeof __calDirty!=='undefined')__calDirty=true;
   save();if(typeof render==='function')render();
