@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
-window.__coachAccessible=function(){try{var h=new Date().getHours();if(h<16||h>=21)return false;var d=new Date();var t=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();return JSON.parse(localStorage.getItem('lockin_coach_done_date')||'null')!==t;}catch(e){return false;}};
+window.__coachAccessible=function(){try{var h=new Date().getHours();if(h<16||h>=21)return false;var d=new Date();var t=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(JSON.parse(localStorage.getItem('lockin_coach_done_date')||'null')!==t)return true;var ov=JSON.parse(localStorage.getItem('lockin_coach_overview')||'null');return !!(ov&&ov.date===t&&ov.finishedAt&&Date.now()-ov.finishedAt<3600000);}catch(e){return false;}};
 window.__pagerOrder=function(){return window.__coachAccessible()?['coach','tracker','calendar','progress']:['tracker','calendar','progress'];};
 /* Decide the one-time update before any later script rewrites storage. */
 (function(){
@@ -2656,7 +2656,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.17';
+var APP_VERSION='4.0.19';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -7399,7 +7399,7 @@ if(document.readyState === 'loading'){
 #wmPaused{display:none;color:var(--muted);font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:2px 0 4px}
 #wmPaused.on{display:block}
 #wmTimer{font-size:76px;font-weight:780;letter-spacing:-.035em;line-height:1;margin:10px 0 4px;font-variant-numeric:tabular-nums}
-#wmQuote{min-height:54px;color:var(--accent);font-size:20px;font-weight:780;letter-spacing:-.035em;line-height:1.3}
+#wmQuote{white-space:pre-line;min-height:54px;color:var(--accent);font-size:20px;font-weight:780;letter-spacing:-.035em;line-height:1.3}
 .wmove{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.14);font-size:15.5px}
 .wmove:last-child{border-bottom:0}
 .wmove.done{opacity:.45}.wmove.done .wmname{text-decoration:line-through}
@@ -7450,6 +7450,18 @@ function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function inWindow(){var h=new Date().getHours();return h>=16&&h<21;}
 function locked(){return ls('lockin_coach_done_date')===today();}
+function overviewFresh(ov){ov=ov||ls('lockin_coach_overview');return !!(ov&&ov.date===today()&&ov.finishedAt&&Date.now()-ov.finishedAt<3600000);}
+/* Accidentally finished? Clear done lock/overview/active so the workout
+   can be done again today. Saved feedback history (state.workouts,
+   Past feedback) is deliberately untouched. */
+function resetCoach(){
+ try{localStorage.removeItem('lockin_coach_done_date');localStorage.removeItem('lockin_coach_overview');localStorage.removeItem('lockin_coach_active');}catch(e){}
+ clearInterval(timerInt);gog.classList.remove('on');wm.classList.remove('on');wm.setAttribute('aria-hidden','true');
+ var cp=document.getElementById('page-coach');if(cp)cp.classList.remove('coach-hidden');
+ wasCoach=true;renderCoach();
+ if(window.__motionPager)window.__motionPager.goTo(0,true);
+}
+function bindResetBtn(){var r=document.getElementById('resetCoachBtn');if(r)r.addEventListener('click',resetCoach);}
 function fmt(ms){var s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 /* Paused time never counts: pausedAt freezes the clock, pausedTotal
    accumulates finished pauses. Both live in lockin_coach_active, so
@@ -7483,7 +7495,8 @@ function renderCoach(){
   w.moves.forEach(function(m){html+='<div class="crow"><span>'+esc(m[0])+'</span><b>'+esc(m[1])+'</b></div>';});
   html+='</div><button class="cbtn" id="startWorkoutBtn" type="button">Start workout</button>';
  }
- panel.innerHTML=html;
+ html+='<button class="cbtn ghost" id="resetCoachBtn" type="button">↺ Reset / do workout again</button>';
+ panel.innerHTML=html;bindResetBtn();
  var b=document.getElementById('startWorkoutBtn');
  if(b)b.addEventListener('click',function(){b.style.transform='scale(.96)';setTimeout(function(){gog.classList.add('on');},180);});
 }
@@ -7503,8 +7516,21 @@ function renderWorkout(){
  +'<button class="cbtn" id="endWorkoutBtn" type="button">End workout</button>';
  wm.querySelectorAll('[data-done]').forEach(function(btn){btn.addEventListener('click',function(){
    var a2=ls('lockin_coach_active');var i=+btn.getAttribute('data-done');a2.done[i]=!a2.done[i];
-   var dc=a2.done.filter(Boolean).length,el=fmt(elapsedMs(a2));
-   a2.quote=QUOTES[Math.floor(Math.random()*QUOTES.length)]+' '+el+' · '+dc+'/'+w.moves.length;
+   var dc=a2.done.filter(Boolean).length,elMs=elapsedMs(a2),el=fmt(elMs);
+   var pace='';
+   if(a2.done[i]){
+     /* Pace: ~60 min workout / moves = expected per move.
+        Compare this move's time (since last Done) to that. */
+     var perMove=3600000/w.moves.length;
+     var thisMove=elMs-(a2.lastDoneElapsed||0);
+     var ratio=thisMove/perMove,mins=Math.max(1,Math.round(thisMove/60000));
+     if(ratio<0.65)pace='Too fast — '+mins+' min. Rest 60–90s, slow reps.';
+     else if(ratio>1.4)pace='Too slow — '+mins+' min. Cap rests at 90s.';
+     else pace='Just right — '+mins+' min. Keep this pace.';
+     a2.lastDoneElapsed=elMs;
+     a2.pace=pace;
+   }
+   a2.quote=QUOTES[Math.floor(Math.random()*QUOTES.length)]+' '+el+' · '+dc+'/'+w.moves.length+(pace?'\n'+pace:'');
    ls('lockin_coach_active',a2);renderWorkout();
  });});
  document.getElementById('pauseWorkoutBtn').addEventListener('click',function(){
@@ -7641,8 +7667,9 @@ function overviewHTML(ov){
   +'<div class="fb"><div class="ck">Next time</div><p>'+esc(ov.feedback.plan)+'</p></div>'
   +'<div class="fb"><div class="ck">Eat tonight</div><p>'+esc(ov.feedback.food)+'</p></div></div>'
   :'<div class="ccard"><div class="crow"><span>Eat now</span><b>~800 cal · 30g+ protein</b></div><div class="crow"><span>Bed</span><b>10:00 PM</b></div></div>')
- +'<p class="csub">Coach comes back tomorrow · 4:00 PM</p>'
- +'<p class="csub">Swipe left to go back</p>';
+ +'<button class="cbtn" id="resetCoachBtn" type="button">↺ Do it again</button>'
+ +'<p class="csub">Finished by accident? Do it again clears today\'s lock — your feedback stays saved.</p>'
+ +'<p class="csub">Or swipe left to go back. Coach comes back tomorrow · 4:00 PM</p>';
 }
 function showOverview(ans,mins,el,pausedMs,doneCount,total,w){
  var ov={date:today(),dateKey:(typeof todayKey==='function'?todayKey():today()),feel:ans.energy,energy:ans.energy,
@@ -7652,7 +7679,7 @@ function showOverview(ans,mins,el,pausedMs,doneCount,total,w){
  saveCoachLog(ov);
  try{localStorage.removeItem('lockin_coach_active');}catch(e){}
  clearInterval(timerInt);wm.classList.remove('on');wm.setAttribute('aria-hidden','true');
- panel.innerHTML=overviewHTML(ov);
+ panel.innerHTML=overviewHTML(ov);bindResetBtn();
  var cp=document.getElementById('page-coach');if(cp)cp.classList.remove('coach-hidden');
  if(window.__motionPager)window.__motionPager.goTo(0,true);
 }
@@ -7696,8 +7723,8 @@ window.togglePastFeedback=function(){
 var pagerEl2=document.getElementById('pager'),wasCoach=false;
 function applyGate(){
  var cp=document.getElementById('page-coach');if(!cp||!pagerEl2)return;
- var acc=inWindow()&&!locked(),hidden=cp.classList.contains('coach-hidden'),w=pagerEl2.clientWidth||window.innerWidth;
- if(acc&&hidden){cp.classList.remove('coach-hidden');pagerEl2.scrollLeft+=w;renderCoach();}
+ var acc=inWindow()&&(!locked()||overviewFresh()),hidden=cp.classList.contains('coach-hidden'),w=pagerEl2.clientWidth||window.innerWidth;
+ if(acc&&hidden){cp.classList.remove('coach-hidden');pagerEl2.scrollLeft+=w;var ov=ls('lockin_coach_overview');if(ov&&ov.date===today())showOverviewKeep(ov);else renderCoach();}
  else if(!acc&&!hidden&&window.__section!=='coach'){cp.classList.add('coach-hidden');pagerEl2.scrollLeft=Math.max(0,pagerEl2.scrollLeft-w);}
 }
 function onSettle(){
@@ -7712,12 +7739,12 @@ function onSettle(){
 }
 if(pagerEl2){var st=null;pagerEl2.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(onSettle,140);},{passive:true});pagerEl2.addEventListener('scrollend',onSettle,{passive:true});}
 setInterval(function(){checkOverviewExpiry();applyGate();},30000);
-(function(){checkOverviewExpiry();var ov=ls('lockin_coach_overview');if(ov&&ov.date===today()&&!locked()){panel.innerHTML='';showOverviewKeep(ov);}else renderCoach();applyGate();})();
-function showOverviewKeep(ov){panel.innerHTML=overviewHTML(ov);}
+(function(){checkOverviewExpiry();var ov=ls('lockin_coach_overview');if(ov&&ov.date===today()&&(!locked()||overviewFresh(ov))){panel.innerHTML='';showOverviewKeep(ov);}else renderCoach();applyGate();})();
+function showOverviewKeep(ov){panel.innerHTML=overviewHTML(ov);bindResetBtn();}
 /* Restore workout mode after close/reopen */
 var active=ls('lockin_coach_active');
 if(active&&WORKOUTS[active.day]){wm.classList.add('on');wm.setAttribute('aria-hidden','false');renderWorkout();}
-window.__coach={open:openCoach,inWindow:inWindow,locked:locked};
+window.__coach={open:openCoach,inWindow:inWindow,locked:locked,reset:resetCoach};
 })();
 </script>
 
