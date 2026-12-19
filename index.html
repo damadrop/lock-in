@@ -2697,7 +2697,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.24';
+var APP_VERSION='4.0.25';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -4144,7 +4144,112 @@ function scanPhotoFile(file){
    Saved in state.customBarcodes, so they persist in localStorage
    and ride the existing sync push/pull with the rest of state. */
 var __pendingBarcode='';
-var SEEDED_BARCODES={'187901000602':{name:'Sugarland apple banana',kcal:80,protein:1}};
+var SEEDED_BARCODES={
+  '187901000602':{name:'Sugarland apple banana',kcal:80,protein:1},
+  /* Hass avocado bag: OFF has the name/photo but no nutrition.
+     240 cal / 3g protein per avocado. */
+  '701080310125':{name:'Hass Avocado',kcal:240,protein:3}
+};
+/* 4.0.25: generic estimate by food name, used only when the database
+   has no nutrition for a scanned product (or Jacob types the name of
+   an unknown barcode). Estimates are per the unit shown and always
+   labeled as estimates so he can fix them against the bag. */
+var NAME_ESTIMATES=[
+  [/\bapple bananas?\b/,80,1,'1 apple banana'],
+  [/\bav[oa]cados?\b/,240,3,'1 avocado'],
+  [/\bpeanut butter\b/,190,8,'2 tbsp peanut butter'],
+  [/\bprotein (shake|powder)\b/,160,25,'1 shake/scoop'],
+  [/\bchocolate milk\b/,210,8,'1 cup chocolate milk'],
+  [/\b(skim|nonfat|fat[ -]?free) milk\b/,90,8,'1 cup skim milk'],
+  [/\bmilk\b/,150,8,'1 cup milk'],
+  [/\beggplant\b/,35,1,'1 cup eggplant'],
+  [/\beggs?\b/,70,6,'1 egg'],
+  [/\bjuice\b/,110,1,'1 cup juice'],
+  [/\bbananas?\b/,105,1,'1 banana'],
+  [/\bapples?\b/,95,0,'1 apple'],
+  [/\boranges?\b/,62,1,'1 orange'],
+  [/\bgrapes?\b/,100,1,'1 cup grapes'],
+  [/\bmangos?\b/,200,3,'1 mango'],
+  [/\bpineapple\b/,80,1,'1 cup pineapple'],
+  [/\bwatermelon\b/,45,1,'1 cup watermelon'],
+  [/\bstrawberr(y|ies)\b/,50,1,'1 cup strawberries'],
+  [/\bchicken\b/,200,30,'a serving of chicken'],
+  [/\b(ground beef|beef|steak)\b/,250,26,'a serving of beef'],
+  [/\bpork\b/,240,26,'a serving of pork'],
+  [/\bsalmon\b/,280,34,'1 salmon fillet'],
+  [/\btuna\b/,180,30,'1 can/serving of tuna'],
+  [/\bshrimp\b/,120,24,'a serving of shrimp'],
+  [/\btofu\b/,150,17,'a serving of tofu'],
+  [/\bmusubi\b/,300,8,'1 musubi'],
+  [/\bspam\b/,180,7,'1 slice of Spam'],
+  [/\bpoke\b/,300,25,'a serving of poke'],
+  [/\b(ramen|saimin)\b/,380,10,'1 bowl'],
+  [/\bcheese\b/,110,7,'1 slice/oz cheese'],
+  [/\byog(h)?urt\b/,150,12,'1 cup/container yogurt'],
+  [/\bbutter\b/,100,0,'1 tbsp butter'],
+  [/\b(mayonnaise|mayo)\b/,90,0,'1 tbsp mayo'],
+  [/\bhoney\b/,64,0,'1 tbsp honey'],
+  [/\brice\b/,200,4,'1 cup cooked rice'],
+  [/\b(pasta|spaghetti|noodles?)\b/,200,7,'1 cup cooked pasta'],
+  [/\bbread\b/,80,3,'1 slice of bread'],
+  [/\btortillas?\b/,140,4,'1 tortilla'],
+  [/\bbagels?\b/,270,10,'1 bagel'],
+  [/\b(oatmeal|oats)\b/,150,5,'1 cup cooked oatmeal'],
+  [/\bcereal\b/,150,3,'1 cup cereal'],
+  [/\bgranola\b/,210,5,'1/2 cup granola'],
+  [/\bsweet potato(es)?\b/,110,2,'1 sweet potato'],
+  [/\bpotato(es)?\b/,160,4,'1 potato'],
+  [/\bcorn\b/,130,5,'1 cup corn'],
+  [/\bbeans?\b/,220,15,'1 cup beans'],
+  [/\bbacon\b/,45,3,'1 slice of bacon'],
+  [/\bsausages?\b/,180,8,'1 sausage link'],
+  [/\bham\b/,120,18,'a serving of ham'],
+  [/\bhot ?dogs?\b/,150,5,'1 hot dog'],
+  [/\bpizza\b/,285,12,'1 slice of pizza'],
+  [/\b(ham)?burgers?\b/,550,25,'1 burger'],
+  [/\b(french )?fries\b/,365,4,'a serving of fries'],
+  [/\bice cream\b/,270,5,'1 cup ice cream'],
+  [/\bcookies?\b/,160,2,'1 cookie'],
+  [/\bdough?nuts?\b/,260,3,'1 donut'],
+  [/\bcake\b/,350,4,'1 slice of cake'],
+  [/\bbrownies?\b/,230,3,'1 brownie'],
+  [/\bchips\b/,150,2,'1 oz chips'],
+  [/\bcrackers?\b/,130,3,'a serving of crackers'],
+  [/\bpopcorn\b/,110,3,'3 cups popcorn'],
+  [/\b(almonds?|peanuts?|cashews?|walnuts?|nuts)\b/,170,6,'1 oz nuts'],
+  [/\b(soda|cola|coke|pepsi|sprite)\b/,140,0,'1 can soda']
+];
+function estimateNutritionByName(name){
+  var n=String(name||'').toLowerCase();
+  if(!n) return null;
+  for(var i=0;i<NAME_ESTIMATES.length;i++){
+    var e=NAME_ESTIMATES[i];
+    if(e[0].test(n)) return {kcal:e[1],protein:e[2],unit:e[3]};
+  }
+  return null;
+}
+/* Unknown barcode: as Jacob types the food name, fill an estimate
+   (only while the cal field is empty or still shows our last estimate,
+   so a number he typed himself is never overwritten). */
+var __estimateFilledCal=null;
+(function(){
+  var nameEl=document.getElementById('scanFoodName');
+  if(!nameEl || nameEl.__estimateWired) return;
+  nameEl.__estimateWired=true;
+  nameEl.addEventListener('input',function(){
+    var calEl=document.getElementById('scanCal'), proEl=document.getElementById('scanPro');
+    if(!calEl||!proEl) return;
+    var cur=calEl.value.trim();
+    if(cur!=='' && parseFloat(cur)!==__estimateFilledCal) return;
+    var est=estimateNutritionByName(nameEl.value);
+    if(!est) return;
+    calEl.value=est.kcal; proEl.value=est.protein;
+    __estimateFilledCal=est.kcal;
+    var note=document.getElementById('scanNote');
+    if(note) note.textContent='Estimated '+est.kcal+' cal / '+est.protein+'g protein per '+est.unit+' — check the bag and fix it if needed. Set servings, then add.';
+    if(typeof updateScanRating==='function') updateScanRating();
+  });
+})();
 function canonicalBarcode(code){
   code=String(code||'').replace(/\D/g,'');
   /* EAN-13 form of a UPC-A code has a leading 0 (0187901000602 = 187901000602) */
@@ -4186,6 +4291,25 @@ function showScanBarcode(code){
   if(bc){ bc.value=code||''; bc.style.display=code?'block':'none'; }
   var mc=document.getElementById('manualCode');
   if(mc && code) mc.value=code;
+}
+/* 4.0.25: closing the Add Food sheet (pull down, backdrop tap, or after
+   adding) clears the scan form, so the next open starts fresh instead
+   of showing the last scan's name/code/cal/protein/photo. */
+function resetScanForm(){
+  __pendingBarcode='';
+  __estimateFilledCal=null;
+  showScanBarcode('');
+  var mc=document.getElementById('manualCode'); if(mc) mc.value='';
+  var nameEl=document.getElementById('scanFoodName');
+  if(nameEl){ nameEl.value=''; nameEl.placeholder='Food name'; }
+  var calEl=document.getElementById('scanCal'); if(calEl) calEl.value='';
+  var proEl=document.getElementById('scanPro'); if(proEl) proEl.value='';
+  var servEl=document.getElementById('scanServ'); if(servEl) servEl.value='1';
+  var im=document.getElementById('scanImg'); if(im){ im.style.display='none'; im.src=''; }
+  var note=document.getElementById('scanNote'); if(note) note.textContent='';
+  var rb=document.getElementById('scanRetryBtn'); if(rb) rb.style.display='none';
+  var form=document.getElementById('scanForm'); if(form) form.style.display='none';
+  if(typeof updateScanRating==='function') updateScanRating();
 }
 function showBarcodeFood(code,food,note){
   __pendingBarcode=canonicalBarcode(code);
@@ -4295,10 +4419,27 @@ function lookupBarcode(code){
         else if(nut.proteins!=null) pro=nut.proteins;
         if(pro!=null) per100=true;
       }
-      if(per100){basis='Filled per 100g — serving size not listed, adjust servings or check the bag.';}
+      /* 4.0.25: database knows the product but has no nutrition at all
+         (e.g. Hass avocado) — fill a labeled estimate from the name
+         instead of leaving both fields blank. Only fills what's missing;
+         real database numbers are never overwritten. */
+      var estimated=null, estimatedWhat='';
+      if(cal==null||pro==null){
+        estimated=estimateNutritionByName((pr.product_name||'')+' '+(pr.product_name_en||'')+' '+(pr.generic_name||''));
+        if(estimated){
+          if(cal==null&&pro==null) estimatedWhat='calories and protein';
+          else if(cal==null) estimatedWhat='calories';
+          else estimatedWhat='protein';
+          if(cal==null) cal=estimated.kcal;
+          if(pro==null) pro=estimated.protein;
+        }
+      }
+      if(estimated&&!per100&&!grams){basis='No nutrition in database — estimated '+estimated.kcal+' cal / '+estimated.protein+'g protein per '+estimated.unit+', check the bag.';}
+      else if(per100){basis='Filled per 100g — serving size not listed, adjust servings or check the bag.';}
       else if(grams){basis='1 serving = '+grams+'g'+(gramsFrom==='pack'?' (whole pack)':'');}
       else if(cal==null&&pro==null){basis='No nutrition in database — check the bag and type the numbers.';}
       else{basis='Serving size unknown — check these numbers match the bag.';}
+      if(estimated&&(per100||grams)) basis+=' Estimated '+estimatedWhat+' per '+estimated.unit+' — check the bag.';
       document.getElementById('scanCal').value=(cal==null?'':Math.round(cal));
       document.getElementById('scanPro').value=(pro==null?'':Math.round(pro*10)/10);
       var noteBits=[];
@@ -4328,7 +4469,7 @@ window.__foodOpen=false;
 function applyFoodToggle(){ if(window.__motionSheet){ window.__motionSheet.set('food',window.__foodOpen,false); return; } var fc=document.getElementById('foodCard'), bd=document.getElementById('foodBackdrop'); if(fc) fc.style.display=window.__foodOpen?'':'none'; if(bd) bd.style.display=window.__foodOpen?'block':'none';}
 function toggleFood(){ if(window.__foodOpen) closeFood(); else openFood(); }
 function openFood(){ if(window.__foodOpen) return; if(typeof resetMealPick==='function') resetMealPick(); window.__foodOpen=true; if(typeof render==='function') render(); setOverlayOpen('food', true); if(window.__motionSheet) window.__motionSheet.set('food',true,true); else applyFoodToggle(); preloadWasmDetector();}
-function closeFood(){ if(!window.__foodOpen && !(window.__motionSheet&&window.__motionSheet.isOpen('food'))) { setOverlayOpen('food', false); return; } window.__foodOpen=false; if(window.__motionSheet) window.__motionSheet.set('food',false,true,function(){ setOverlayOpen('food', false); }); else { setOverlayOpen('food', false); applyFoodToggle(); } if(typeof stopScan==='function'){ try{ stopScan(); }catch(e){} } }
+function closeFood(){ if(typeof resetScanForm==='function'){ try{ resetScanForm(); }catch(e){} } if(!window.__foodOpen && !(window.__motionSheet&&window.__motionSheet.isOpen('food'))) { setOverlayOpen('food', false); return; } window.__foodOpen=false; if(window.__motionSheet) window.__motionSheet.set('food',false,true,function(){ setOverlayOpen('food', false); }); else { setOverlayOpen('food', false); applyFoodToggle(); } if(typeof stopScan==='function'){ try{ stopScan(); }catch(e){} } }
 function goToFood(){openFood();}
 function goToProgressCard(id){ switchSection('progress'); setTimeout(function(){ var el=document.getElementById(id); if(el){ var fold=el.closest?el.closest('details.prog-fold'):null; if(fold && window.__motionFold) window.__motionFold.set(fold,true); else if(fold) fold.open=true; el.scrollIntoView({behavior:window.__reducedMotion?'auto':'smooth',block:'start'}); } },window.__reducedMotion?30:430); }
 function goToWorkoutLog(){ goToProgressCard('workoutLogCard'); }
