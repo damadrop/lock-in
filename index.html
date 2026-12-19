@@ -2697,7 +2697,7 @@ document.getElementById('welcomeOverlay').dataset.ready='1';})();
 <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/dist/iife/ponyfill.min.js"></script>
 <script>
-var APP_VERSION='4.0.23';
+var APP_VERSION='4.0.24';
 var _needClear=true; try{_needClear=localStorage.getItem('lockin_cache_cleared_for')!==APP_VERSION;}catch(e){}
 if(_needClear){try{localStorage.setItem('lockin_cache_cleared_for',APP_VERSION);}catch(e){} if('serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.update)r.update(); r.unregister();});});}catch(e){} try{if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}}}
 /* 3.7.8 auto-update: home-screen app checks for a newer version on
@@ -4246,7 +4246,7 @@ function lookupBarcode(code){
       var pr=(j&&j.status===1)?j.product:null;
       if(!pr){showUnknownBarcode(code,false); return;}
       var nut=pr.nutriments||{};
-      document.getElementById('scanFoodName').value=pr.product_name||'Scanned food';
+      document.getElementById('scanFoodName').value=pr.product_name||pr.product_name_en||pr.generic_name||'Scanned food';
       var im=document.getElementById('scanImg');
       var imgUrl=pr.image_front_small_url||pr.image_small_url||pr.image_url||'';
       if(im){if(imgUrl){im.src=imgUrl; im.style.display='block';}else{im.style.display='none'; im.src='';}}
@@ -4278,12 +4278,26 @@ function lookupBarcode(code){
       var calIsCopy=(servG===100&&packG==null&&cal!=null&&nut['energy-kcal_100g']!=null&&Math.abs(cal-nut['energy-kcal_100g'])<1);
       var proIsCopy=(servG===100&&packG==null&&pro!=null&&nut.proteins_100g!=null&&Math.abs(pro-nut.proteins_100g)<0.05);
       var servingIsCopy=calIsCopy||proIsCopy;
-      if(calIsCopy){cal=null;}
-      if(proIsCopy){pro=null;}
-      // Never fill a per-100g number into a per-serving field when the serving size is unknown.
-      if(servingIsCopy){basis='Serving size not listed — check the bag and type the numbers.';}
+      /* 4.0.24: always fill cal/protein when the database has any numbers.
+         Previously a 100g "serving" copy (very common in OFF) blanked both
+         fields, so scans looked broken. Fall back to per-100g values and
+         say so plainly instead of leaving the fields empty. */
+      var per100=false;
+      if(cal==null){
+        if(nut['energy-kcal_100g']!=null) cal=nut['energy-kcal_100g'];
+        else if(nut['energy-kcal']!=null) cal=nut['energy-kcal'];
+        else if(nut.energy_100g!=null) cal=nut.energy_100g/4.184;
+        else if(nut.energy_serving!=null) cal=nut.energy_serving/4.184;
+        if(cal!=null) per100=true;
+      }
+      if(pro==null){
+        if(nut.proteins_100g!=null) pro=nut.proteins_100g;
+        else if(nut.proteins!=null) pro=nut.proteins;
+        if(pro!=null) per100=true;
+      }
+      if(per100){basis='Filled per 100g — serving size not listed, adjust servings or check the bag.';}
       else if(grams){basis='1 serving = '+grams+'g'+(gramsFrom==='pack'?' (whole pack)':'');}
-      else if(cal==null&&pro==null){basis='No serving size found — check the bag and type the numbers.';}
+      else if(cal==null&&pro==null){basis='No nutrition in database — check the bag and type the numbers.';}
       else{basis='Serving size unknown — check these numbers match the bag.';}
       document.getElementById('scanCal').value=(cal==null?'':Math.round(cal));
       document.getElementById('scanPro').value=(pro==null?'':Math.round(pro*10)/10);
